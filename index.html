@@ -2,25 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    
+
+    <!-- ── Favicon & App Icons ───────────────────────────────────── -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- ── Viewport & Theme ──────────────────────────────────────── -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#c5a059" />
-    
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="CAD CUTZ & ICE - Premium Grooming & Elite Barbering Management">
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CAD CUTZ" />
 
-    <link rel="manifest" href="/manifest.json" />
-    
-    <title>CAD CUTZ & ICE</title>
+    <!-- ── SEO & Description ─────────────────────────────────────── -->
+    <title>CAD CUTZ & ICE — Luxury Barber Atelier, Port Harcourt</title>
+    <meta name="description" content="CAD CUTZ & ICE — Port Harcourt's premier luxury barber atelier. Book your cut online, join the live queue, and get WhatsApp notifications. Open daily except Saturdays, 9am–10pm." />
+    <meta name="keywords" content="barber, haircut, Port Harcourt, CAD CUTZ, luxury barber, fade, haircut booking" />
+    <meta name="author" content="CAD CUTZ & ICE" />
 
+    <!-- ── Open Graph (WhatsApp / Facebook link preview) ─────────── -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CAD CUTZ & ICE — Luxury Barber Atelier" />
+    <meta property="og:description" content="Port Harcourt's premier luxury barber. Book online, join the live queue, get WhatsApp alerts. Open daily except Saturdays." />
+    <meta property="og:image" content="/icons/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="CAD CUTZ & ICE" />
+
+    <!-- ── Twitter Card ──────────────────────────────────────────── -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CAD CUTZ & ICE — Luxury Barber Atelier" />
+    <meta name="twitter:description" content="Port Harcourt's premier luxury barber. Book online, live queue, WhatsApp alerts." />
+    <meta name="twitter:image" content="/icons/og-image.png" />
+
+    <!-- ── Service Worker (dev: unregister | prod: register) ─────── -->
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          // In dev (Vite), unregister any stale SW to prevent caching issues.
-          // In production, register SW so the browser can trigger beforeinstallprompt.
           var isDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
           if (isDev) {
             navigator.serviceWorker.getRegistrations().then(function (regs) {
