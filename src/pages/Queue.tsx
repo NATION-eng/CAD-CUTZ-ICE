@@ -27,7 +27,7 @@ const Queue: React.FC = () => {
   useEffect(() => {
     const qWait = query(
       collection(db, "queue"),
-      where("status", "==", "waiting"),
+      where("status", "==", "active"),
       where("date", "==", today)
     );
 

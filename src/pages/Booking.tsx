@@ -107,7 +107,7 @@ const Booking: React.FC = () => {
     const q = query(
       collection(db, "queue"),
       where("date", "==", selectedDate),
-      where("status", "in", ["waiting", "in-chair"])
+      where("status", "in", ["active", "in-chair"])
     );
     const unsub = onSnapshot(q, (snap) => {
       setBookedSlots(snap.docs.map((d) => d.data().time as string));
@@ -132,7 +132,7 @@ const Booking: React.FC = () => {
       const qRef = query(
         collection(db, "queue"),
         where("date", "==", selectedDate),
-        where("status", "in", ["waiting", "in-chair"])
+        where("status", "in", ["active", "in-chair"])
       );
 
       const snap = await new Promise<number>((resolve) => {
@@ -156,7 +156,7 @@ const Booking: React.FC = () => {
         time: selectedTime,
         note: note.trim(),
         queuePosition,
-        status: "waiting",
+        status: "active",
         createdAt: serverTimestamp(),
       });
 
