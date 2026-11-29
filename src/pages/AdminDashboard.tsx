@@ -1355,7 +1355,7 @@ const AdminDashboard: React.FC = () => {
                 const digits = String(w.phone || "").replace(/\D/g, "");
                 const intlPhone = digits.startsWith("0") ? `234${digits.slice(1)}` : digits;
                 const followUpText = encodeURIComponent(
-                  `Hello ${w.name || "VIP Guest"}! Thank you for joining the CAD CUTZ & ICE Grand Opening Waitlist for December 15, 2026. We're reaching out to confirm your priority spot for ${w.interest || "your session"}.`
+                  `Hello ${w.name || "VIP Guest"}! Thank you for joining the CAD CUTZ & ICE Grand Opening Waitlist for December 15, 2026. We're reaching out to follow up with you ahead of launch day.`
                 );
 
                 return (
@@ -1479,9 +1479,11 @@ const AdminDashboard: React.FC = () => {
                       </div>
                     </div>
 
-                    <p style={{ fontWeight: 700, fontSize: "0.85rem", color: "#fff", margin: "10px 0 4px" }}>
-                      Interested in: <span style={{ color: "#c5a059" }}>{w.interest || "General"}</span>
-                    </p>
+                    {w.interest && (
+                      <p style={{ fontWeight: 700, fontSize: "0.85rem", color: "#fff", margin: "10px 0 4px" }}>
+                        Interested in: <span style={{ color: "#c5a059" }}>{w.interest}</span>
+                      </p>
+                    )}
                     {w.note && (
                       <p style={{ color: "#aaa", fontSize: "0.8rem", lineHeight: 1.5, margin: 0 }}>
                         Note: {w.note}

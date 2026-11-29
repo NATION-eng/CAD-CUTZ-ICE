@@ -4,7 +4,6 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "../context/ToastContext";
 import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "./LuxuryIcon";
-import { CORE_PACKAGES, EXTRA_SERVICES } from "../data/packages";
 import "./LaunchWaitlist.css";
 
 // Official Grand Opening: December 15, 2026 at 9:00 AM WAT (+01:00)
@@ -30,12 +29,6 @@ function getTimeRemaining(): TimeRemaining {
   return { days, hours, minutes, seconds, isLive: false };
 }
 
-const INTEREST_OPTIONS = [
-  ...CORE_PACKAGES.map((p) => `${p.name} (₦${p.price.toLocaleString()})`),
-  ...EXTRA_SERVICES.map((s) => `${s.name} (${s.priceLabel})`),
-  "VIP Launch Day Experience",
-];
-
 const LaunchWaitlist: React.FC = () => {
   const toast = useToast();
   const [timeLeft, setTimeLeft] = useState<TimeRemaining>(() => getTimeRemaining());
@@ -43,8 +36,6 @@ const LaunchWaitlist: React.FC = () => {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [interest, setInterest] = useState(INTEREST_OPTIONS[1]); // Special Cut default
-  const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -68,8 +59,6 @@ const LaunchWaitlist: React.FC = () => {
         name: fullName.trim(),
         phone: phone.trim(),
         email: email.trim(),
-        interest,
-        note: note.trim(),
         status: "pending",
         createdAt: serverTimestamp(),
       });
@@ -152,7 +141,6 @@ const LaunchWaitlist: React.FC = () => {
                   setFullName("");
                   setPhone("");
                   setEmail("");
-                  setNote("");
                 }}
               >
                 Register Another Guest
@@ -194,49 +182,19 @@ const LaunchWaitlist: React.FC = () => {
                     required
                   />
                 </div>
-
-                <div className="lw-field">
-                  <label className="lw-label" htmlFor="lw-email">
-                    Email <span className="lw-opt">(optional)</span>
-                  </label>
-                  <input
-                    id="lw-email"
-                    type="email"
-                    className="lw-input"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-
-                <div className="lw-field">
-                  <label className="lw-label" htmlFor="lw-interest">Preferred Service</label>
-                  <select
-                    id="lw-interest"
-                    className="lw-input lw-select"
-                    value={interest}
-                    onChange={(e) => setInterest(e.target.value)}
-                  >
-                    {INTEREST_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               </div>
 
               <div className="lw-field">
-                <label className="lw-label" htmlFor="lw-note">
-                  Note / Style Preference <span className="lw-opt">(optional)</span>
+                <label className="lw-label" htmlFor="lw-email">
+                  Email <span className="lw-opt">(optional)</span>
                 </label>
                 <input
-                  id="lw-note"
-                  type="text"
+                  id="lw-email"
+                  type="email"
                   className="lw-input"
-                  placeholder="Any preferred time or grooming request for launch day..."
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
 
