@@ -306,8 +306,8 @@ const AdminDashboard: React.FC = () => {
           const data = d.data();
           const price = Number(data.price || 0);
           dRev += price;
-          const artisanName = data.artisan || "Unknown";
-          earningsMap[artisanName] = (earningsMap[artisanName] || 0) + price;
+          const packageLabel = data.package || data.service || "Cut Session";
+          earningsMap[packageLabel] = (earningsMap[packageLabel] || 0) + price;
 
           const compDate = data.completedAt?.toDate() || new Date();
           historyDocs.push({
@@ -1043,7 +1043,7 @@ const AdminDashboard: React.FC = () => {
                               if (newStatus === "in-chair") {
                                 updateData.sessionStartedAt = serverTimestamp();
                                 soundEffects.playSuccessChime();
-                                toast.success(`${b.customerName} seated with ${b.artisan}`);
+                                toast.success(`${b.customerName} is now in the chair!`);
                               } else {
                                 updateData.completedAt = serverTimestamp();
                                 if (b.date && b.time) {
@@ -1118,7 +1118,7 @@ const AdminDashboard: React.FC = () => {
                     <div key={h.id} className="history-card-item">
                       <div className="history-client-info">
                         <h5>{h.customerName}</h5>
-                        <p>{h.artisan} • {h.service}</p>
+                        <p>{h.package || h.service || "Cut Session"}</p>
                       </div>
                       <div className="history-amount-badge">
                         <span className="amount">+₦{Number(h.price || 0).toLocaleString()}</span>
@@ -1142,7 +1142,7 @@ const AdminDashboard: React.FC = () => {
                 Financial Atelier Audit
               </h2>
               <p style={{ color: "#888", fontSize: "0.78rem", margin: 0 }}>
-                Gross collections, net salon revenue, and artisan commission ledger for {selectedDate}.
+                Gross collections, net salon revenue, and package breakdown for {selectedDate}.
               </p>
             </div>
 
@@ -1161,18 +1161,20 @@ const AdminDashboard: React.FC = () => {
               <div className="kpi-value" style={{ color: "#22c55e" }}>
                 ₦{stats.revenue.toLocaleString()}
               </div>
+              <span className="kpi-subtext">{history.length} settled session{history.length !== 1 ? "s" : ""}</span>
             </div>
             <div>
               <span className="kpi-label">SALON NET SHARE ({100 - commissionRate}%)</span>
               <div className="kpi-value" style={{ color: "#c5a059" }}>
                 ₦{Math.round(stats.revenue * ((100 - commissionRate) / 100)).toLocaleString()}
               </div>
+              <span className="kpi-subtext">Pending queue: ₦{projectedRevenue.toLocaleString()}</span>
             </div>
           </div>
 
           <div style={{ background: "#070707", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "16px", marginBottom: "1.5rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-              <span className="kpi-label">ARTISAN COMMISSION SPLIT POOL ({commissionRate}%)</span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "8px" }}>
+              <span className="kpi-label">STAFF / OPERATIONS SPLIT POOL ({commissionRate}%)</span>
               <span style={{ fontSize: "0.85rem", color: "#38bdf8", fontWeight: 800 }}>
                 ₦{Math.round(stats.revenue * (commissionRate / 100)).toLocaleString()}
               </span>
@@ -1189,30 +1191,36 @@ const AdminDashboard: React.FC = () => {
           </div>
 
           <h4 style={{ fontSize: "0.9rem", letterSpacing: "1px", color: "#fff", marginBottom: "12px", textTransform: "uppercase" }}>
-            Artisan Earnings Breakdown
+            Package &amp; Service Revenue Breakdown
           </h4>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px", marginBottom: "2rem" }}>
-            {Object.entries(stats.barberEarnings).map(([name, val]: [string, any]) => {
-              const artisanCut = Math.round(val * (commissionRate / 100));
-              const percentage = stats.revenue > 0 ? Math.round((val / stats.revenue) * 100) : 0;
+          {Object.keys(stats.barberEarnings).length === 0 ? (
+            <p style={{ color: "#666", textAlign: "center", padding: "18px", fontSize: "0.82rem", background: "#070707", borderRadius: "10px", border: "1px dashed #222", marginBottom: "1.5rem" }}>
+              No settled packages for {selectedDate} yet.
+            </p>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px", marginBottom: "2rem" }}>
+              {Object.entries(stats.barberEarnings).map(([name, val]: [string, any]) => {
+                const staffCut = Math.round(val * (commissionRate / 100));
+                const percentage = stats.revenue > 0 ? Math.round((val / stats.revenue) * 100) : 0;
 
-              return (
-                <div key={name} style={{ background: "#070707", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "14px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                    <span style={{ fontWeight: 800, color: "#fff", fontSize: "0.9rem" }}>{name}</span>
-                    <span style={{ color: "#22c55e", fontWeight: 700, fontSize: "0.85rem" }}>₦{val.toLocaleString()} gross</span>
+                return (
+                  <div key={name} style={{ background: "#070707", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "14px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", gap: "8px" }}>
+                      <span style={{ fontWeight: 800, color: "#fff", fontSize: "0.9rem" }}>{name}</span>
+                      <span style={{ color: "#22c55e", fontWeight: 700, fontSize: "0.85rem", whiteSpace: "nowrap" }}>₦{val.toLocaleString()}</span>
+                    </div>
+                    <div style={{ fontSize: "0.72rem", color: "#38bdf8", fontWeight: 600 }}>
+                      {percentage}% of total • Split ({commissionRate}%): ₦{staffCut.toLocaleString()}
+                    </div>
+                    <div className="commission-progress-bar">
+                      <div className="commission-progress-fill" style={{ width: `${percentage}%` }} />
+                    </div>
                   </div>
-                  <div style={{ fontSize: "0.72rem", color: "#38bdf8", fontWeight: 600 }}>
-                    Payout ({commissionRate}%): ₦{artisanCut.toLocaleString()}
-                  </div>
-                  <div className="commission-progress-bar">
-                    <div className="commission-progress-fill" style={{ width: `${percentage}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           <h4 style={{ fontSize: "0.9rem", letterSpacing: "1px", color: "#fff", marginBottom: "12px", textTransform: "uppercase" }}>
             Complete Settled Transactions Log ({history.length})
@@ -1228,7 +1236,7 @@ const AdminDashboard: React.FC = () => {
                 <div key={h.id} className="history-card-item">
                   <div className="history-client-info">
                     <h5>{h.customerName}</h5>
-                    <p>{h.artisan} • {h.service} • {h.phone || "Walk-in"}</p>
+                    <p>{h.package || h.service || "Cut Session"} • {h.phone || "Walk-in"}</p>
                   </div>
                   <div className="history-amount-badge">
                     <span className="amount">+₦{Number(h.price || 0).toLocaleString()}</span>

@@ -27,20 +27,20 @@ export const exportDailyPdfReport = ({
 
   const allRecords = [
     ...history.map((h) => ({
-      customer: h.customerName,
-      service: h.service,
-      artisan: h.artisan,
-      time: h.displayTime || h.time,
+      customer: h.customerName || "Client",
+      service: h.package || h.service || "Cut Session",
+      artisan: h.artisan || "Studio Floor",
+      time: h.displayTime || h.time || "-",
       price: Number(h.price || 0),
       status: "COMPLETED",
     })),
     ...bookings.map((b) => ({
-      customer: b.customerName,
-      service: b.service,
-      artisan: b.artisan,
-      time: b.time,
+      customer: b.customerName || "Client",
+      service: b.package || b.service || "Cut Session",
+      artisan: b.artisan || "Studio Floor",
+      time: b.time || "-",
       price: Number(b.price || 0),
-      status: b.status.toUpperCase(),
+      status: String(b.status || "active").toUpperCase(),
     })),
   ];
 
@@ -215,20 +215,20 @@ export const exportDailyPdfReport = ({
         </div>
       </div>
 
-      <div class="section-heading">Master Artisan Commission Split</div>
+      <div class="section-heading">Package &amp; Service Revenue Breakdown</div>
       <table class="splits-table">
         <thead>
           <tr>
-            <th>Artisan Name</th>
+            <th>Package / Service</th>
             <th>Gross Generated</th>
-            <th>Commission Rate</th>
-            <th>Net Artisan Payout</th>
+            <th>Split Rate</th>
+            <th>Net Pool Payout</th>
           </tr>
         </thead>
         <tbody>
           ${
             Object.keys(barberEarnings).length === 0
-              ? `<tr><td colspan="4" style="text-align:center; color:#999;">No recorded artisan settlements for this date.</td></tr>`
+              ? `<tr><td colspan="4" style="text-align:center; color:#999;">No settled packages recorded for this date.</td></tr>`
               : Object.entries(barberEarnings)
                   .map(([name, val]) => {
                     const cut = Math.round(Number(val) * (commissionRate / 100));

@@ -10,8 +10,11 @@ import {
   where,
   runTransaction,
   getDocs,
+  updateDoc,
+  deleteDoc,
 } from "firebase/firestore";
 import { useToast } from "../context/ToastContext";
+import { useModal } from "../context/ModalContext";
 import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "../components/LuxuryIcon";
 import { CORE_PACKAGES, EXTRA_SERVICES, type CorePackage } from "../data/packages";
@@ -78,6 +81,7 @@ function generateSlots(dateStr: string): { label: string; value: string; isPast:
 const Booking: React.FC = () => {
   const [searchParams] = useSearchParams();
   const toast = useToast();
+  const modal = useModal();
 
   const today = new Date().toISOString().split("T")[0];
   const minBookingDate = today >= FIRST_BOOKING_DATE ? today : FIRST_BOOKING_DATE;
@@ -92,6 +96,9 @@ const Booking: React.FC = () => {
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeBookingId, setActiveBookingId] = useState<string | null>(() =>
+    localStorage.getItem("active_booking_id")
+  );
   const [confirmedBooking, setConfirmedBooking] = useState<{
     id: string;
     queuePosition: number;
@@ -101,6 +108,7 @@ const Booking: React.FC = () => {
     duration: number;
     time: string;
     date: string;
+    status?: string;
   } | null>(null);
 
   // Pre-select package or extra service if navigated from Services page
@@ -115,6 +123,37 @@ const Booking: React.FC = () => {
       setSelectedExtras((prev) => (prev.includes(svcParam) ? prev : [...prev, svcParam]));
     }
   }, [searchParams]);
+
+  // Live listener for this client's active booking pass
+  useEffect(() => {
+    if (!activeBookingId) return;
+
+    const unsub = onSnapshot(doc(db, "queue", activeBookingId), (docSnap) => {
+      if (
+        docSnap.exists() &&
+        (docSnap.data().status === "active" || docSnap.data().status === "in-chair")
+      ) {
+        const d = docSnap.data();
+        setConfirmedBooking({
+          id: docSnap.id,
+          queuePosition: Number(d.queuePosition || 1),
+          name: d.customerName || "",
+          serviceLabel: d.package || d.service || "Cut Session",
+          price: Number(d.price || 0),
+          duration: Number(d.duration || 30),
+          time: d.time || "",
+          date: d.date || "",
+          status: d.status,
+        });
+      } else {
+        localStorage.removeItem("active_booking_id");
+        setActiveBookingId(null);
+        setConfirmedBooking(null);
+      }
+    });
+
+    return () => unsub();
+  }, [activeBookingId]);
 
   // Live booked slots from BOTH `queue` and `slot_locks` for selectedDate
   const [queueBookedSlots, setQueueBookedSlots] = useState<string[]>([]);
@@ -289,6 +328,8 @@ const Booking: React.FC = () => {
       });
 
       soundEffects.playSuccessChime();
+      localStorage.setItem("active_booking_id", newQueueRef.id);
+      setActiveBookingId(newQueueRef.id);
 
       setConfirmedBooking({
         id: newQueueRef.id,
@@ -299,6 +340,7 @@ const Booking: React.FC = () => {
         duration: selectionSummary.duration,
         time: selectedTime,
         date: selectedDate,
+        status: "active",
       });
 
       // ── Notify admin via WhatsApp ──
@@ -350,22 +392,66 @@ const Booking: React.FC = () => {
     }
   }, [selectedDate, selectedTime, selectedPackage, chosenExtras, selectionSummary, name, phone, note, toast]);
 
+  const handleCancelBooking = useCallback(async () => {
+    if (!activeBookingId || !confirmedBooking) return;
+
+    const confirmed = await modal.confirm({
+      title: "Cancel Reservation?",
+      message: "Are you sure you want to release your scheduled seat? This action cannot be undone.",
+      confirmText: "YES, CANCEL PASS",
+      cancelText: "KEEP APPOINTMENT",
+      isDestructive: true,
+    });
+
+    if (confirmed) {
+      try {
+        await updateDoc(doc(db, "queue", activeBookingId), {
+          status: "cancelled",
+        });
+        if (confirmedBooking.date && confirmedBooking.time) {
+          await deleteDoc(
+            doc(db, "slot_locks", `${confirmedBooking.date}_${confirmedBooking.time}`)
+          ).catch(() => {});
+        }
+        localStorage.removeItem("active_booking_id");
+        setActiveBookingId(null);
+        setConfirmedBooking(null);
+        setStep(1);
+        setSelectedTime("");
+        soundEffects.playSoftClick();
+        toast.info("Your reservation has been cancelled.");
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Failed to cancel reservation.";
+        toast.error("Error cancelling reservation: " + msg);
+      }
+    }
+  }, [activeBookingId, confirmedBooking, modal, toast]);
+
   // ── Confirmed Screen ────────────────────────────────────────────────────────
   if (confirmedBooking) {
-    const { queuePosition, name: cName, serviceLabel, price, duration, time: cTime, date: cDate, id } = confirmedBooking;
+    const { queuePosition, name: cName, serviceLabel, price, duration, time: cTime, date: cDate, id, status } = confirmedBooking;
+    const isInChair = status === "in-chair";
+    const conciergeMsg = encodeURIComponent(
+      `Hello CAD CUTZ Concierge! I have a confirmed reservation for ${cName} on ${cDate} at ${cTime} (${serviceLabel}). Ref: #${id.substring(0, 6).toUpperCase()}`
+    );
+
     return (
       <div className="bk-root">
         <div className="bk-confirmed">
-          <div className="bk-confirmed-icon">✅</div>
-          <h2 className="bk-confirmed-title">You're in the Queue!</h2>
+          <div className="bk-confirmed-icon">{isInChair ? "✂️" : "✅"}</div>
+          <h2 className="bk-confirmed-title">
+            {isInChair ? "You're In The Chair!" : "You're in the Queue!"}
+          </h2>
           <p className="bk-confirmed-sub">
-            WhatsApp confirmations are opening — check both your phone and the admin.
+            {isInChair
+              ? "Your session is currently in progress."
+              : "Your booking pass is saved below. You can cancel anytime before you're seated."}
           </p>
 
           <div className="bk-ticket">
             <div className="bk-ticket-top">
               <span className="bk-ticket-ref">REF #{id.substring(0, 6).toUpperCase()}</span>
-              <span className="bk-ticket-status">CONFIRMED</span>
+              <span className="bk-ticket-status">{isInChair ? "IN CHAIR" : "CONFIRMED"}</span>
             </div>
             <div className="bk-ticket-queue">#{queuePosition}</div>
             <div className="bk-ticket-queue-label">Your Queue Position</div>
@@ -380,21 +466,52 @@ const Booking: React.FC = () => {
             </div>
           </div>
 
-          <button
-            className="bk-btn-gold"
-            onClick={() => {
-              setStep(1);
-              setSelectedTime("");
-              setSelectedPackage("");
-              setSelectedExtras([]);
-              setName("");
-              setPhone("");
-              setNote("");
-              setConfirmedBooking(null);
+          <a
+            href={`https://wa.me/${ADMIN_WHATSAPP}?text=${conciergeMsg}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              background: "rgba(34, 197, 94, 0.12)",
+              color: "#22c55e",
+              border: "1px solid rgba(34, 197, 94, 0.35)",
+              padding: "13px 16px",
+              borderRadius: "12px",
+              textDecoration: "none",
+              fontWeight: 700,
+              fontSize: "0.78rem",
+              letterSpacing: "1.1px",
+              boxSizing: "border-box",
             }}
           >
-            Book Another
-          </button>
+            <LuxuryIcon name="whatsapp" size={16} color="#22c55e" />
+            WHATSAPP CONCIERGE (08116079309)
+          </a>
+
+          {!isInChair && (
+            <button
+              type="button"
+              onClick={handleCancelBooking}
+              style={{
+                width: "100%",
+                background: "transparent",
+                color: "#ef4444",
+                border: "1px solid rgba(239, 68, 68, 0.35)",
+                padding: "13px 16px",
+                borderRadius: "12px",
+                cursor: "pointer",
+                fontWeight: 700,
+                fontSize: "0.76rem",
+                letterSpacing: "1.4px",
+              }}
+            >
+              CANCEL THIS RESERVATION
+            </button>
+          )}
         </div>
       </div>
     );
