@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, memo } from "react";
 import { db } from "../firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "../context/ToastContext";
@@ -29,15 +29,9 @@ function getTimeRemaining(): TimeRemaining {
   return { days, hours, minutes, seconds, isLive: false };
 }
 
-const LaunchWaitlist: React.FC = () => {
-  const toast = useToast();
+/** Isolated countdown so 1s ticks never re-render the form and input typing never re-renders the timer. */
+const LaunchCountdown = memo(() => {
   const [timeLeft, setTimeLeft] = useState<TimeRemaining>(() => getTimeRemaining());
-
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -46,9 +40,54 @@ const LaunchWaitlist: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
+  if (timeLeft.isLive) {
+    return (
+      <div className="lw-live-banner">
+        <LuxuryIcon name="sparkle" size={20} color="#22c55e" />
+        <span>WE ARE OFFICIALLY OPEN — WELCOME TO CAD CUTZ &amp; ICE</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="lw-countdown-grid" aria-label="Countdown to December 15, 2026">
+      {[
+        { label: "DAYS", value: timeLeft.days },
+        { label: "HOURS", value: timeLeft.hours },
+        { label: "MINUTES", value: timeLeft.minutes },
+        { label: "SECONDS", value: timeLeft.seconds },
+      ].map((unit) => (
+        <div key={unit.label} className="lw-time-card">
+          <span className="lw-time-corner lw-time-corner--tl" />
+          <span className="lw-time-corner lw-time-corner--br" />
+          <div className="lw-time-value">
+            {unit.value.toString().padStart(2, "0")}
+          </div>
+          <div className="lw-time-label">{unit.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+});
+
+const LaunchWaitlist: React.FC = () => {
+  const toast = useToast();
+
+  // Uncontrolled input refs eliminate per-keystroke React re-renders (0ms INP overhead)
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedGuest, setSubmittedGuest] = useState<{ name: string; phone: string } | null>(null);
+
   const handleJoinWaitlist = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !phone.trim()) {
+    const fullName = nameRef.current?.value.trim() || "";
+    const phone = phoneRef.current?.value.trim() || "";
+    const email = emailRef.current?.value.trim() || "";
+
+    if (!fullName || !phone) {
       toast.error("Please enter your name and WhatsApp/phone number.");
       return;
     }
@@ -56,15 +95,15 @@ const LaunchWaitlist: React.FC = () => {
     setSubmitting(true);
     try {
       await addDoc(collection(db, "waitlist"), {
-        name: fullName.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
+        name: fullName,
+        phone,
+        email,
         status: "pending",
         createdAt: serverTimestamp(),
       });
 
       soundEffects.playSuccessChime();
-      setSubmitted(true);
+      setSubmittedGuest({ name: fullName, phone });
       toast.success("You're on the VIP Grand Opening Waitlist!", "Waitlist Confirmed");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Could not submit waitlist form. Please try again.";
@@ -95,53 +134,25 @@ const LaunchWaitlist: React.FC = () => {
           </p>
         </div>
 
-        {/* Sophisticated Countdown Grid */}
-        {timeLeft.isLive ? (
-          <div className="lw-live-banner">
-            <LuxuryIcon name="sparkle" size={20} color="#22c55e" />
-            <span>WE ARE OFFICIALLY OPEN — WELCOME TO CAD CUTZ &amp; ICE</span>
-          </div>
-        ) : (
-          <div className="lw-countdown-grid" aria-label="Countdown to December 15, 2026">
-            {[
-              { label: "DAYS", value: timeLeft.days },
-              { label: "HOURS", value: timeLeft.hours },
-              { label: "MINUTES", value: timeLeft.minutes },
-              { label: "SECONDS", value: timeLeft.seconds },
-            ].map((unit) => (
-              <div key={unit.label} className="lw-time-card">
-                <span className="lw-time-corner lw-time-corner--tl" />
-                <span className="lw-time-corner lw-time-corner--br" />
-                <div className="lw-time-value">
-                  {unit.value.toString().padStart(2, "0")}
-                </div>
-                <div className="lw-time-label">{unit.label}</div>
-              </div>
-            ))}
-          </div>
-        )}
+        {/* Isolated Countdown */}
+        <LaunchCountdown />
 
         {/* VIP Waitlist Card */}
         <div className="lw-card">
-          {submitted ? (
+          {submittedGuest ? (
             <div className="lw-success">
               <div className="lw-success-ring">
                 <LuxuryIcon name="check" size={28} color="#22c55e" />
               </div>
               <h3 className="lw-success-title">You're on the Official Launch Waitlist</h3>
               <p className="lw-success-desc">
-                Thank you, <strong>{fullName}</strong>. Our concierge team has saved your details and will reach out to{" "}
-                <strong style={{ color: "#c5a059" }}>{phone}</strong> ahead of December 15, 2026.
+                Thank you, <strong>{submittedGuest.name}</strong>. Our concierge team has saved your details and will reach out to{" "}
+                <strong style={{ color: "#c5a059" }}>{submittedGuest.phone}</strong> ahead of December 15, 2026.
               </p>
               <button
                 type="button"
                 className="lw-reset-btn"
-                onClick={() => {
-                  setSubmitted(false);
-                  setFullName("");
-                  setPhone("");
-                  setEmail("");
-                }}
+                onClick={() => setSubmittedGuest(null)}
               >
                 Register Another Guest
               </button>
@@ -161,11 +172,11 @@ const LaunchWaitlist: React.FC = () => {
                   <label className="lw-label" htmlFor="lw-name">Full Name *</label>
                   <input
                     id="lw-name"
+                    ref={nameRef}
                     type="text"
                     className="lw-input"
                     placeholder="e.g. Chinedu Eze"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    autoComplete="name"
                     required
                   />
                 </div>
@@ -174,11 +185,12 @@ const LaunchWaitlist: React.FC = () => {
                   <label className="lw-label" htmlFor="lw-phone">WhatsApp / Phone *</label>
                   <input
                     id="lw-phone"
+                    ref={phoneRef}
                     type="tel"
+                    inputMode="tel"
                     className="lw-input"
                     placeholder="e.g. 08012345678"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    autoComplete="tel"
                     required
                   />
                 </div>
@@ -190,11 +202,11 @@ const LaunchWaitlist: React.FC = () => {
                 </label>
                 <input
                   id="lw-email"
+                  ref={emailRef}
                   type="email"
                   className="lw-input"
                   placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
                 />
               </div>
 
