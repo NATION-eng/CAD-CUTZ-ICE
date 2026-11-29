@@ -16,7 +16,7 @@ const Services: React.FC = () => {
           Choose Your <span style={{ fontStyle: "italic", background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Package</span>
         </h1>
         <p style={{ color: "#888", fontSize: "0.95rem", lineHeight: 1.65, margin: 0 }}>
-          Every cut begins with a consultation. Tap any package or service below to book your slot — open daily except Saturdays, 9am–10pm.
+          Every cut begins with a consultation. Tap any package or service below to book your slot — open Sun–Thu 9am–10pm, Fri 9am–5pm, Sat 5pm–10pm.
         </p>
       </div>
 
@@ -165,8 +165,8 @@ const Services: React.FC = () => {
         <div style={{ background: "rgba(197,160,89,0.06)", border: "1px solid rgba(197,160,89,0.2)", borderRadius: "16px", padding: "24px 28px", display: "flex", flexWrap: "wrap", gap: "24px", justifyContent: "space-between", alignItems: "center" }}>
           <div>
             <div style={{ fontSize: "0.68rem", fontWeight: 800, letterSpacing: "2px", color: "#c5a059", textTransform: "uppercase", marginBottom: "6px" }}>Opening Hours</div>
-            <div style={{ fontSize: "0.9rem", color: "#fff", fontWeight: 700 }}>Mon – Fri & Sun: 9:00 AM – 10:00 PM</div>
-            <div style={{ fontSize: "0.82rem", color: "#777", marginTop: "2px" }}>Saturday: Closed</div>
+            <div style={{ fontSize: "0.9rem", color: "#fff", fontWeight: 700 }}>Sun – Thu: 9:00 AM – 10:00 PM</div>
+            <div style={{ fontSize: "0.82rem", color: "#aaa", marginTop: "2px" }}>Friday: 9:00 AM – 5:00 PM • Saturday: 5:00 PM – 10:00 PM</div>
           </div>
           <Link
             to="/booking"

@@ -52,12 +52,16 @@ const Footer: React.FC = () => {
             </h4>
             <div style={{ fontSize: "0.82rem", lineHeight: 1.8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
-                <span>Mon – Fri &amp; Sun:</span>
+                <span>Sun – Thu:</span>
                 <span style={{ color: "#ddd" }}>9:00 AM – 10:00 PM</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
+                <span>Friday:</span>
+                <span style={{ color: "#ddd" }}>9:00 AM – 5:00 PM</span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
                 <span>Saturday:</span>
-                <span style={{ color: "#ef4444" }}>Closed</span>
+                <span style={{ color: "#c5a059" }}>5:00 PM – 10:00 PM</span>
               </div>
             </div>
           </div>

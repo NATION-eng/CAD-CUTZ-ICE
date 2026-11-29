@@ -80,7 +80,7 @@ const Hero: React.FC = () => {
             <div className="proof-divider" />
             <div className="proof-item">
               <LuxuryIcon name="shield" size={13} color="#c5a059" />
-              <span>Open Daily Except Saturday</span>
+              <span>Open 7 Days a Week</span>
             </div>
           </div>
         </div>

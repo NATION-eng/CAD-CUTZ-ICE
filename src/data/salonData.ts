@@ -5,8 +5,8 @@ export const SALON_HOURS: SalonHours = {
   Tuesday: { open: "09:00", close: "22:00", isOpen: true },
   Wednesday: { open: "09:00", close: "22:00", isOpen: true },
   Thursday: { open: "09:00", close: "22:00", isOpen: true },
-  Friday: { open: "09:00", close: "22:00", isOpen: true },
-  Saturday: { open: "09:00", close: "22:00", isOpen: false }, // CLOSED
+  Friday: { open: "09:00", close: "17:00", isOpen: true },
+  Saturday: { open: "17:00", close: "22:00", isOpen: true },
   Sunday: { open: "09:00", close: "22:00", isOpen: true },
 };
 

@@ -56,15 +56,17 @@ function generateSlots(dateStr: string): { label: string; value: string; isPast:
   const dateObj = new Date(`${dateStr}T12:00:00`);
   const day = dateObj.getDay(); // 0=Sun … 6=Sat
 
-  // Closed on Saturday (6)
-  if (day === 6) return [];
+  // Sun–Thu: 9am–10pm (slots 09:00–21:00)
+  // Fri (5): 9am–5pm  (slots 09:00–16:00)
+  // Sat (6): 5pm–10pm (slots 17:00–21:00)
+  const startHour = day === 6 ? 17 : 9;
+  const lastSlotHour = day === 5 ? 16 : 21;
 
   const now = new Date();
   const isToday = dateStr === now.toISOString().split("T")[0];
   const slots: { label: string; value: string; isPast: boolean }[] = [];
 
-  // 9 am (9) to 9 pm (21) — last slot is 21:00, salon closes at 22:00
-  for (let h = 9; h <= 21; h++) {
+  for (let h = startHour; h <= lastSlotHour; h++) {
     const hStr = h.toString().padStart(2, "0");
     const value = `${hStr}:00`;
     const period = h >= 12 ? "PM" : "AM";
@@ -209,7 +211,6 @@ const Booking: React.FC = () => {
 
   const slots = useMemo(() => generateSlots(selectedDate), [selectedDate]);
   const isBeforeLaunch = selectedDate < FIRST_BOOKING_DATE;
-  const isSaturday = new Date(`${selectedDate}T12:00:00`).getDay() === 6;
 
   const pkg = CORE_PACKAGES.find((p) => p.id === selectedPackage);
   const chosenExtras = useMemo(
@@ -549,7 +550,7 @@ const Booking: React.FC = () => {
           <div className="bk-step">
             <h2 className="bk-step-title">Pick a Date & Time</h2>
             <p className="bk-step-sub">
-              Grand opening: Dec 15, 2026 · Bookings start Dec 16, 2026 · Open daily 9am–10pm (closed Saturdays)
+              Grand opening: Dec 15, 2026 · Bookings start Dec 16 · Sun–Thu 9am–10pm · Fri 9am–5pm · Sat 5pm–10pm
             </p>
 
             <input
@@ -605,11 +606,6 @@ const Booking: React.FC = () => {
                 >
                   SELECT DEC 16, 2026 →
                 </button>
-              </div>
-            ) : isSaturday ? (
-              <div className="bk-closed-notice">
-                <span>🚫</span>
-                <span>We are closed on Saturdays. Please pick another day.</span>
               </div>
             ) : slots.length === 0 ? (
               <div className="bk-closed-notice">No slots available for this date.</div>
