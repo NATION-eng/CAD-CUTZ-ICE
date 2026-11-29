@@ -1088,6 +1088,23 @@
     gap: 8px;
   }
 
+  .segmented-nav {
+    display: flex;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .segmented-tab {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+    padding: 10px 8px;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    gap: 6px;
+  }
+
   .kpi-card {
     padding: 12px 14px;
   }
@@ -1117,9 +1134,11 @@
   }
 
   .segmented-tab {
-    min-width: 110px;
-    padding: 8px 10px;
-    font-size: 0.7rem;
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+    padding: 9px 6px;
+    font-size: 0.66rem;
+    letter-spacing: 0.4px;
   }
 
   .kpi-grid {
