@@ -1,7 +1,7 @@
 import type { IconName } from "../components/LuxuryIcon";
 
 export interface CorePackage {
-  id: "regular" | "special" | "premium";
+  id: "regular" | "special" | "premium" | "barbing-texturising";
   name: string;
   price: number;
   duration: number;
@@ -29,8 +29,8 @@ export const CORE_PACKAGES: CorePackage[] = [
     price: 3000,
     duration: 30,
     icon: "scissors",
-    description: "Clean everyday shape-up with razor edge finish and hot towel refresh. Perfect for maintenance and walk-ins.",
-    includes: ["Precision haircut", "Razor edge finish", "Hot towel refresh", "Styling"],
+    description: "Clean everyday haircut & shape-up without dyeing — crisp razor edge finish and hot towel refresh.",
+    includes: ["Precision haircut (no dye)", "Razor edge finish", "Hot towel refresh", "Clean styling"],
     popular: false,
   },
   {
@@ -39,23 +39,73 @@ export const CORE_PACKAGES: CorePackage[] = [
     price: 5000,
     duration: 45,
     icon: "sparkle",
-    description: "Styled cut with precision lineup, detail work, and scalp consultation. The most popular choice.",
-    includes: ["Custom styled cut", "Precision lineup", "Detail razor work", "Scalp consultation", "Styling finish"],
+    description: "Styled cut using dye to line the edges of the hair for a razor-sharp, defined contour.",
+    includes: ["Custom styled cut", "Edge-lining dye enhancement", "Detail razor lineup", "Scalp consultation"],
     popular: true,
   },
   {
     id: "premium",
     name: "Premium Cut",
-    price: 8000,
+    price: 7000,
     duration: 60,
     icon: "crown",
-    description: "Full luxury experience — fade, signature design, hot towel ceremony, botanical scalp treatment & premium finish.",
-    includes: ["Luxury fade & design", "Signature scissor work", "Hot towel ceremony", "Botanical scalp treatment", "Beard lineup", "Premium styling"],
+    description: "Full luxury haircut with complete full-head hair dyeing, fade, hot towel ceremony & premium finish.",
+    includes: ["Luxury cut & fade", "Full-head hair dyeing", "Hot towel ceremony", "Premium styling finish"],
+    popular: false,
+  },
+  {
+    id: "barbing-texturising",
+    name: "Barbing & Texturising",
+    price: 12000,
+    duration: 75,
+    icon: "diamond",
+    description: "Complete precision barbing paired with professional hair texturising and curl-softening treatment.",
+    includes: ["Precision haircut", "Full hair texturising", "Softening & curl definition", "Hot towel finish"],
     popular: false,
   },
 ];
 
 export const EXTRA_SERVICES: ExtraService[] = [
+  {
+    id: "pedicure-manicure",
+    name: "Pedicure & Manicure",
+    price: 10000,
+    priceLabel: "₦10,000",
+    duration: 75,
+    durationLabel: "75 min",
+    desc: "Complete executive hand and foot grooming package together.",
+    icon: "diamond",
+  },
+  {
+    id: "pedicure",
+    name: "Pedicure",
+    price: 7000,
+    priceLabel: "₦7,000",
+    duration: 45,
+    durationLabel: "45 min",
+    desc: "Hydro-jet soak, dead skin exfoliation, cuticle care and foot massage.",
+    icon: "sparkle",
+  },
+  {
+    id: "manicure",
+    name: "Manicure",
+    price: 3000,
+    priceLabel: "₦3,000",
+    duration: 30,
+    durationLabel: "30 min",
+    desc: "Nail shaping, cuticle buffing, hand scrub and moisturizing finish.",
+    icon: "star",
+  },
+  {
+    id: "nail-cut",
+    name: "Nail Cut",
+    price: 2000,
+    priceLabel: "₦2,000",
+    duration: 15,
+    durationLabel: "15 min",
+    desc: "Quick, clean nail trimming and shaping.",
+    icon: "scissors",
+  },
   {
     id: "beard-grooming",
     name: "Beard Grooming",
@@ -95,16 +145,6 @@ export const EXTRA_SERVICES: ExtraService[] = [
     durationLabel: "60+ min",
     desc: "Retwist, root maintenance, palm roll & setting.",
     icon: "crown",
-  },
-  {
-    id: "pedicure-manicure",
-    name: "Pedicure & Manicure",
-    price: 7000,
-    priceLabel: "₦7,000+",
-    duration: 45,
-    durationLabel: "45–75 min",
-    desc: "Executive hand and foot grooming package.",
-    icon: "diamond",
   },
   {
     id: "piercing",

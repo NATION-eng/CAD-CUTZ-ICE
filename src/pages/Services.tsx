@@ -20,8 +20,8 @@ const Services: React.FC = () => {
         </p>
       </div>
 
-      {/* Core 3 Packages */}
-      <div style={{ maxWidth: "900px", margin: "0 auto", padding: "0 16px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "16px", marginBottom: "64px" }}>
+      {/* Core Packages */}
+      <div style={{ maxWidth: "1140px", margin: "0 auto", padding: "0 16px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px", marginBottom: "64px" }}>
         {CORE_PACKAGES.map((pkg) => (
           <div
             key={pkg.id}
