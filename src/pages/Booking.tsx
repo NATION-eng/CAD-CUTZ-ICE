@@ -1,52 +1,50 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import { db } from "../firebase";
 import {
   collection,
-  addDoc,
+  doc,
   serverTimestamp,
   onSnapshot,
   query,
   where,
+  runTransaction,
+  getDocs,
 } from "firebase/firestore";
 import { useToast } from "../context/ToastContext";
 import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "../components/LuxuryIcon";
+import { CORE_PACKAGES, EXTRA_SERVICES, type CorePackage } from "../data/packages";
 import "./Booking.css";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const ADMIN_WHATSAPP = "2348116079309";
 
-const PACKAGES = [
-  {
-    id: "regular",
-    name: "Regular Cut",
-    price: 3000,
-    duration: 30,
-    icon: "scissors",
-    description: "Clean everyday shape-up with razor edge finish.",
-    popular: false,
-  },
-  {
-    id: "special",
-    name: "Special Cut",
-    price: 5000,
-    duration: 45,
-    icon: "sparkle",
-    description: "Styled cut + precision lineup + detail work.",
-    popular: true,
-  },
-  {
-    id: "premium",
-    name: "Premium Cut",
-    price: 8000,
-    duration: 60,
-    icon: "crown",
-    description: "Full luxury — fade, signature design & hot towel finish.",
-    popular: false,
-  },
-] as const;
+type PackageId = CorePackage["id"];
 
-type PackageId = typeof PACKAGES[number]["id"];
+// Normalize time values (e.g. "9:00 AM" / "09:00" / "14:00") to "HH:00"
+function normalizeSlotTime(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim().toUpperCase();
+  if (!trimmed) return "";
+
+  const amPmMatch = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+  if (amPmMatch) {
+    let h = parseInt(amPmMatch[1], 10);
+    const m = amPmMatch[2];
+    const period = amPmMatch[3];
+    if (period === "PM" && h < 12) h += 12;
+    if (period === "AM" && h === 12) h = 0;
+    return `${h.toString().padStart(2, "0")}:${m}`;
+  }
+
+  const hhmmMatch = trimmed.match(/^(\d{1,2}):(\d{2})/);
+  if (hhmmMatch) {
+    return `${hhmmMatch[1].padStart(2, "0")}:${hhmmMatch[2]}`;
+  }
+
+  return trimmed;
+}
 
 // ─── Time-slot generator ──────────────────────────────────────────────────────
 function generateSlots(dateStr: string): { label: string; value: string; isPast: boolean }[] {
@@ -76,16 +74,15 @@ function generateSlots(dateStr: string): { label: string; value: string; isPast:
 
 // ─── Component ───────────────────────────────────────────────────────────────
 const Booking: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const toast = useToast();
 
-  // Step: 1=Time, 2=Package, 3=Details, 4=Confirmation
+  // Step: 1=Time, 2=Package/Services, 3=Details
   const [step, setStep] = useState(1);
-  const [selectedDate, setSelectedDate] = useState(() => {
-    // Default to today (or tomorrow if Sunday 10 pm+)
-    return new Date().toISOString().split("T")[0];
-  });
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [selectedTime, setSelectedTime] = useState("");
   const [selectedPackage, setSelectedPackage] = useState<PackageId | "">("");
+  const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
@@ -94,97 +91,218 @@ const Booking: React.FC = () => {
     id: string;
     queuePosition: number;
     name: string;
-    pkg: (typeof PACKAGES)[number];
+    serviceLabel: string;
+    price: number;
+    duration: number;
     time: string;
     date: string;
   } | null>(null);
 
-  // Booked slots for selected date (live)
-  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  // Pre-select package or extra service if navigated from Services page
+  useEffect(() => {
+    const pkgParam = searchParams.get("package");
+    const svcParam = searchParams.get("service");
+
+    if (pkgParam && CORE_PACKAGES.some((p) => p.id === pkgParam)) {
+      setSelectedPackage(pkgParam as PackageId);
+    }
+    if (svcParam && EXTRA_SERVICES.some((s) => s.id === svcParam)) {
+      setSelectedExtras((prev) => (prev.includes(svcParam) ? prev : [...prev, svcParam]));
+    }
+  }, [searchParams]);
+
+  // Live booked slots from BOTH `queue` and `slot_locks` for selectedDate
+  const [queueBookedSlots, setQueueBookedSlots] = useState<string[]>([]);
+  const [lockedSlots, setLockedSlots] = useState<string[]>([]);
 
   useEffect(() => {
     if (!selectedDate) return;
-    const q = query(
+
+    const qQueue = query(
       collection(db, "queue"),
       where("date", "==", selectedDate),
       where("status", "in", ["active", "in-chair"])
     );
-    const unsub = onSnapshot(q, (snap) => {
-      setBookedSlots(snap.docs.map((d) => d.data().time as string));
+    const unsubQueue = onSnapshot(qQueue, (snap) => {
+      const times = snap.docs
+        .map((d) => normalizeSlotTime(d.data().time))
+        .filter(Boolean);
+      setQueueBookedSlots(times);
     });
-    return () => unsub();
+
+    const qLocks = query(
+      collection(db, "slot_locks"),
+      where("date", "==", selectedDate)
+    );
+    const unsubLocks = onSnapshot(qLocks, (snap) => {
+      const times = snap.docs
+        .map((d) => normalizeSlotTime(d.data().time))
+        .filter(Boolean);
+      setLockedSlots(times);
+    });
+
+    return () => {
+      unsubQueue();
+      unsubLocks();
+    };
   }, [selectedDate]);
+
+  const bookedSlots = useMemo(() => {
+    return Array.from(new Set([...queueBookedSlots, ...lockedSlots]));
+  }, [queueBookedSlots, lockedSlots]);
+
+  // If the user's selected slot gets booked by someone else mid-flow, kick back to Step 1
+  useEffect(() => {
+    if (selectedTime && bookedSlots.includes(selectedTime) && !confirmedBooking) {
+      setSelectedTime("");
+      if (step > 1) setStep(1);
+      toast.warning(
+        "That time slot was just booked by another client. Please choose another available time.",
+        "Slot Unavailable"
+      );
+    }
+  }, [bookedSlots, selectedTime, step, confirmedBooking, toast]);
 
   const slots = useMemo(() => generateSlots(selectedDate), [selectedDate]);
   const isSaturday = new Date(`${selectedDate}T12:00:00`).getDay() === 6;
 
-  const pkg = PACKAGES.find((p) => p.id === selectedPackage);
+  const pkg = CORE_PACKAGES.find((p) => p.id === selectedPackage);
+  const chosenExtras = useMemo(
+    () => EXTRA_SERVICES.filter((s) => selectedExtras.includes(s.id)),
+    [selectedExtras]
+  );
+
+  const selectionSummary = useMemo(() => {
+    const names: string[] = [];
+    let price = 0;
+    let duration = 0;
+
+    if (pkg) {
+      names.push(pkg.name);
+      price += pkg.price;
+      duration += pkg.duration;
+    }
+    chosenExtras.forEach((ex) => {
+      names.push(ex.name);
+      price += ex.price;
+      duration += ex.duration;
+    });
+
+    return {
+      hasSelection: names.length > 0,
+      serviceLabel: names.join(" + "),
+      price,
+      duration,
+    };
+  }, [pkg, chosenExtras]);
+
+  const toggleExtraService = (id: string) => {
+    soundEffects.playSoftClick();
+    setSelectedExtras((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   // Min date = today, no past booking
   const today = new Date().toISOString().split("T")[0];
 
   const handleSubmit = useCallback(async () => {
-    if (!selectedTime || !selectedPackage || !name.trim() || !phone.trim()) return;
+    if (!selectedTime || !selectionSummary.hasSelection || !name.trim() || !phone.trim()) return;
     setIsSubmitting(true);
 
     try {
-      // Count how many are already in queue today
-      const qRef = query(
-        collection(db, "queue"),
-        where("date", "==", selectedDate),
-        where("status", "in", ["active", "in-chair"])
+      // Pre-check active queue docs for this exact date+time
+      const existingAtSlot = await getDocs(
+        query(
+          collection(db, "queue"),
+          where("date", "==", selectedDate),
+          where("time", "==", selectedTime),
+          where("status", "in", ["active", "in-chair"])
+        )
       );
 
-      const snap = await new Promise<number>((resolve) => {
-        const unsub = onSnapshot(qRef, (s) => {
-          resolve(s.size);
-          unsub();
+      if (!existingAtSlot.empty) {
+        setSelectedTime("");
+        setStep(1);
+        toast.warning(
+          "This time slot was just claimed by another client. Please select another available time.",
+          "Slot Unavailable"
+        );
+        return;
+      }
+
+      // Count active queue entries for today's queue position
+      const queueSnap = await getDocs(
+        query(
+          collection(db, "queue"),
+          where("date", "==", selectedDate),
+          where("status", "in", ["active", "in-chair"])
+        )
+      );
+      const queuePosition = queueSnap.size + 1;
+
+      const lockDocRef = doc(db, "slot_locks", `${selectedDate}_${selectedTime}`);
+      const newQueueRef = doc(collection(db, "queue"));
+
+      // Atomic transaction guarantees two clients cannot claim the same slot simultaneously
+      await runTransaction(db, async (transaction) => {
+        const lockSnap = await transaction.get(lockDocRef);
+        if (lockSnap.exists()) {
+          throw new Error("SLOT_TAKEN");
+        }
+
+        transaction.set(lockDocRef, {
+          date: selectedDate,
+          time: selectedTime,
+          bookingId: newQueueRef.id,
+          createdAt: serverTimestamp(),
         });
-      });
 
-      const queuePosition = snap + 1;
-      const pkgObj = PACKAGES.find((p) => p.id === selectedPackage)!;
-
-      const docRef = await addDoc(collection(db, "queue"), {
-        customerName: name.trim(),
-        phone: phone.trim(),
-        package: pkgObj.name,
-        packageId: selectedPackage,
-        price: pkgObj.price,
-        duration: pkgObj.duration,
-        date: selectedDate,
-        time: selectedTime,
-        note: note.trim(),
-        queuePosition,
-        status: "active",
-        createdAt: serverTimestamp(),
+        transaction.set(newQueueRef, {
+          customerName: name.trim(),
+          phone: phone.trim(),
+          package: selectionSummary.serviceLabel,
+          service: selectionSummary.serviceLabel,
+          packageId: selectedPackage || chosenExtras[0]?.id || "custom",
+          extraServices: chosenExtras.map((e) => e.name),
+          price: selectionSummary.price,
+          duration: selectionSummary.duration,
+          date: selectedDate,
+          time: selectedTime,
+          note: note.trim(),
+          queuePosition,
+          status: "active",
+          createdAt: serverTimestamp(),
+        });
       });
 
       soundEffects.playSuccessChime();
 
       setConfirmedBooking({
-        id: docRef.id,
+        id: newQueueRef.id,
         queuePosition,
         name: name.trim(),
-        pkg: pkgObj,
+        serviceLabel: selectionSummary.serviceLabel,
+        price: selectionSummary.price,
+        duration: selectionSummary.duration,
         time: selectedTime,
         date: selectedDate,
       });
 
-      // ── Notify admin via WhatsApp (opens in background tab) ──
+      // ── Notify admin via WhatsApp ──
       const adminMsg = encodeURIComponent(
         `🔔 *NEW QUEUE BOOKING*\n\n` +
         `👤 *Client:* ${name.trim()}\n` +
         `📱 *Phone:* ${phone.trim()}\n` +
-        `✂️ *Package:* ${pkgObj.name} (₦${pkgObj.price.toLocaleString()})\n` +
+        `✂️ *Service:* ${selectionSummary.serviceLabel} (₦${selectionSummary.price.toLocaleString()})\n` +
         `📅 *Date:* ${selectedDate} @ ${selectedTime}\n` +
         `🔢 *Queue #:* ${queuePosition}\n` +
         `📝 *Note:* ${note.trim() || "None"}\n\n` +
-        `Ref: #${docRef.id.substring(0, 6).toUpperCase()}`
+        `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
       );
       window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${adminMsg}`, "_blank");
 
-      // ── WhatsApp to client (opens so client can send themselves a copy) ──
+      // ── WhatsApp confirmation to client ──
       const cleanPhone = phone.trim().replace(/\D/g, "");
       const intlPhone = cleanPhone.startsWith("0")
         ? `234${cleanPhone.slice(1)}`
@@ -192,29 +310,37 @@ const Booking: React.FC = () => {
       const clientMsg = encodeURIComponent(
         `✅ *CAD CUTZ & ICE — Queue Confirmed!*\n\n` +
         `Hi ${name.trim()}! You've joined the queue.\n\n` +
-        `✂️ Package: *${pkgObj.name}*\n` +
+        `✂️ Service: *${selectionSummary.serviceLabel}*\n` +
         `📅 Date: *${selectedDate}*\n` +
         `⏰ Time: *${selectedTime}*\n` +
         `🔢 Queue Position: *#${queuePosition}*\n` +
-        `💰 Price: *₦${pkgObj.price.toLocaleString()}*\n\n` +
+        `💰 Price: *₦${selectionSummary.price.toLocaleString()}*\n\n` +
         `📍 CAD CUTZ & ICE, Egbelu-Ogbogoro Rd, Port Harcourt\n` +
-        `Ref: #${docRef.id.substring(0, 6).toUpperCase()}`
+        `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
       );
       setTimeout(() => {
         window.open(`https://wa.me/${intlPhone}?text=${clientMsg}`, "_blank");
       }, 1500);
-
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to join queue. Try again.";
-      toast.error(msg);
+      if (err instanceof Error && err.message === "SLOT_TAKEN") {
+        setSelectedTime("");
+        setStep(1);
+        toast.warning(
+          "This time slot was just booked by another client. Please pick another time.",
+          "Slot Unavailable"
+        );
+      } else {
+        const msg = err instanceof Error ? err.message : "Failed to join queue. Try again.";
+        toast.error(msg);
+      }
     } finally {
       setIsSubmitting(false);
     }
-  }, [selectedDate, selectedTime, selectedPackage, name, phone, note, toast]);
+  }, [selectedDate, selectedTime, selectedPackage, chosenExtras, selectionSummary, name, phone, note, toast]);
 
   // ── Confirmed Screen ────────────────────────────────────────────────────────
   if (confirmedBooking) {
-    const { queuePosition, name: cName, pkg: cPkg, time: cTime, date: cDate, id } = confirmedBooking;
+    const { queuePosition, name: cName, serviceLabel, price, duration, time: cTime, date: cDate, id } = confirmedBooking;
     return (
       <div className="bk-root">
         <div className="bk-confirmed">
@@ -234,15 +360,27 @@ const Booking: React.FC = () => {
 
             <div className="bk-ticket-grid">
               <div><span className="bk-tl">CLIENT</span><span className="bk-tv">{cName}</span></div>
-              <div><span className="bk-tl">PACKAGE</span><span className="bk-tv gold">{cPkg.name}</span></div>
+              <div><span className="bk-tl">SERVICE</span><span className="bk-tv gold">{serviceLabel}</span></div>
               <div><span className="bk-tl">DATE</span><span className="bk-tv">{cDate}</span></div>
               <div><span className="bk-tl">TIME</span><span className="bk-tv">{cTime}</span></div>
-              <div><span className="bk-tl">PRICE</span><span className="bk-tv green">₦{cPkg.price.toLocaleString()}</span></div>
-              <div><span className="bk-tl">DURATION</span><span className="bk-tv">{cPkg.duration} min</span></div>
+              <div><span className="bk-tl">PRICE</span><span className="bk-tv green">₦{price.toLocaleString()}</span></div>
+              <div><span className="bk-tl">DURATION</span><span className="bk-tv">{duration} min</span></div>
             </div>
           </div>
 
-          <button className="bk-btn-gold" onClick={() => { setStep(1); setSelectedTime(""); setSelectedPackage(""); setName(""); setPhone(""); setNote(""); setConfirmedBooking(null); }}>
+          <button
+            className="bk-btn-gold"
+            onClick={() => {
+              setStep(1);
+              setSelectedTime("");
+              setSelectedPackage("");
+              setSelectedExtras([]);
+              setName("");
+              setPhone("");
+              setNote("");
+              setConfirmedBooking(null);
+            }}
+          >
             Book Another
           </button>
         </div>
@@ -257,7 +395,7 @@ const Booking: React.FC = () => {
       <div className="bk-header">
         <span className="bk-eyebrow">JOIN THE QUEUE</span>
         <h1 className="bk-title">Book Your <span className="gold-text italic">Cut</span></h1>
-        <p className="bk-subtitle">3 quick steps — name, package, done.</p>
+        <p className="bk-subtitle">3 quick steps — time, service, details.</p>
       </div>
 
       {/* Progress Bar */}
@@ -281,7 +419,7 @@ const Booking: React.FC = () => {
         {step === 1 && (
           <div className="bk-step">
             <h2 className="bk-step-title">Pick a Date & Time</h2>
-            <p className="bk-step-sub">Open daily 9am–10pm · Closed Saturdays</p>
+            <p className="bk-step-sub">Open daily 9am–10pm · Closed Saturdays · Booked times are locked automatically</p>
 
             <input
               type="date"
@@ -308,11 +446,12 @@ const Booking: React.FC = () => {
                       key={slot.value}
                       type="button"
                       disabled={disabled}
-                      className={`bk-slot ${selectedTime === slot.value ? "selected" : ""} ${disabled ? "disabled" : ""}`}
+                      title={isBooked ? "Already booked by another client" : slot.isPast ? "Time has passed" : `Select ${slot.label}`}
+                      className={`bk-slot ${selectedTime === slot.value ? "selected" : ""} ${disabled ? "disabled" : ""} ${isBooked ? "booked" : ""}`}
                       onClick={() => { if (!disabled) { setSelectedTime(slot.value); soundEffects.playSoftClick(); } }}
                     >
                       {slot.label}
-                      {isBooked && <span className="bk-slot-tag">Booked</span>}
+                      {isBooked && <span className="bk-slot-tag bk-slot-tag--booked">Booked</span>}
                       {slot.isPast && !isBooked && <span className="bk-slot-tag">Past</span>}
                     </button>
                   );
@@ -325,24 +464,27 @@ const Booking: React.FC = () => {
               disabled={!selectedTime}
               onClick={() => { soundEffects.playSoftClick(); setStep(2); }}
             >
-              NEXT: CHOOSE PACKAGE →
+              NEXT: CHOOSE SERVICE →
             </button>
           </div>
         )}
 
-        {/* ── STEP 2: Package ───────────────────────────────────────── */}
+        {/* ── STEP 2: Package + Clickable Additional Services ───────── */}
         {step === 2 && (
           <div className="bk-step">
             <h2 className="bk-step-title">Choose Your Package</h2>
             <p className="bk-step-sub">Time slot: <strong style={{ color: "#c5a059" }}>{selectedDate} @ {selectedTime}</strong></p>
 
             <div className="bk-packages">
-              {PACKAGES.map((p) => (
+              {CORE_PACKAGES.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   className={`bk-package-card ${selectedPackage === p.id ? "selected" : ""}`}
-                  onClick={() => { setSelectedPackage(p.id); soundEffects.playSoftClick(); }}
+                  onClick={() => {
+                    setSelectedPackage((prev) => (prev === p.id ? "" : p.id));
+                    soundEffects.playSoftClick();
+                  }}
                 >
                   {p.popular && <span className="bk-popular-badge">MOST POPULAR</span>}
                   <div className="bk-pkg-top">
@@ -360,11 +502,42 @@ const Booking: React.FC = () => {
               ))}
             </div>
 
+            {/* Clickable Additional Services */}
+            <div className="bk-extras-section">
+              <div className="bk-extras-header">
+                <span className="bk-extras-title">Additional Services</span>
+                <span className="bk-extras-sub">Tap to book standalone or add to your cut</span>
+              </div>
+
+              <div className="bk-extras-grid">
+                {EXTRA_SERVICES.map((ex) => {
+                  const isSelected = selectedExtras.includes(ex.id);
+                  return (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      className={`bk-extra-card ${isSelected ? "selected" : ""}`}
+                      onClick={() => toggleExtraService(ex.id)}
+                    >
+                      <div className="bk-extra-top">
+                        <span className="bk-extra-name">{ex.name}</span>
+                        <span className="bk-extra-check">{isSelected ? "✓" : "+"}</span>
+                      </div>
+                      <div className="bk-extra-meta">
+                        <span className="bk-extra-price">{ex.priceLabel}</span>
+                        <span className="bk-extra-dur">{ex.durationLabel}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="bk-nav-row">
               <button className="bk-btn-outline" onClick={() => setStep(1)}>← BACK</button>
               <button
                 className="bk-btn-gold"
-                disabled={!selectedPackage}
+                disabled={!selectionSummary.hasSelection}
                 onClick={() => { soundEffects.playSoftClick(); setStep(3); }}
               >
                 NEXT: YOUR DETAILS →
@@ -378,7 +551,7 @@ const Booking: React.FC = () => {
           <div className="bk-step">
             <h2 className="bk-step-title">Your Details</h2>
             <p className="bk-step-sub">
-              {selectedDate} @ {selectedTime} · <span style={{ color: "#c5a059" }}>{pkg?.name}</span>
+              {selectedDate} @ {selectedTime} · <span style={{ color: "#c5a059" }}>{selectionSummary.serviceLabel}</span>
             </p>
 
             <div className="bk-form">
@@ -421,10 +594,10 @@ const Booking: React.FC = () => {
 
             {/* Summary */}
             <div className="bk-summary">
-              <div className="bk-summary-row"><span>Package</span><span>{pkg?.name}</span></div>
+              <div className="bk-summary-row"><span>Service</span><span>{selectionSummary.serviceLabel}</span></div>
               <div className="bk-summary-row"><span>Date & Time</span><span>{selectedDate} @ {selectedTime}</span></div>
-              <div className="bk-summary-row"><span>Duration</span><span>~{pkg?.duration} min</span></div>
-              <div className="bk-summary-row bk-summary-total"><span>Total</span><span>₦{pkg?.price.toLocaleString()}</span></div>
+              <div className="bk-summary-row"><span>Duration</span><span>~{selectionSummary.duration} min</span></div>
+              <div className="bk-summary-row bk-summary-total"><span>Total</span><span>₦{selectionSummary.price.toLocaleString()}</span></div>
             </div>
 
             <div className="bk-nav-row">

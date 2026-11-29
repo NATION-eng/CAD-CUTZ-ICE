@@ -221,6 +221,133 @@
   letter-spacing: 0.5px;
 }
 
+.bk-slot.booked {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+  text-decoration: line-through;
+}
+
+.bk-slot-tag--booked {
+  color: #f87171;
+  text-decoration: none;
+  font-weight: 800;
+}
+
+/* Additional Clickable Services in Step 2 */
+.bk-extras-section {
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bk-extras-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bk-extras-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #c5a059;
+}
+
+.bk-extras-sub {
+  font-size: 0.72rem;
+  color: #777;
+}
+
+.bk-extras-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 440px) {
+  .bk-extras-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bk-extra-card {
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bk-extra-card:hover {
+  border-color: rgba(197, 160, 89, 0.45);
+  background: rgba(197, 160, 89, 0.06);
+}
+
+.bk-extra-card.selected {
+  border-color: #c5a059;
+  background: rgba(197, 160, 89, 0.15);
+  box-shadow: 0 0 12px rgba(197, 160, 89, 0.18);
+}
+
+.bk-extra-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.bk-extra-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.bk-extra-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #888;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bk-extra-card.selected .bk-extra-check {
+  background: #c5a059;
+  color: #000;
+}
+
+.bk-extra-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+}
+
+.bk-extra-price {
+  color: #c5a059;
+  font-weight: 800;
+}
+
+.bk-extra-dur {
+  color: #666;
+}
+
 /* Package Cards */
 .bk-packages {
   display: flex;

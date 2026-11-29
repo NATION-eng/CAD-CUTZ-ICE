@@ -98,11 +98,13 @@ const AdminDashboard: React.FC = () => {
   const [isShaking, setIsShaking] = useState(false);
   const [lockoutCountdown, setLockoutCountdown] = useState(0);
   const [showStats, setShowStats] = useState(false);
-  const [activeTab, setActiveTab] = useState<"queue" | "audit" | "messages">("queue");
+  const [activeTab, setActiveTab] = useState<"queue" | "audit" | "messages" | "waitlist">("queue");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [projectedRevenue, setProjectedRevenue] = useState(0);
   const [history, setHistory] = useState<any[]>([]);
   const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [waitlist, setWaitlist] = useState<any[]>([]);
+  const [waitlistFilter, setWaitlistFilter] = useState<"all" | "pending" | "contacted">("all");
   const [commissionRate, setCommissionRate] = useState<number>(40); // 40% to barber, 60% to salon
   const [stats, setStats] = useState({
     revenue: 0,
@@ -123,6 +125,7 @@ const AdminDashboard: React.FC = () => {
 
   const prevBookingsCount = useRef<number | null>(null);
   const prevMessagesCount = useRef<number | null>(null);
+  const prevWaitlistCount = useRef<number | null>(null);
   const alertedBookings = useRef(new Set());
 
   // Request notification permission if not yet granted
@@ -342,10 +345,32 @@ const AdminDashboard: React.FC = () => {
       }
     );
 
+    // 4. Launch Waitlist Leads
+    const unsubWaitlist = onSnapshot(
+      query(collection(db, "waitlist"), orderBy("createdAt", "desc")),
+      (snap) => {
+        const wlDocs = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }));
+
+        if (
+          prevWaitlistCount.current !== null &&
+          wlDocs.length > prevWaitlistCount.current
+        ) {
+          soundEffects.playAdminNewBooking();
+          toast.info("A new VIP guest joined the launch waitlist!", "New Waitlist Lead");
+        }
+        prevWaitlistCount.current = wlDocs.length;
+        setWaitlist(wlDocs);
+      }
+    );
+
     return () => {
       unsubLive();
       unsubStats();
       unsubMsg();
+      unsubWaitlist();
     };
   }, [isAdmin, selectedDate, toast]);
 
@@ -424,6 +449,10 @@ const AdminDashboard: React.FC = () => {
         await updateDoc(doc(db, "queue", id), {
           status: "no-show",
         });
+        const target = bookings.find((b) => b.id === id);
+        if (target?.date && target?.time) {
+          deleteDoc(doc(db, "slot_locks", `${target.date}_${target.time}`)).catch(() => {});
+        }
         soundEffects.playSoftClick();
         toast.warning(`${name} marked as no-show.`);
       } catch (err: any) {
@@ -443,7 +472,11 @@ const AdminDashboard: React.FC = () => {
 
     if (confirmed) {
       try {
+        const target = bookings.find((b) => b.id === id);
         await deleteDoc(doc(db, "queue", id));
+        if (target?.date && target?.time) {
+          deleteDoc(doc(db, "slot_locks", `${target.date}_${target.time}`)).catch(() => {});
+        }
         soundEffects.playSoftClick();
         toast.info("Booking removed from schedule.");
       } catch (err: any) {
@@ -842,6 +875,20 @@ const AdminDashboard: React.FC = () => {
             <span className="tab-badge">{unreadMessagesCount}</span>
           )}
         </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("waitlist")}
+          className={`segmented-tab ${activeTab === "waitlist" ? "active" : ""}`}
+        >
+          <LuxuryIcon name="sparkle" size={13} color={activeTab === "waitlist" ? "#c5a059" : "#888"} />
+          <span>WAITLIST ({waitlist.length})</span>
+          {waitlist.filter((w) => w.status !== "contacted").length > 0 && (
+            <span className="tab-badge">
+              {waitlist.filter((w) => w.status !== "contacted").length}
+            </span>
+          )}
+        </button>
       </nav>
 
       {/* --- TAB 1: LIVE QUEUE & IN-CHAIR DISPATCH --- */}
@@ -966,6 +1013,9 @@ const AdminDashboard: React.FC = () => {
                                 toast.success(`${b.customerName} seated with ${b.artisan}`);
                               } else {
                                 updateData.completedAt = serverTimestamp();
+                                if (b.date && b.time) {
+                                  deleteDoc(doc(db, "slot_locks", `${b.date}_${b.time}`)).catch(() => {});
+                                }
                                 soundEffects.playSuccessChime();
                                 toast.success(`Session completed & settled for ${b.customerName}!`);
                               }
@@ -1251,6 +1301,195 @@ const AdminDashboard: React.FC = () => {
                 </p>
               </div>
             ))
+          )}
+        </div>
+      )}
+
+      {/* --- TAB 4: LAUNCH WAITLIST FOLLOW-UPS --- */}
+      {activeTab === "waitlist" && (
+        <div className="messages-wrapper">
+          <div className="section-header-row" style={{ flexWrap: "wrap", gap: "10px" }}>
+            <h3 className="section-headline">
+              <LuxuryIcon name="sparkle" size={16} color="#c5a059" />
+              Grand Launch Waitlist ({waitlist.length})
+            </h3>
+
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              {(["all", "pending", "contacted"] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setWaitlistFilter(f)}
+                  className={`date-preset-btn ${waitlistFilter === f ? "active" : ""}`}
+                  style={{ textTransform: "capitalize" }}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {waitlist.filter((w) =>
+            waitlistFilter === "all"
+              ? true
+              : waitlistFilter === "contacted"
+              ? w.status === "contacted"
+              : w.status !== "contacted"
+          ).length === 0 ? (
+            <div style={{ textAlign: "center", padding: "60px 20px", background: "#0c0c0c", borderRadius: "12px", border: "1px dashed #222" }}>
+              <p style={{ color: "#666", margin: 0, fontSize: "0.85rem" }}>
+                No waitlist leads in this view yet.
+              </p>
+            </div>
+          ) : (
+            waitlist
+              .filter((w) =>
+                waitlistFilter === "all"
+                  ? true
+                  : waitlistFilter === "contacted"
+                  ? w.status === "contacted"
+                  : w.status !== "contacted"
+              )
+              .map((w) => {
+                const isContacted = w.status === "contacted";
+                const digits = String(w.phone || "").replace(/\D/g, "");
+                const intlPhone = digits.startsWith("0") ? `234${digits.slice(1)}` : digits;
+                const followUpText = encodeURIComponent(
+                  `Hello ${w.name || "VIP Guest"}! Thank you for joining the CAD CUTZ & ICE Grand Opening Waitlist for December 15, 2026. We're reaching out to confirm your priority spot for ${w.interest || "your session"}.`
+                );
+
+                return (
+                  <div
+                    key={w.id}
+                    className={`inbox-card ${!isContacted ? "unread" : ""}`}
+                  >
+                    <div className="inbox-card-header" style={{ flexWrap: "wrap", gap: "10px" }}>
+                      <div>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                          <h4 style={{ margin: 0, color: "#c5a059", fontSize: "1rem", fontWeight: 700 }}>
+                            {w.name || "Guest"}
+                          </h4>
+                          <span
+                            style={{
+                              fontSize: "0.62rem",
+                              fontWeight: 800,
+                              padding: "2px 8px",
+                              borderRadius: "20px",
+                              letterSpacing: "1px",
+                              background: isContacted ? "rgba(34,197,94,0.12)" : "rgba(197,160,89,0.15)",
+                              color: isContacted ? "#22c55e" : "#c5a059",
+                              border: `1px solid ${isContacted ? "rgba(34,197,94,0.35)" : "rgba(197,160,89,0.35)"}`,
+                            }}
+                          >
+                            {isContacted ? "CONTACTED" : "PENDING FOLLOW-UP"}
+                          </span>
+                        </div>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#bbb" }}>
+                          📱 {w.phone} {w.email ? `• ✉️ ${w.email}` : ""}
+                        </p>
+                      </div>
+
+                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                        {intlPhone && (
+                          <a
+                            href={`https://wa.me/${intlPhone}?text=${followUpText}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              background: "rgba(34,197,94,0.12)",
+                              border: "1px solid rgba(34,197,94,0.35)",
+                              color: "#22c55e",
+                              padding: "5px 10px",
+                              borderRadius: "6px",
+                              fontSize: "0.68rem",
+                              fontWeight: 800,
+                              textDecoration: "none",
+                            }}
+                          >
+                            WHATSAPP
+                          </a>
+                        )}
+
+                        {w.phone && (
+                          <a
+                            href={`tel:${w.phone}`}
+                            style={{
+                              background: "rgba(255,255,255,0.05)",
+                              border: "1px solid rgba(255,255,255,0.15)",
+                              color: "#fff",
+                              padding: "5px 10px",
+                              borderRadius: "6px",
+                              fontSize: "0.68rem",
+                              fontWeight: 700,
+                              textDecoration: "none",
+                            }}
+                          >
+                            CALL
+                          </a>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextStatus = isContacted ? "pending" : "contacted";
+                            updateDoc(doc(db, "waitlist", w.id), { status: nextStatus });
+                            toast.info(`Marked ${w.name} as ${nextStatus}.`);
+                          }}
+                          style={{
+                            background: "transparent",
+                            border: "1px solid #c5a059",
+                            color: "#c5a059",
+                            padding: "5px 10px",
+                            borderRadius: "6px",
+                            fontSize: "0.68rem",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {isContacted ? "REOPEN" : "MARK CONTACTED"}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const confirmed = await modal.confirm({
+                              title: "Remove Waitlist Lead?",
+                              message: `Remove ${w.name} from the launch waitlist?`,
+                              confirmText: "REMOVE",
+                              isDestructive: true,
+                            });
+                            if (confirmed) {
+                              deleteDoc(doc(db, "waitlist", w.id));
+                              toast.info("Waitlist entry removed.");
+                            }
+                          }}
+                          style={{
+                            background: "transparent",
+                            border: "1px solid rgba(239, 68, 68, 0.3)",
+                            color: "#ef4444",
+                            padding: "5px 10px",
+                            borderRadius: "6px",
+                            fontSize: "0.68rem",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          DELETE
+                        </button>
+                      </div>
+                    </div>
+
+                    <p style={{ fontWeight: 700, fontSize: "0.85rem", color: "#fff", margin: "10px 0 4px" }}>
+                      Interested in: <span style={{ color: "#c5a059" }}>{w.interest || "General"}</span>
+                    </p>
+                    {w.note && (
+                      <p style={{ color: "#aaa", fontSize: "0.8rem", lineHeight: 1.5, margin: 0 }}>
+                        Note: {w.note}
+                      </p>
+                    )}
+                  </div>
+                );
+              })
           )}
         </div>
       )}

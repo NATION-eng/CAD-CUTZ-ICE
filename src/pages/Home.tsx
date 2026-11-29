@@ -1,4 +1,5 @@
 import Hero from "../components/Hero";
+import LaunchWaitlist from "../components/LaunchWaitlist";
 import Stats from "../components/Stats";
 import Gallery from "../components/Gallery";
 import { LuxuryHighlights } from "../components/Testimonials";
@@ -8,6 +9,9 @@ export default function Home() {
     <main style={{ backgroundColor: "#050505", minHeight: "100vh" }}>
       {/* Hero: The impactful entrance */}
       <Hero />
+
+      {/* Official Grand Opening Countdown (Dec 15, 2026) & VIP Waitlist */}
+      <LaunchWaitlist />
 
       {/* Stats: Proof of excellence */}
       <Stats />
