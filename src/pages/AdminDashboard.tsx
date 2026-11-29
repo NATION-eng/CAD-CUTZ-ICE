@@ -115,6 +115,7 @@ const AdminDashboard: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState(
     () => new Date().toISOString().split("T")[0]
   );
+  const [showAllUpcoming, setShowAllUpcoming] = useState(true);
 
   // Quick Walk-in Modal State
   const [showWalkinModal, setShowWalkinModal] = useState(false);
@@ -231,7 +232,7 @@ const AdminDashboard: React.FC = () => {
       const now = new Date();
       bookings.forEach((b) => {
         if (b.status === "active") {
-          const scheduled = parseTimeWithDate(b.time, selectedDate);
+          const scheduled = parseTimeWithDate(b.time, b.date || selectedDate);
 
           if (now >= scheduled && !alertedBookings.current.has(b.id)) {
             soundEffects.playAdminNewBooking();
@@ -241,7 +242,7 @@ const AdminDashboard: React.FC = () => {
             updateDoc(doc(db, "queue", b.id), { isReady: true });
 
             sendNotification(`ATELIER: Session Start`, {
-              body: `Time for ${b.customerName}'s ${b.time} appointment with ${b.artisan}.`,
+              body: `Time for ${b.customerName}'s ${b.time} appointment.`,
               tag: `admin-alert-${b.id}`,
             });
 
@@ -257,13 +258,17 @@ const AdminDashboard: React.FC = () => {
   useEffect(() => {
     if (!isAdmin) return;
 
-    // 1. Live Bookings
+    // 1. Live Bookings (show all upcoming by default, or filter by selectedDate)
+    const liveQuery = showAllUpcoming
+      ? query(collection(db, "queue"), where("status", "in", ["active", "in-chair"]))
+      : query(
+          collection(db, "queue"),
+          where("status", "in", ["active", "in-chair"]),
+          where("date", "==", selectedDate)
+        );
+
     const unsubLive = onSnapshot(
-      query(
-        collection(db, "queue"),
-        where("status", "in", ["active", "in-chair"]),
-        where("date", "==", selectedDate)
-      ),
+      liveQuery,
       (snap) => {
         const currentDocs = snap.docs.map((d) => ({
           id: d.id,
@@ -285,7 +290,10 @@ const AdminDashboard: React.FC = () => {
         }
         prevBookingsCount.current = currentDocs.length;
         setBookings(
-          currentDocs.sort((a, b) => (a.time || "").localeCompare(b.time || ""))
+          currentDocs.sort((a, b) => {
+            const dateCmp = (a.date || "").localeCompare(b.date || "");
+            return dateCmp !== 0 ? dateCmp : (a.time || "").localeCompare(b.time || "");
+          })
         );
       }
     );
@@ -396,7 +404,7 @@ const AdminDashboard: React.FC = () => {
       unsubWaitlist();
       unsubReviews();
     };
-  }, [isAdmin, selectedDate, toast]);
+  }, [isAdmin, selectedDate, showAllUpcoming, toast]);
 
   // Quick Walk-in Insertion
   const handleQuickWalkin = async (e: React.FormEvent) => {
@@ -929,11 +937,31 @@ const AdminDashboard: React.FC = () => {
         <div>
           {/* Date controls bar */}
           <div className="date-control-bar">
-            <div className="date-preset-group">
+            <div className="date-preset-group" style={{ flexWrap: "wrap" }}>
               <button
                 type="button"
-                onClick={() => setSelectedDate(new Date().toISOString().split("T")[0])}
-                className={`date-preset-btn ${selectedDate === new Date().toISOString().split("T")[0] ? "active" : ""}`}
+                onClick={() => setShowAllUpcoming(true)}
+                className={`date-preset-btn ${showAllUpcoming ? "active" : ""}`}
+              >
+                All Upcoming
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAllUpcoming(false);
+                  setSelectedDate("2026-12-16");
+                }}
+                className={`date-preset-btn ${!showAllUpcoming && selectedDate === "2026-12-16" ? "active" : ""}`}
+              >
+                Dec 16
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAllUpcoming(false);
+                  setSelectedDate(new Date().toISOString().split("T")[0]);
+                }}
+                className={`date-preset-btn ${!showAllUpcoming && selectedDate === new Date().toISOString().split("T")[0] ? "active" : ""}`}
               >
                 Today
               </button>
@@ -942,6 +970,7 @@ const AdminDashboard: React.FC = () => {
                 onClick={() => {
                   const y = new Date();
                   y.setDate(y.getDate() - 1);
+                  setShowAllUpcoming(false);
                   setSelectedDate(y.toISOString().split("T")[0]);
                 }}
                 className="date-preset-btn"
@@ -955,7 +984,10 @@ const AdminDashboard: React.FC = () => {
               <input
                 type="date"
                 value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => {
+                  setShowAllUpcoming(false);
+                  setSelectedDate(e.target.value);
+                }}
                 className="date-input-picker"
               />
             </div>
@@ -1006,7 +1038,12 @@ const AdminDashboard: React.FC = () => {
                           <p className="booking-service-title">{b.service}</p>
 
                           <div className="booking-meta-row" style={{ marginTop: "8px" }}>
-                            <span>Artisan: <strong className="meta-artisan">{b.artisan}</strong></span>
+                            {b.date && (
+                              <span>Date: <strong className="meta-artisan">{b.date}</strong></span>
+                            )}
+                            {b.artisan && (
+                              <span>Artisan: <strong className="meta-artisan">{b.artisan}</strong></span>
+                            )}
                             {b.phone && b.phone !== "Walk-in Guest" && (
                               <a href={`tel:${b.phone}`} className="meta-phone">
                                 <LuxuryIcon name="phone" size={11} color="#888" />
