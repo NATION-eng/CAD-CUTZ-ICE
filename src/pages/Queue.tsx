@@ -27,21 +27,27 @@ const Queue: React.FC = () => {
   useEffect(() => {
     const qWait = query(
       collection(db, "queue"),
-      where("status", "==", "active"),
-      where("date", "==", today)
+      where("status", "==", "active")
     );
 
     const unsubWait = onSnapshot(qWait, (snap) => {
-      const data = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as QueueEntry[];
-      // Sort by queuePosition
-      setWaiting(data.sort((a, b) => a.queuePosition - b.queuePosition));
+      const data = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() })) as QueueEntry[];
+      const upcoming = data.filter((item) => !item.date || item.date >= today);
+      setWaiting(
+        upcoming.sort((a, b) => {
+          const dateCmp = (a.date || "").localeCompare(b.date || "");
+          if (dateCmp !== 0) return dateCmp;
+          const timeCmp = (a.time || "").localeCompare(b.time || "");
+          return timeCmp !== 0 ? timeCmp : (a.queuePosition || 0) - (b.queuePosition || 0);
+        })
+      );
       setLoading(false);
     });
 
     const qChair = query(
       collection(db, "queue"),
-      where("status", "==", "in-chair"),
-      where("date", "==", today)
+      where("status", "==", "in-chair")
     );
 
     const unsubChair = onSnapshot(qChair, (snap) => {
@@ -157,7 +163,9 @@ const Queue: React.FC = () => {
                   <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
                     <div style={{ textAlign: "right" }}>
                       <div style={{ fontSize: "0.65rem", color: "#555", marginBottom: "2px", letterSpacing: "1px" }}>SLOT</div>
-                      <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#ddd" }}>{person.time}</div>
+                      <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#ddd" }}>
+                        {person.date ? `${person.date} • ` : ""}{person.time}
+                      </div>
                     </div>
                     <div style={{
                       padding: "6px 14px",
