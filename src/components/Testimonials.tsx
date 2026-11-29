@@ -1,25 +1,47 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { db } from "../firebase";
+import {
+  collection,
+  addDoc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+} from "firebase/firestore";
+import { useToast } from "../context/ToastContext";
+import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "./LuxuryIcon";
 import type { IconName } from "./LuxuryIcon";
+import "./Testimonials.css";
 
-const reviews = [
+interface LiveReview {
+  id: string;
+  name: string;
+  title?: string;
+  quote: string;
+  rating: number;
+  status?: string;
+  isLive?: boolean;
+}
+
+const DEFAULT_REVIEWS: LiveReview[] = [
   {
-    id: 1,
+    id: "seed-1",
     name: "Emeka Nwosu",
     title: "Oil & Gas Executive",
     quote: "CAD CUTZ & ICE isn't just a barbershop — it's an executive sanctuary. Seyi's skin fades and the hot towel finish are world-class.",
     rating: 5,
   },
   {
-    id: 2,
+    id: "seed-2",
     name: "Dr. Tari Briggs",
     title: "Surgeon & Entrepreneur",
     quote: "The digital queue and VIP booking system are so smooth. I step straight into the chair without wasting time in waiting rooms.",
     rating: 5,
   },
   {
-    id: 3,
+    id: "seed-3",
     name: "Chukwudi Alabi",
     title: "Creative Director",
     quote: "Best dreadlock retwist and beard sculpting in Port Harcourt. The ambiance and attention to detail are second to none.",
@@ -51,17 +73,78 @@ const perks: { iconName: IconName; title: string; desc: string }[] = [
 ];
 
 export const LuxuryHighlights: React.FC = () => {
+  const toast = useToast();
+  const [liveReviews, setLiveReviews] = useState<LiveReview[]>([]);
+  const [rating, setRating] = useState<number>(5);
+  const [submitting, setSubmitting] = useState(false);
+
+  const nameRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const quoteRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
+    const unsub = onSnapshot(q, (snap) => {
+      const docs = snap.docs
+        .map((d) => ({
+          id: d.id,
+          ...d.data(),
+          isLive: true,
+        })) as LiveReview[];
+      setLiveReviews(docs.filter((r) => r.status !== "hidden"));
+    });
+    return () => unsub();
+  }, []);
+
+  const displayedReviews = liveReviews.length > 0 ? liveReviews : DEFAULT_REVIEWS;
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clientName = nameRef.current?.value.trim() || "";
+    const serviceOrRole = titleRef.current?.value.trim() || "Verified Client";
+    const comment = quoteRef.current?.value.trim() || "";
+
+    if (!clientName || !comment) {
+      toast.error("Please enter your name and review.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await addDoc(collection(db, "reviews"), {
+        name: clientName,
+        title: serviceOrRole,
+        quote: comment,
+        rating,
+        status: "published",
+        createdAt: serverTimestamp(),
+      });
+
+      soundEffects.playSuccessChime();
+      toast.success("Thank you! Your review is now live.", "Review Published");
+      if (nameRef.current) nameRef.current.value = "";
+      if (titleRef.current) titleRef.current.value = "";
+      if (quoteRef.current) quoteRef.current.value = "";
+      setRating(5);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to post review. Try again.";
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <section style={{ padding: "clamp(50px, 8vw, 80px) 5%", background: "#080808", borderTop: "1px solid rgba(197, 160, 89, 0.12)", borderBottom: "1px solid rgba(197, 160, 89, 0.12)" }}>
+    <section className="lh-section">
       <div className="container" style={{ maxWidth: "1300px" }}>
-        <div style={{ textAlign: "center", marginBottom: "4rem" }}>
+        <div style={{ textAlign: "center", marginBottom: "3rem" }}>
           <span className="eyebrow">THE CAD CUTZ STANDARD</span>
-          <h2 className="serif" style={{ fontSize: "clamp(2.2rem, 5vw, 3.4rem)", margin: "0 0 1rem" }}>
+          <h2 className="serif" style={{ fontSize: "clamp(2rem, 5vw, 3.4rem)", margin: "0 0 1rem" }}>
             Why Gentlemen Choose <span className="gold-text italic">CAD CUTZ</span>
           </h2>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "2rem", marginBottom: "5rem" }}>
+        <div className="lh-perks-grid">
           {perks.map((p, i) => (
             <div
               key={i}
@@ -86,46 +169,94 @@ export const LuxuryHighlights: React.FC = () => {
           ))}
         </div>
 
-        {/* Testimonials */}
-        <div style={{ textAlign: "center", marginBottom: "3rem" }}>
-          <span className="eyebrow">PATRON TESTIMONIALS</span>
-          <h2 className="serif" style={{ fontSize: "clamp(2rem, 4vw, 3rem)", margin: 0 }}>
+        {/* Live Client Reviews */}
+        <div className="lh-reviews-header" id="live-reviews">
+          <div className="lh-live-pill">
+            <span className="lh-live-dot" />
+            <span>LIVE CLIENT REVIEWS ({displayedReviews.length})</span>
+          </div>
+          <h2 className="serif" style={{ fontSize: "clamp(1.9rem, 4.5vw, 3rem)", margin: 0 }}>
             Distinguished <span className="gold-text italic">Feedback</span>
           </h2>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "2rem", marginBottom: "4rem" }}>
-          {reviews.map((r) => (
-            <div
-              key={r.id}
-              style={{
-                background: "#0c0c0c",
-                border: "1px solid rgba(197, 160, 89, 0.2)",
-                borderRadius: "12px",
-                padding: "clamp(20px, 3.5vw, 32px) clamp(16px, 3vw, 28px)",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-              }}
-            >
+        <div className="lh-reviews-grid">
+          {displayedReviews.map((r) => (
+            <div key={r.id} className="lh-review-card">
               <div>
-                <div style={{ color: "#c5a059", display: "flex", gap: "3px", marginBottom: "14px" }}>
-                  {Array.from({ length: r.rating }).map((_, idx) => (
-                    <LuxuryIcon key={idx} name="star" size={14} color="#c5a059" />
-                  ))}
+                <div className="lh-review-top">
+                  <div className="lh-review-stars">
+                    {Array.from({ length: Math.max(1, Math.min(5, r.rating || 5)) }).map((_, idx) => (
+                      <LuxuryIcon key={idx} name="star" size={14} color="#c5a059" />
+                    ))}
+                  </div>
+                  {r.isLive && <span className="lh-review-tag">LIVE</span>}
                 </div>
-                <p style={{ color: "#ccc", fontSize: "clamp(0.84rem, 1.8vw, 0.92rem)", fontStyle: "italic", lineHeight: 1.6, marginBottom: "20px" }}>
-                  "{r.quote}"
-                </p>
+                <p className="lh-review-quote">"{r.quote}"</p>
               </div>
 
-              <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)", paddingTop: "14px" }}>
-                <h4 style={{ color: "#fff", fontSize: "1rem", margin: 0 }}>{r.name}</h4>
-                <span style={{ fontSize: "0.72rem", color: "#c5a059" }}>{r.title}</span>
+              <div className="lh-review-footer">
+                <h4 className="lh-review-name">{r.name}</h4>
+                <span className="lh-review-role">{r.title || "Verified Client"}</span>
               </div>
             </div>
           ))}
         </div>
+
+        {/* Leave a Live Review Form */}
+        <form onSubmit={handleSubmitReview} className="lh-review-form-card">
+          <div className="lh-review-form-head">
+            <div>
+              <span className="eyebrow" style={{ marginBottom: "4px", display: "block" }}>SHARE YOUR EXPERIENCE</span>
+              <h3 className="serif" style={{ fontSize: "clamp(1.25rem, 3.5vw, 1.6rem)", color: "#fff", margin: 0 }}>
+                Leave a <span className="gold-text italic">Live Review</span>
+              </h3>
+            </div>
+
+            <div className="lh-star-picker" aria-label="Select rating">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => { setRating(star); soundEffects.playSoftClick(); }}
+                  className={`lh-star-btn ${rating >= star ? "active" : ""}`}
+                  aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                >
+                  <LuxuryIcon name="star" size={16} color={rating >= star ? "#c5a059" : "#555"} />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="lh-form-row">
+            <input
+              ref={nameRef}
+              type="text"
+              className="lh-input"
+              placeholder="Your Name *"
+              autoComplete="name"
+              required
+            />
+            <input
+              ref={titleRef}
+              type="text"
+              className="lh-input"
+              placeholder="Service or Title (e.g. Special Cut)"
+            />
+          </div>
+
+          <textarea
+            ref={quoteRef}
+            className="lh-input lh-textarea"
+            placeholder="Write your honest review about CAD CUTZ & ICE... *"
+            required
+          />
+
+          <button type="submit" className="lh-submit-btn" disabled={submitting}>
+            <LuxuryIcon name="sparkle" size={15} color="#000" />
+            {submitting ? "PUBLISHING REVIEW..." : "POST LIVE REVIEW"}
+          </button>
+        </form>
 
         {/* CTA Banner */}
         <div

@@ -51,17 +51,13 @@ const Footer: React.FC = () => {
               Atelier Hours
             </h4>
             <div style={{ fontSize: "0.82rem", lineHeight: 1.8 }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span>Mon – Fri:</span>
-                <span style={{ color: "#ddd" }}>9:00 AM – 9:00 PM</span>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
+                <span>Mon – Fri &amp; Sun:</span>
+                <span style={{ color: "#ddd" }}>9:00 AM – 10:00 PM</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
                 <span>Saturday:</span>
-                <span style={{ color: "#ddd" }}>5:00 PM – 10:00 PM</span>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span>Sunday:</span>
-                <span style={{ color: "#c5a059" }}>8:30 PM – 10:00 PM</span>
+                <span style={{ color: "#ef4444" }}>Closed</span>
               </div>
             </div>
           </div>
@@ -89,10 +85,31 @@ const Footer: React.FC = () => {
             <p style={{ fontSize: "0.8rem", lineHeight: 1.5, color: "#888" }}>
               Egbelu-ogbogoro road Opp. SDA Church Egbelu-Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port Harcourt.
             </p>
-            <p style={{ fontSize: "0.85rem", color: "#c5a059", marginTop: "8px", display: "flex", alignItems: "center", gap: "6px" }}>
-              <LuxuryIcon name="phone" size={14} color="#c5a059" />
-              08116079309
-            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "10px", fontSize: "0.84rem" }}>
+              <a
+                href="https://wa.me/2348116079309"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "#22c55e", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: 700 }}
+              >
+                <LuxuryIcon name="whatsapp" size={14} color="#22c55e" />
+                WhatsApp: 08116079309
+              </a>
+              <a
+                href="tel:08161237136"
+                style={{ color: "#c5a059", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: 700 }}
+              >
+                <LuxuryIcon name="phone" size={14} color="#c5a059" />
+                Call: 08161237136
+              </a>
+              <a
+                href="mailto:cadcutz.ice@gmail.com"
+                style={{ color: "#ddd", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px", wordBreak: "break-word" }}
+              >
+                <LuxuryIcon name="email" size={14} color="#c5a059" />
+                cadcutz.ice@gmail.com
+              </a>
+            </div>
           </div>
         </div>
 

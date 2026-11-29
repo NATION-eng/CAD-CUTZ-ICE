@@ -98,13 +98,14 @@ const AdminDashboard: React.FC = () => {
   const [isShaking, setIsShaking] = useState(false);
   const [lockoutCountdown, setLockoutCountdown] = useState(0);
   const [showStats, setShowStats] = useState(false);
-  const [activeTab, setActiveTab] = useState<"queue" | "audit" | "messages" | "waitlist">("queue");
+  const [activeTab, setActiveTab] = useState<"queue" | "audit" | "messages" | "waitlist" | "reviews">("queue");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [projectedRevenue, setProjectedRevenue] = useState(0);
   const [history, setHistory] = useState<any[]>([]);
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [waitlist, setWaitlist] = useState<any[]>([]);
   const [waitlistFilter, setWaitlistFilter] = useState<"all" | "pending" | "contacted">("all");
+  const [reviewsList, setReviewsList] = useState<any[]>([]);
   const [commissionRate, setCommissionRate] = useState<number>(40); // 40% to barber, 60% to salon
   const [stats, setStats] = useState({
     revenue: 0,
@@ -126,6 +127,7 @@ const AdminDashboard: React.FC = () => {
   const prevBookingsCount = useRef<number | null>(null);
   const prevMessagesCount = useRef<number | null>(null);
   const prevWaitlistCount = useRef<number | null>(null);
+  const prevReviewsCount = useRef<number | null>(null);
   const alertedBookings = useRef(new Set());
 
   // Request notification permission if not yet granted
@@ -366,11 +368,33 @@ const AdminDashboard: React.FC = () => {
       }
     );
 
+    // 5. Live Client Reviews
+    const unsubReviews = onSnapshot(
+      query(collection(db, "reviews"), orderBy("createdAt", "desc")),
+      (snap) => {
+        const revDocs = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }));
+
+        if (
+          prevReviewsCount.current !== null &&
+          revDocs.length > prevReviewsCount.current
+        ) {
+          soundEffects.playAdminNewBooking();
+          toast.success("A client just posted a new live review!", "New Review");
+        }
+        prevReviewsCount.current = revDocs.length;
+        setReviewsList(revDocs);
+      }
+    );
+
     return () => {
       unsubLive();
       unsubStats();
       unsubMsg();
       unsubWaitlist();
+      unsubReviews();
     };
   }, [isAdmin, selectedDate, toast]);
 
@@ -888,6 +912,15 @@ const AdminDashboard: React.FC = () => {
               {waitlist.filter((w) => w.status !== "contacted").length}
             </span>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("reviews")}
+          className={`segmented-tab ${activeTab === "reviews" ? "active" : ""}`}
+        >
+          <LuxuryIcon name="star" size={13} color={activeTab === "reviews" ? "#c5a059" : "#888"} />
+          <span>REVIEWS ({reviewsList.length})</span>
         </button>
       </nav>
 
@@ -1492,6 +1525,143 @@ const AdminDashboard: React.FC = () => {
                   </div>
                 );
               })
+          )}
+        </div>
+      )}
+
+      {/* --- TAB 5: LIVE CLIENT REVIEWS --- */}
+      {activeTab === "reviews" && (
+        <div className="messages-wrapper">
+          <div className="section-header-row" style={{ flexWrap: "wrap", gap: "10px" }}>
+            <h3 className="section-headline">
+              <LuxuryIcon name="star" size={16} color="#c5a059" />
+              Live Client Reviews ({reviewsList.length})
+            </h3>
+            {reviewsList.length > 0 && (
+              <span
+                style={{
+                  fontSize: "0.75rem",
+                  fontWeight: 800,
+                  color: "#c5a059",
+                  background: "rgba(197, 160, 89, 0.12)",
+                  border: "1px solid rgba(197, 160, 89, 0.3)",
+                  padding: "4px 12px",
+                  borderRadius: "20px",
+                }}
+              >
+                Avg Rating:{" "}
+                {(
+                  reviewsList.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) /
+                  reviewsList.length
+                ).toFixed(1)}{" "}
+                / 5.0
+              </span>
+            )}
+          </div>
+
+          {reviewsList.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "60px 20px", background: "#0c0c0c", borderRadius: "12px", border: "1px dashed #222" }}>
+              <p style={{ color: "#666", margin: 0, fontSize: "0.85rem" }}>
+                No live client reviews submitted yet.
+              </p>
+            </div>
+          ) : (
+            reviewsList.map((rev) => {
+              const isHidden = rev.status === "hidden";
+              return (
+                <div
+                  key={rev.id}
+                  className={`inbox-card ${!isHidden ? "unread" : ""}`}
+                >
+                  <div className="inbox-card-header" style={{ flexWrap: "wrap", gap: "10px" }}>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                        <h4 style={{ margin: 0, color: "#c5a059", fontSize: "1rem", fontWeight: 700 }}>
+                          {rev.name || "Client"}
+                        </h4>
+                        <span style={{ display: "inline-flex", gap: "2px" }}>
+                          {Array.from({ length: Math.max(1, Math.min(5, Number(rev.rating) || 5)) }).map((_, i) => (
+                            <LuxuryIcon key={i} name="star" size={12} color="#c5a059" />
+                          ))}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: "0.62rem",
+                            fontWeight: 800,
+                            padding: "2px 8px",
+                            borderRadius: "20px",
+                            letterSpacing: "1px",
+                            background: isHidden ? "rgba(239,68,68,0.12)" : "rgba(34,197,94,0.12)",
+                            color: isHidden ? "#f87171" : "#22c55e",
+                            border: `1px solid ${isHidden ? "rgba(239,68,68,0.35)" : "rgba(34,197,94,0.35)"}`,
+                          }}
+                        >
+                          {isHidden ? "HIDDEN" : "PUBLISHED"}
+                        </span>
+                      </div>
+                      <p style={{ margin: "4px 0 0", fontSize: "0.75rem", color: "#888" }}>
+                        {rev.title || "Verified Client"}
+                      </p>
+                    </div>
+
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextStatus = isHidden ? "published" : "hidden";
+                          updateDoc(doc(db, "reviews", rev.id), { status: nextStatus });
+                          toast.info(`Review ${nextStatus === "published" ? "published to site" : "hidden from site"}.`);
+                        }}
+                        style={{
+                          background: "transparent",
+                          border: "1px solid #c5a059",
+                          color: "#c5a059",
+                          padding: "5px 10px",
+                          borderRadius: "6px",
+                          fontSize: "0.68rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {isHidden ? "PUBLISH" : "HIDE"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const confirmed = await modal.confirm({
+                            title: "Delete Review?",
+                            message: `Permanently delete ${rev.name || "this client"}'s review?`,
+                            confirmText: "DELETE",
+                            isDestructive: true,
+                          });
+                          if (confirmed) {
+                            deleteDoc(doc(db, "reviews", rev.id));
+                            toast.info("Review deleted.");
+                          }
+                        }}
+                        style={{
+                          background: "transparent",
+                          border: "1px solid rgba(239, 68, 68, 0.3)",
+                          color: "#ef4444",
+                          padding: "5px 10px",
+                          borderRadius: "6px",
+                          fontSize: "0.68rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        DELETE
+                      </button>
+                    </div>
+                  </div>
+
+                  <p style={{ color: "#ddd", fontSize: "0.85rem", lineHeight: 1.6, margin: "10px 0 0", fontStyle: "italic" }}>
+                    "{rev.quote}"
+                  </p>
+                </div>
+              );
+            })
           )}
         </div>
       )}

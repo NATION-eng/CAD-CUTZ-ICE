@@ -145,13 +145,18 @@ const Contact: React.FC = () => {
                       DIRECT EMAIL
                     </span>
                   </div>
-                  <p style={{ color: "#ddd", fontSize: "0.85rem", margin: 0 }}>concierge@cadcutz.com</p>
+                  <a
+                    href="mailto:cadcutz.ice@gmail.com"
+                    style={{ color: "#ddd", fontSize: "0.85rem", margin: 0, textDecoration: "none", wordBreak: "break-word" }}
+                  >
+                    cadcutz.ice@gmail.com
+                  </a>
                 </div>
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
                     <LuxuryIcon name="whatsapp" size={14} color="#22c55e" />
                     <span style={{ color: "#22c55e", fontSize: "0.72rem", letterSpacing: "1.5px", fontWeight: 700 }}>
-                      WHATSAPP CONCIERGE
+                      WHATSAPP LINE
                     </span>
                   </div>
                   <a
@@ -161,6 +166,20 @@ const Contact: React.FC = () => {
                     style={{ color: "#22c55e", fontSize: "0.88rem", margin: 0, fontWeight: 700, textDecoration: "none", display: "inline-block" }}
                   >
                     08116079309
+                  </a>
+                </div>
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
+                    <LuxuryIcon name="phone" size={14} color="#c5a059" />
+                    <span style={{ color: "#c5a059", fontSize: "0.72rem", letterSpacing: "1.5px", fontWeight: 700 }}>
+                      CALL LINE
+                    </span>
+                  </div>
+                  <a
+                    href="tel:08161237136"
+                    style={{ color: "#fff", fontSize: "0.88rem", margin: 0, fontWeight: 700, textDecoration: "none", display: "inline-block" }}
+                  >
+                    08161237136
                   </a>
                 </div>
               </div>
