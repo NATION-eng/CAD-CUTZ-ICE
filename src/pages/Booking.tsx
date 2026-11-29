@@ -19,6 +19,8 @@ import "./Booking.css";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const ADMIN_WHATSAPP = "2348116079309";
+// Grand opening is Dec 15, 2026 — all client bookings start from Dec 16, 2026
+const FIRST_BOOKING_DATE = "2026-12-16";
 
 type PackageId = CorePackage["id"];
 
@@ -77,9 +79,12 @@ const Booking: React.FC = () => {
   const [searchParams] = useSearchParams();
   const toast = useToast();
 
+  const today = new Date().toISOString().split("T")[0];
+  const minBookingDate = today >= FIRST_BOOKING_DATE ? today : FIRST_BOOKING_DATE;
+
   // Step: 1=Time, 2=Package/Services, 3=Details
   const [step, setStep] = useState(1);
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [selectedDate, setSelectedDate] = useState(() => minBookingDate);
   const [selectedTime, setSelectedTime] = useState("");
   const [selectedPackage, setSelectedPackage] = useState<PackageId | "">("");
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
@@ -164,6 +169,7 @@ const Booking: React.FC = () => {
   }, [bookedSlots, selectedTime, step, confirmedBooking, toast]);
 
   const slots = useMemo(() => generateSlots(selectedDate), [selectedDate]);
+  const isBeforeLaunch = selectedDate < FIRST_BOOKING_DATE;
   const isSaturday = new Date(`${selectedDate}T12:00:00`).getDay() === 6;
 
   const pkg = CORE_PACKAGES.find((p) => p.id === selectedPackage);
@@ -203,10 +209,16 @@ const Booking: React.FC = () => {
     );
   };
 
-  // Min date = today, no past booking
-  const today = new Date().toISOString().split("T")[0];
-
   const handleSubmit = useCallback(async () => {
+    if (selectedDate < FIRST_BOOKING_DATE) {
+      setSelectedTime("");
+      setStep(1);
+      toast.warning(
+        "We officially launch on December 15, 2026. Please book a session from December 16, 2026 onwards.",
+        "Pre-Launch Date"
+      );
+      return;
+    }
     if (!selectedTime || !selectionSummary.hasSelection || !name.trim() || !phone.trim()) return;
     setIsSubmitting(true);
 
@@ -419,17 +431,65 @@ const Booking: React.FC = () => {
         {step === 1 && (
           <div className="bk-step">
             <h2 className="bk-step-title">Pick a Date & Time</h2>
-            <p className="bk-step-sub">Open daily 9am–10pm · Closed Saturdays · Booked times are locked automatically</p>
+            <p className="bk-step-sub">
+              Grand opening: Dec 15, 2026 · Bookings start Dec 16, 2026 · Open daily 9am–10pm (closed Saturdays)
+            </p>
 
             <input
               type="date"
               className="bk-date-input"
               value={selectedDate}
-              min={today}
-              onChange={(e) => { setSelectedDate(e.target.value); setSelectedTime(""); }}
+              min={minBookingDate}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSelectedDate(val);
+                setSelectedTime("");
+                if (val && val < FIRST_BOOKING_DATE) {
+                  toast.warning(
+                    "Our grand opening is December 15, 2026. Please book a session after the launch date (from December 16, 2026).",
+                    "Book After Launch"
+                  );
+                }
+              }}
             />
 
-            {isSaturday ? (
+            {isBeforeLaunch ? (
+              <div
+                className="bk-closed-notice"
+                style={{
+                  background: "rgba(197, 160, 89, 0.1)",
+                  borderColor: "rgba(197, 160, 89, 0.4)",
+                  color: "#f4e4bc",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  gap: "10px",
+                }}
+              >
+                <span>
+                  🎉 Our official launch opening is <strong>December 15, 2026</strong>. Please book your session after the launch date (starting <strong>December 16, 2026</strong>).
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDate(FIRST_BOOKING_DATE);
+                    setSelectedTime("");
+                  }}
+                  style={{
+                    background: "linear-gradient(135deg, #c5a059, #f4e4bc)",
+                    color: "#000",
+                    border: "none",
+                    borderRadius: "8px",
+                    padding: "8px 14px",
+                    fontSize: "0.75rem",
+                    fontWeight: 800,
+                    letterSpacing: "0.8px",
+                    cursor: "pointer",
+                  }}
+                >
+                  SELECT DEC 16, 2026 →
+                </button>
+              </div>
+            ) : isSaturday ? (
               <div className="bk-closed-notice">
                 <span>🚫</span>
                 <span>We are closed on Saturdays. Please pick another day.</span>
