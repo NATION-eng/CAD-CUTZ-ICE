@@ -1,7 +1,7 @@
 import type { IconName } from "../components/LuxuryIcon";
 
 export interface CorePackage {
-  id: "regular" | "special" | "premium" | "barbing-texturising";
+  id: "regular" | "special" | "premium";
   name: string;
   price: number;
   duration: number;
@@ -53,19 +53,19 @@ export const CORE_PACKAGES: CorePackage[] = [
     includes: ["Luxury cut & fade", "Full-head hair dyeing", "Hot towel ceremony", "Premium styling finish"],
     popular: false,
   },
+];
+
+export const EXTRA_SERVICES: ExtraService[] = [
   {
     id: "barbing-texturising",
     name: "Barbing & Texturising",
     price: 12000,
+    priceLabel: "₦12,000",
     duration: 75,
+    durationLabel: "75 min",
+    desc: "Complete precision barbing paired with professional hair texturising and curl-softening treatment.",
     icon: "diamond",
-    description: "Complete precision barbing paired with professional hair texturising and curl-softening treatment.",
-    includes: ["Precision haircut", "Full hair texturising", "Softening & curl definition", "Hot towel finish"],
-    popular: false,
   },
-];
-
-export const EXTRA_SERVICES: ExtraService[] = [
   {
     id: "pedicure-manicure",
     name: "Pedicure & Manicure",
