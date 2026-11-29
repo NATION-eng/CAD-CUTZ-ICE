@@ -949,11 +949,11 @@ const AdminDashboard: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setShowAllUpcoming(false);
-                  setSelectedDate("2026-12-16");
+                  setSelectedDate("2026-12-14");
                 }}
-                className={`date-preset-btn ${!showAllUpcoming && selectedDate === "2026-12-16" ? "active" : ""}`}
+                className={`date-preset-btn ${!showAllUpcoming && selectedDate === "2026-12-14" ? "active" : ""}`}
               >
-                Dec 16
+                Dec 14
               </button>
               <button
                 type="button"
@@ -1433,7 +1433,7 @@ const AdminDashboard: React.FC = () => {
                 const digits = String(w.phone || "").replace(/\D/g, "");
                 const intlPhone = digits.startsWith("0") ? `234${digits.slice(1)}` : digits;
                 const followUpText = encodeURIComponent(
-                  `Hello ${w.name || "VIP Guest"}! Thank you for joining the CAD CUTZ & ICE Grand Opening Waitlist for December 15, 2026. We're reaching out to follow up with you ahead of launch day.`
+                  `Hello ${w.name || "VIP Guest"}! Thank you for joining the CAD CUTZ & ICE Grand Opening Waitlist for December 13, 2026. We're reaching out to follow up with you ahead of launch day.`
                 );
 
                 return (

@@ -10,7 +10,7 @@ export default function Home() {
       {/* Hero: The impactful entrance */}
       <Hero />
 
-      {/* Official Grand Opening Countdown (Dec 15, 2026) & VIP Waitlist */}
+      {/* Official Grand Opening Countdown (Dec 13, 2026) & VIP Waitlist */}
       <LaunchWaitlist />
 
       {/* Stats: Proof of excellence */}

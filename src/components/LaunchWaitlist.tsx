@@ -6,8 +6,8 @@ import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "./LuxuryIcon";
 import "./LaunchWaitlist.css";
 
-// Official Grand Opening: December 15, 2026 at 9:00 AM WAT (+01:00)
-const LAUNCH_TIMESTAMP = new Date("2026-12-15T09:00:00+01:00").getTime();
+// Official Grand Opening: Sunday, December 13, 2026 at 9:00 AM WAT (+01:00)
+const LAUNCH_TIMESTAMP = new Date("2026-12-13T09:00:00+01:00").getTime();
 
 interface TimeRemaining {
   days: number;
@@ -50,7 +50,7 @@ const LaunchCountdown = memo(() => {
   }
 
   return (
-    <div className="lw-countdown-grid" aria-label="Countdown to December 15, 2026">
+    <div className="lw-countdown-grid" aria-label="Countdown to December 13, 2026">
       {[
         { label: "DAYS", value: timeLeft.days },
         { label: "HOURS", value: timeLeft.hours },
@@ -122,14 +122,14 @@ const LaunchWaitlist: React.FC = () => {
           <div className="lw-badge">
             <span className="lw-dot" />
             <LuxuryIcon name="crown" size={13} color="#c5a059" />
-            <span>OFFICIAL GRAND OPENING • DECEMBER 15, 2026</span>
+            <span>OFFICIAL GRAND OPENING • DECEMBER 13, 2026</span>
           </div>
 
           <h2 className="lw-title">
             The Grand <span className="gold-text italic">Launch Countdown</span>
           </h2>
           <p className="lw-subtitle">
-            CAD CUTZ &amp; ICE officially opens its doors on <strong>December 15, 2026</strong>.
+            CAD CUTZ &amp; ICE officially opens its doors on <strong>Sunday, December 13, 2026</strong>.
             Reserve your spot on the VIP Waitlist for priority opening-day access and exclusive follow-ups.
           </p>
         </div>
@@ -147,7 +147,7 @@ const LaunchWaitlist: React.FC = () => {
               <h3 className="lw-success-title">You're on the Official Launch Waitlist</h3>
               <p className="lw-success-desc">
                 Thank you, <strong>{submittedGuest.name}</strong>. Our concierge team has saved your details and will reach out to{" "}
-                <strong style={{ color: "#c5a059" }}>{submittedGuest.phone}</strong> ahead of December 15, 2026.
+                <strong style={{ color: "#c5a059" }}>{submittedGuest.phone}</strong> ahead of December 13, 2026.
               </p>
               <button
                 type="button"
@@ -164,7 +164,7 @@ const LaunchWaitlist: React.FC = () => {
                   <span className="lw-form-eyebrow">PRIORITY ACCESS</span>
                   <h3 className="lw-form-title">Join the Launch Waitlist</h3>
                 </div>
-                <span className="lw-form-pill">Dec 15 VIP</span>
+                <span className="lw-form-pill">Dec 13 VIP</span>
               </div>
 
               <div className="lw-form-grid">

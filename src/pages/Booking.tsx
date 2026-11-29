@@ -22,8 +22,8 @@ import "./Booking.css";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const ADMIN_WHATSAPP = "2348116079309";
-// Grand opening is Dec 15, 2026 — all client bookings start from Dec 16, 2026
-const FIRST_BOOKING_DATE = "2026-12-16";
+// Grand opening is Dec 13, 2026 — all client bookings start from Dec 14, 2026
+const FIRST_BOOKING_DATE = "2026-12-14";
 
 type PackageId = CorePackage["id"];
 
@@ -254,7 +254,7 @@ const Booking: React.FC = () => {
       setSelectedTime("");
       setStep(1);
       toast.warning(
-        "We officially launch on December 15, 2026. Please book a session from December 16, 2026 onwards.",
+        "We officially launch on December 13, 2026. Please book a session from December 14, 2026 onwards.",
         "Pre-Launch Date"
       );
       return;
@@ -550,7 +550,7 @@ const Booking: React.FC = () => {
           <div className="bk-step">
             <h2 className="bk-step-title">Pick a Date & Time</h2>
             <p className="bk-step-sub">
-              Grand opening: Dec 15, 2026 · Bookings start Dec 16 · Sun–Thu 9am–10pm · Fri 9am–5pm · Sat 5pm–10pm
+              Grand opening: Dec 13, 2026 · Bookings start Dec 14 · Sun–Thu 9am–10pm · Fri 9am–5pm · Sat 5pm–10pm
             </p>
 
             <input
@@ -564,7 +564,7 @@ const Booking: React.FC = () => {
                 setSelectedTime("");
                 if (val && val < FIRST_BOOKING_DATE) {
                   toast.warning(
-                    "Our grand opening is December 15, 2026. Please book a session after the launch date (from December 16, 2026).",
+                    "Our grand opening is December 13, 2026. Please book a session after the launch date (from December 14, 2026).",
                     "Book After Launch"
                   );
                 }
@@ -584,7 +584,7 @@ const Booking: React.FC = () => {
                 }}
               >
                 <span>
-                  🎉 Our official launch opening is <strong>December 15, 2026</strong>. Please book your session after the launch date (starting <strong>December 16, 2026</strong>).
+                  🎉 Our official launch opening is <strong>December 13, 2026</strong>. Please book your session after the launch date (starting <strong>December 14, 2026</strong>).
                 </span>
                 <button
                   type="button"
@@ -604,7 +604,7 @@ const Booking: React.FC = () => {
                     cursor: "pointer",
                   }}
                 >
-                  SELECT DEC 16, 2026 →
+                  SELECT DEC 14, 2026 →
                 </button>
               </div>
             ) : slots.length === 0 ? (
