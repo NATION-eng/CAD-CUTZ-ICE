@@ -16,9 +16,11 @@ const Footer: React.FC = () => {
         >
           {/* Col 1: Brand */}
           <div>
-            <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.4rem", fontWeight: 900, color: "#fff", letterSpacing: "2px" }}>
-              CAD CUTZ <span style={{ color: "#c5a059" }}>& ICE</span>
-            </span>
+            <img
+              src="/icons/logo.png"
+              alt="CAD CUTZ & ICE"
+              style={{ height: "54px", width: "auto", display: "block", objectFit: "contain", marginBottom: "8px" }}
+            />
             <p style={{ fontSize: "0.85rem", lineHeight: 1.6, marginTop: "12px", color: "#777" }}>
               A sanctuary of male refinement where classic European grooming meets modern artisanal precision.
             </p>
