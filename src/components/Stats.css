@@ -38,6 +38,12 @@
   -webkit-text-fill-color: transparent;
 }
 
+.stat-value--text {
+  font-size: clamp(1.85rem, 3.8vw, 3.1rem);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
 .stat-label {
   font-family: 'Montserrat', sans-serif;
   font-size: clamp(0.75rem, 1.5vw, 0.88rem);

@@ -120,7 +120,6 @@ const LaunchWaitlist: React.FC = () => {
         {/* Top Launch Header */}
         <div className="lw-header">
           <div className="lw-badge">
-            <span className="lw-dot" />
             <LuxuryIcon name="crown" size={13} color="#c5a059" />
             <span>OFFICIAL GRAND OPENING • DECEMBER 13, 2026</span>
           </div>

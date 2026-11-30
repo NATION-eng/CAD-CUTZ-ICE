@@ -47,20 +47,20 @@ const Stats: React.FC = () => {
       <div className="container stats-grid">
         <div className={`stat-item ${isVisible ? "visible" : ""}`}>
           <h2 className="stat-value">
-            <CountUp end={5000} duration={3000} suffix="+" isVisible={isVisible} />
+            <CountUp end={32} duration={2200} suffix="+" isVisible={isVisible} />
           </h2>
           <p className="stat-label">HEADS GROOMED</p>
         </div>
 
         <div className={`stat-item ${isVisible ? "visible" : ""}`}>
           <h2 className="stat-value">
-            <CountUp end={12} duration={2500} suffix="+" isVisible={isVisible} />
+            <CountUp end={6} duration={1800} isVisible={isVisible} />
           </h2>
           <p className="stat-label">MASTER BARBERS</p>
         </div>
 
         <div className={`stat-item ${isVisible ? "visible" : ""}`}>
-          <h2 className="stat-value">COUNTLESS</h2>
+          <h2 className="stat-value stat-value--text">COUNTLESS</h2>
           <p className="stat-label">STORYTELLERS</p>
         </div>
       </div>
