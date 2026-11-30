@@ -44,7 +44,7 @@ const LaunchCountdown = memo(() => {
     return (
       <div className="lw-live-banner">
         <LuxuryIcon name="sparkle" size={20} color="#22c55e" />
-        <span>WE ARE OFFICIALLY OPEN — WELCOME TO CAD CUTZ &amp; ICE</span>
+        <span>WE ARE OFFICIALLY OPEN — WELCOME TO CAD CUTZ</span>
       </div>
     );
   }
@@ -129,7 +129,7 @@ const LaunchWaitlist: React.FC = () => {
             The Grand <span className="gold-text italic">Launch Countdown</span>
           </h2>
           <p className="lw-subtitle">
-            CAD CUTZ &amp; ICE officially opens its doors on <strong>Sunday, December 13, 2026</strong>.
+            CAD CUTZ officially opens its doors on <strong>Sunday, December 13, 2026</strong>.
             Reserve your spot on the VIP Waitlist for priority opening-day access and exclusive follow-ups.
           </p>
         </div>

@@ -18,7 +18,7 @@ const Footer: React.FC = () => {
           <div>
             <img
               src="/icons/logo.png"
-              alt="CAD CUTZ & ICE"
+              alt="CAD CUTZ"
               style={{ height: "54px", width: "auto", display: "block", objectFit: "contain", marginBottom: "8px" }}
             />
             <p style={{ fontSize: "0.85rem", lineHeight: 1.6, marginTop: "12px", color: "#777" }}>
@@ -131,7 +131,7 @@ const Footer: React.FC = () => {
             fontSize: "0.75rem",
           }}
         >
-          <span>© {new Date().getFullYear()} CAD CUTZ & ICE. All Rights Reserved.</span>
+          <span>© {new Date().getFullYear()} CAD CUTZ. All Rights Reserved.</span>
           <span style={{ color: "#555" }}>Crafted for Discerning Gentlemen</span>
         </div>
       </div>

@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
           }}
         >
           <div style={{ maxWidth: "540px", border: "1px solid rgba(197, 160, 89, 0.3)", borderRadius: "12px", padding: "32px", background: "#0c0c0c" }}>
-            <h2 style={{ color: "#c5a059", marginBottom: "16px" }}>CAD CUTZ & ICE</h2>
+            <h2 style={{ color: "#c5a059", marginBottom: "16px" }}>CAD CUTZ</h2>
             <p style={{ color: "#aaa", fontSize: "0.9rem", marginBottom: "20px" }}>
               An unexpected display issue occurred. Click the button below to reload the salon console.
             </p>

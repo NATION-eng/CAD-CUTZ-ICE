@@ -616,7 +616,7 @@ const AdminDashboard: React.FC = () => {
             </svg>
           </div>
 
-          <span className="auth-eyebrow">CAD CUTZ & ICE ATELIER</span>
+          <span className="auth-eyebrow">CAD CUTZ ATELIER</span>
           <h2 className="login-title serif">Staff Operations</h2>
           <p className="auth-subtitle">
             Secure management console. Enter your master artisan passcode to initialize operations.
@@ -757,7 +757,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* Footer */}
         <div className="auth-footer">
-          <span>© {new Date().getFullYear()} CAD CUTZ & ICE • ATELIER DISPATCH SYSTEM</span>
+          <span>© {new Date().getFullYear()} CAD CUTZ • ATELIER DISPATCH SYSTEM</span>
         </div>
       </div>
     );
@@ -1433,7 +1433,7 @@ const AdminDashboard: React.FC = () => {
                 const digits = String(w.phone || "").replace(/\D/g, "");
                 const intlPhone = digits.startsWith("0") ? `234${digits.slice(1)}` : digits;
                 const followUpText = encodeURIComponent(
-                  `Hello ${w.name || "VIP Guest"}! Thank you for joining the CAD CUTZ & ICE Grand Opening Waitlist for December 13, 2026. We're reaching out to follow up with you ahead of launch day.`
+                  `Hello ${w.name || "VIP Guest"}! Thank you for joining the CAD CUTZ Grand Opening Waitlist for December 13, 2026. We're reaching out to follow up with you ahead of launch day.`
                 );
 
                 return (

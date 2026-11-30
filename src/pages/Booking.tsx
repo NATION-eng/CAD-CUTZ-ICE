@@ -363,14 +363,14 @@ const Booking: React.FC = () => {
         ? `234${cleanPhone.slice(1)}`
         : cleanPhone;
       const clientMsg = encodeURIComponent(
-        `✅ *CAD CUTZ & ICE — Queue Confirmed!*\n\n` +
+        `✅ *CAD CUTZ — Queue Confirmed!*\n\n` +
         `Hi ${name.trim()}! You've joined the queue.\n\n` +
         `✂️ Service: *${selectionSummary.serviceLabel}*\n` +
         `📅 Date: *${selectedDate}*\n` +
         `⏰ Time: *${selectedTime}*\n` +
         `🔢 Queue Position: *#${queuePosition}*\n` +
         `💰 Price: *₦${selectionSummary.price.toLocaleString()}*\n\n` +
-        `📍 CAD CUTZ & ICE, Egbelu-Ogbogoro Rd, Port Harcourt\n` +
+        `📍 CAD CUTZ, Egbelu-Ogbogoro Rd, Port Harcourt\n` +
         `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
       );
       setTimeout(() => {

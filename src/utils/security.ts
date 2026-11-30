@@ -1,5 +1,5 @@
 /**
- * Enterprise Cryptographic Security Engine for CAD CUTZ & ICE Staff Portal
+ * Enterprise Cryptographic Security Engine for CAD CUTZ Staff Portal
  * - SHA-256 password hashing with salt using native Web Crypto API
  * - Time-based session management with automatic expiration
  * - Brute-force lockout and rate limiting

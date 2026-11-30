@@ -49,10 +49,10 @@ const Navbar: React.FC = () => {
   return (
     <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
       {/* Brand Logo */}
-      <Link to="/" className="logo-container" aria-label="CAD CUTZ & ICE Home">
+      <Link to="/" className="logo-container" aria-label="CAD CUTZ Home">
         <img
           src="/icons/logo.png"
-          alt="CAD CUTZ & ICE"
+          alt="CAD CUTZ"
           style={{ height: "42px", width: "auto", display: "block", objectFit: "contain" }}
         />
       </Link>

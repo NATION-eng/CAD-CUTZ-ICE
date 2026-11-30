@@ -49,7 +49,7 @@ export const exportDailyPdfReport = ({
     <html lang="en">
     <head>
       <meta charset="UTF-8">
-      <title>CAD CUTZ & ICE - Daily Atelier Financial Report (${date})</title>
+      <title>CAD CUTZ - Daily Atelier Financial Report (${date})</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap');
         
@@ -189,7 +189,7 @@ export const exportDailyPdfReport = ({
     <body>
       <div class="header">
         <div>
-          <div class="brand-title">CAD CUTZ & ICE</div>
+          <div class="brand-title">CAD CUTZ</div>
           <span class="brand-sub">LUXURY ATELIER & SALON</span>
           <p style="font-size: 11px; color: #666; margin-top: 4px;">Port Harcourt, Rivers State, Nigeria</p>
         </div>
@@ -291,7 +291,7 @@ export const exportDailyPdfReport = ({
       </table>
 
       <div class="footer">
-        <span>CAD CUTZ & ICE • Official Confidential Atelier Records</span>
+        <span>CAD CUTZ • Official Confidential Atelier Records</span>
         <span>Authorized Signature: _______________________</span>
       </div>
 

@@ -30,7 +30,7 @@ const DEFAULT_REVIEWS: LiveReview[] = [
     id: "seed-1",
     name: "Emeka Nwosu",
     title: "Oil & Gas Executive",
-    quote: "CAD CUTZ & ICE isn't just a barbershop — it's an executive sanctuary. Seyi's skin fades and the hot towel finish are world-class.",
+    quote: "CAD CUTZ isn't just a barbershop — it's an executive sanctuary. Seyi's skin fades and the hot towel finish are world-class.",
     rating: 5,
   },
   {
@@ -248,7 +248,7 @@ export const LuxuryHighlights: React.FC = () => {
           <textarea
             ref={quoteRef}
             className="lh-input lh-textarea"
-            placeholder="Write your honest review about CAD CUTZ & ICE... *"
+            placeholder="Write your honest review about CAD CUTZ... *"
             required
           />
 

@@ -85,7 +85,7 @@ const PWAInstallPrompt: React.FC = () => {
               </svg>
             </div>
             <h3 className="pwa-success-title">Installed!</h3>
-            <p className="pwa-success-sub">CAD CUTZ & ICE is now on your home screen.</p>
+            <p className="pwa-success-sub">CAD CUTZ is now on your home screen.</p>
           </div>
         ) : (
           <>
@@ -95,10 +95,10 @@ const PWAInstallPrompt: React.FC = () => {
             <div className="pwa-header">
               <div className="pwa-app-identity">
                 <div className="pwa-app-icon">
-                  <img src="/icons/icon-192x192.png" alt="CAD CUTZ & ICE" width="52" height="52" />
+                  <img src="/icons/icon-192x192.png" alt="CAD CUTZ" width="52" height="52" />
                 </div>
                 <div className="pwa-app-info">
-                  <span className="pwa-app-name">CAD CUTZ & ICE</span>
+                  <span className="pwa-app-name">CAD CUTZ</span>
                   <span className="pwa-app-domain">Add to Home Screen • Free</span>
                 </div>
               </div>
@@ -134,7 +134,7 @@ const PWAInstallPrompt: React.FC = () => {
             </div>
 
             <p className="pwa-description">
-              Add <strong>CAD CUTZ & ICE</strong> to your home screen for the full experience — no App Store needed.
+              Add <strong>CAD CUTZ</strong> to your home screen for the full experience — no App Store needed.
             </p>
 
             <div className="pwa-actions">
