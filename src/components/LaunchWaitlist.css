@@ -2,9 +2,8 @@
 
 .lw-section {
   position: relative;
-  padding: clamp(56px, 8vw, 96px) 16px;
+  padding: clamp(92px, 12vw, 132px) 16px clamp(56px, 8vw, 88px);
   background: radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.08) 0%, #050505 60%);
-  border-top: 1px solid rgba(197, 160, 89, 0.14);
   border-bottom: 1px solid rgba(197, 160, 89, 0.14);
   overflow: hidden;
 }

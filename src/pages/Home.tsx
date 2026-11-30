@@ -7,11 +7,11 @@ import { LuxuryHighlights } from "../components/Testimonials";
 export default function Home() {
   return (
     <main style={{ backgroundColor: "#050505", minHeight: "100vh" }}>
+      {/* Official Grand Opening Countdown (Dec 13, 2026) & VIP Waitlist — first thing visitors see */}
+      <LaunchWaitlist />
+
       {/* Hero: The impactful entrance */}
       <Hero />
-
-      {/* Official Grand Opening Countdown (Dec 13, 2026) & VIP Waitlist */}
-      <LaunchWaitlist />
 
       {/* Stats: Proof of excellence */}
       <Stats />
