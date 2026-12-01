@@ -106,10 +106,6 @@ const Queue: React.FC = () => {
             <h3 style={{ fontSize: "1.1rem", color: "#c5a059", margin: 0, fontWeight: 800 }}>
               Waiting ({waiting.length})
             </h3>
-            <Link to="/booking" style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)", color: "#000", padding: "10px 20px", borderRadius: "10px", textDecoration: "none", fontSize: "0.76rem", fontWeight: 800, letterSpacing: "1px" }}>
-              <LuxuryIcon name="scissors" size={12} color="#000" />
-              JOIN THE QUEUE
-            </Link>
           </div>
 
           {loading ? (
