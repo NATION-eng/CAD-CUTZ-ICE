@@ -241,7 +241,7 @@ const AdminDashboard: React.FC = () => {
             // Trigger customer notification flag in Firestore
             updateDoc(doc(db, "queue", b.id), { isReady: true });
 
-            sendNotification(`ATELIER: Session Start`, {
+            sendNotification(`SALON: Session Start`, {
               body: `Time for ${b.customerName}'s ${b.time} appointment.`,
               tag: `admin-alert-${b.id}`,
             });
@@ -616,7 +616,7 @@ const AdminDashboard: React.FC = () => {
             </svg>
           </div>
 
-          <span className="auth-eyebrow">CAD CUTZ ATELIER</span>
+          <span className="auth-eyebrow">CAD CUTZ SALON</span>
           <h2 className="login-title serif">Staff Operations</h2>
           <p className="auth-subtitle">
             Secure management console. Enter your master artisan passcode to initialize operations.
@@ -734,7 +734,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* Footer */}
         <div className="auth-footer">
-          <span>© {new Date().getFullYear()} CAD CUTZ • ATELIER DISPATCH SYSTEM</span>
+          <span>© {new Date().getFullYear()} CAD CUTZ • SALON DISPATCH SYSTEM</span>
         </div>
       </div>
     );

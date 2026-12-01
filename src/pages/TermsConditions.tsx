@@ -62,7 +62,7 @@ const TermsConditions: React.FC = () => {
             </span>
           </h1>
           <p style={{ color: "#888", fontSize: "0.88rem", margin: 0 }}>
-            Effective Date: December 1, 2026 &nbsp;•&nbsp; CAD CUTZ Luxury Barber Atelier
+            Effective Date: December 1, 2026 &nbsp;•&nbsp; CAD CUTZ Luxury Barber Salon
           </p>
         </div>
 
