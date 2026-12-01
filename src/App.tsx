@@ -13,6 +13,8 @@ const Queue = lazy(() => import("./pages/Queue"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Styles = lazy(() => import("./pages/Styles"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsConditions = lazy(() => import("./pages/TermsConditions"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -54,6 +56,8 @@ export default function App() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/styles" element={<Styles />} />
                 <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<TermsConditions />} />
               </Routes>
             </Suspense>
           </main>

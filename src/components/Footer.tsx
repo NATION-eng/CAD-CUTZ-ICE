@@ -131,7 +131,11 @@ const Footer: React.FC = () => {
           }}
         >
           <span>© {new Date().getFullYear()} CAD CUTZ. All Rights Reserved.</span>
-          <span style={{ color: "#555" }}>Sharp Cuts for Everybody</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
+            <Link to="/privacy" style={{ color: "#888", textDecoration: "none" }}>Privacy Policy</Link>
+            <Link to="/terms" style={{ color: "#888", textDecoration: "none" }}>Terms &amp; Conditions</Link>
+            <span style={{ color: "#555" }}>Sharp Cuts for Everybody</span>
+          </div>
         </div>
       </div>
     </footer>
