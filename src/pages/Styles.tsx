@@ -35,7 +35,7 @@ export const stylesList: StyleItem[] = [
     name: "360 Deep Waves & Temple Taper",
     category: "Texture & Waves",
     description: "Deep spinning wave compression topped with temple razor fade and sharp boundary.",
-    img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=800&q=80",
     tag: "POPULAR",
   },
   {
@@ -43,7 +43,7 @@ export const stylesList: StyleItem[] = [
     name: "Precision Skin Fade",
     category: "Fades & Tapers",
     description: "Ultra-clean seamless razor transition from bare skin to textured top length.",
-    img: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=800&q=80",
     tag: "SIGNATURE",
   },
   {
@@ -67,7 +67,7 @@ export const stylesList: StyleItem[] = [
     name: "Pointed Ducktail Beard",
     category: "Beard & Contour",
     description: "Precision angled tapering to a sharp, regal chin profile with razor lines.",
-    img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1494873446894-adbfecfc407a?auto=format&fit=crop&w=800&q=80",
     tag: "SCULPTED",
   },
   {
@@ -75,7 +75,7 @@ export const stylesList: StyleItem[] = [
     name: "Salt & Pepper Distinguished Crop",
     category: "Texture & Waves",
     description: "Short textured scissor crop celebrating natural silver tones with crisp edges.",
-    img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=800&q=80",
     tag: "DISTINGUISHED",
   },
   {
@@ -83,7 +83,7 @@ export const stylesList: StyleItem[] = [
     name: "Stubble Shadow & Sharp Lineup",
     category: "Beard & Contour",
     description: "Perfect 3-day stubble boundary with laser-sharp cheek and neck borders.",
-    img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1532710093739-9470acff878f?auto=format&fit=crop&w=800&q=80",
     tag: "CLEAN",
   },
   {
@@ -107,7 +107,7 @@ export const stylesList: StyleItem[] = [
     name: "Burst Fade Fohawk",
     category: "Fades & Tapers",
     description: "Circular ear fade contour with textured center crest and crisp temple line.",
-    img: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=800&q=80",
     tag: "TRENDING",
   },
   {
@@ -115,7 +115,7 @@ export const stylesList: StyleItem[] = [
     name: "Afro Temple Taper",
     category: "Texture & Waves",
     description: "Full natural volumetric crown with clean temple and nape drop fade.",
-    img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.pexels.com/photos/2479717/pexels-photo-2479717.jpeg?auto=compress&cs=tinysrgb&w=800",
     tag: "ICONIC",
   },
   {
@@ -123,7 +123,7 @@ export const stylesList: StyleItem[] = [
     name: "Architectural Dreadlock Barrel Rows",
     category: "Locs & Braids",
     description: "Intricately woven locs secured in sleek symmetrical geometric cornrows.",
-    img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.pexels.com/photos/4708719/pexels-photo-4708719.jpeg?auto=compress&cs=tinysrgb&w=800",
     tag: "MASTER LOCS",
   },
   {
@@ -131,7 +131,7 @@ export const stylesList: StyleItem[] = [
     name: "Boxer Braids with Clean Parting",
     category: "Locs & Braids",
     description: "Flawless parallel twin braids feeding back to nape with razor-clean scalp grid.",
-    img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.pexels.com/photos/34191088/pexels-photo-34191088/free-photo-of-close-up-of-textured-braids-on-a-woman.jpeg?auto=compress&cs=tinysrgb&w=800",
     tag: "BRAIDS",
   },
   {
@@ -139,7 +139,7 @@ export const stylesList: StyleItem[] = [
     name: "Loc Retwist with Freestyle Geometry",
     category: "Locs & Braids",
     description: "Fresh palm-roll maintenance finished with custom razor art etched into the neckline.",
-    img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1535146981003-d37e3e2428c3?auto=format&fit=crop&w=800&q=80",
     tag: "SIGNATURE",
   },
   {
@@ -147,7 +147,7 @@ export const stylesList: StyleItem[] = [
     name: "High Loc Crown with Drop Fade",
     category: "Locs & Braids",
     description: "Voluminous locs tied high into an executive top knot surrounded by a smooth taper.",
-    img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1746655421130-9fba824e19f5?auto=format&fit=crop&w=800&q=80",
     tag: "POPULAR",
   },
   {
@@ -155,7 +155,7 @@ export const stylesList: StyleItem[] = [
     name: "Short Textured Locs with Mid Fade",
     category: "Locs & Braids",
     description: "Clean starter or shoulder locs with mid-level skin graduation and edge enhancement.",
-    img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1690561115659-bfdb29e0007d?auto=format&fit=crop&w=800&q=80",
     tag: "VERSATILE",
   },
   {
@@ -163,23 +163,23 @@ export const stylesList: StyleItem[] = [
     name: "Two-Strand Twist with Temple Fade",
     category: "Locs & Braids",
     description: "Defined two-strand rope twists with sharp frontal alignment and temple taper.",
-    img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.pexels.com/photos/2479717/pexels-photo-2479717.jpeg?auto=compress&cs=tinysrgb&w=800",
     tag: "TWISTS",
   },
   {
     id: 20,
     name: "Spider Web Braid Crown",
     category: "Locs & Braids",
-    description: "Complex artisanal mandala pattern centered from crown with razor perimeter.",
-    img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=800&q=80",
+    description: "Complex mandala pattern centered from crown with razor perimeter.",
+    img: "https://images.unsplash.com/photo-1644152993066-9b9ee687930d?auto=format&fit=crop&w=800&q=80",
     tag: "EXCLUSIVE",
   },
   {
     id: 21,
     name: "Low Loc Ponytail with Razor Lineup",
     category: "Locs & Braids",
-    description: "Sleek low-tied loc arrangement with surgical razor edge enhancement.",
-    img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+    description: "Sleek low-tied loc arrangement with clean razor edge enhancement.",
+    img: "https://images.pexels.com/photos/7951589/pexels-photo-7951589.jpeg?auto=compress&cs=tinysrgb&w=800",
     tag: "EXECUTIVE",
   },
   {
@@ -187,7 +187,7 @@ export const stylesList: StyleItem[] = [
     name: "Micro-Locs with Bald Fade",
     category: "Locs & Braids",
     description: "Densely packed fine micro-locs with high-contrast razor bald fade on perimeter.",
-    img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+    img: "https://images.unsplash.com/photo-1741275210031-6637c99135a9?auto=format&fit=crop&w=800&q=80",
     tag: "LUXURY",
   },
 ];
