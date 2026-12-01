@@ -18,7 +18,9 @@ export type IconName =
   | "lightning"
   | "search"
   | "shield"
-  | "diamond";
+  | "diamond"
+  | "camera"
+  | "send";
 
 interface LuxuryIconProps {
   name: IconName;
@@ -182,6 +184,22 @@ export const LuxuryIcon: React.FC<LuxuryIconProps> = ({
       return (
         <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(197, 160, 89, 0.2)" />
+        </svg>
+      );
+
+    case "camera":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+      );
+
+    case "send":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
         </svg>
       );
 

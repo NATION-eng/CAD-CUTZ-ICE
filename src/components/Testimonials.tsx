@@ -249,7 +249,7 @@ export const LuxuryHighlights: React.FC = () => {
           />
 
           <button type="submit" className="lh-submit-btn" disabled={submitting}>
-            <LuxuryIcon name="sparkle" size={15} color="#000" />
+            <LuxuryIcon name="send" size={15} color="#000" />
             {submitting ? "PUBLISHING REVIEW..." : "POST LIVE REVIEW"}
           </button>
         </form>
@@ -272,7 +272,7 @@ export const LuxuryHighlights: React.FC = () => {
             Experience the <span className="gold-text italic">Difference</span>
           </h3>
           <Link to="/booking" className="btn-gold" style={{ padding: "1.1rem 2.4rem", gap: "8px" }}>
-            <LuxuryIcon name="sparkle" size={16} color="#000" />
+            <LuxuryIcon name="calendar" size={16} color="#000" />
             RESERVE VIP SESSION NOW
           </Link>
         </div>

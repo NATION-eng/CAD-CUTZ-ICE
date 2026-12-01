@@ -154,7 +154,7 @@ const Barbers: React.FC = () => {
                     className="btn-gold"
                     style={{ width: "100%", padding: "12px", gap: "8px", justifyContent: "center" }}
                   >
-                    <LuxuryIcon name="sparkle" size={14} color="#000" />
+                    <LuxuryIcon name="calendar" size={14} color="#000" />
                     RESERVE WITH {barber.name.toUpperCase()}
                   </button>
                 </div>

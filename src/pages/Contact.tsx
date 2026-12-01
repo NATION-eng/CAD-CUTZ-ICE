@@ -282,7 +282,7 @@ const Contact: React.FC = () => {
                 style={{ width: "100%", padding: "12px", marginTop: "6px", gap: "8px", justifyContent: "center" }}
                 disabled={loading}
               >
-                <LuxuryIcon name="sparkle" size={16} color="#000" />
+                <LuxuryIcon name="send" size={16} color="#000" />
                 {loading ? "TRANSMITTING..." : "SEND CONCIERGE MESSAGE"}
               </button>
             </div>

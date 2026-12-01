@@ -890,7 +890,7 @@ const AdminDashboard: React.FC = () => {
           onClick={() => setActiveTab("waitlist")}
           className={`segmented-tab ${activeTab === "waitlist" ? "active" : ""}`}
         >
-          <LuxuryIcon name="sparkle" size={13} color={activeTab === "waitlist" ? "#c5a059" : "#888"} />
+          <LuxuryIcon name="clock" size={13} color={activeTab === "waitlist" ? "#c5a059" : "#888"} />
           <span>WAITLIST ({waitlist.length})</span>
           {waitlist.filter((w) => w.status !== "contacted").length > 0 && (
             <span className="tab-badge">

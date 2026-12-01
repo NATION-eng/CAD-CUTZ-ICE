@@ -39,7 +39,7 @@ const Hero: React.FC = () => {
 
             <Link to="/services" className="hero-cta-card hero-cta-secondary">
               <div className="hero-cta-icon">
-                <LuxuryIcon name="sparkle" size={26} color="#c5a059" />
+                <LuxuryIcon name="diamond" size={26} color="#c5a059" />
               </div>
               <div className="hero-cta-text">
                 <span className="hero-cta-label">SERVICES</span>
@@ -49,7 +49,7 @@ const Hero: React.FC = () => {
 
             <Link to="/styles" className="hero-cta-card hero-cta-secondary">
               <div className="hero-cta-icon">
-                <LuxuryIcon name="star" size={26} color="#c5a059" />
+                <LuxuryIcon name="camera" size={26} color="#c5a059" />
               </div>
               <div className="hero-cta-text">
                 <span className="hero-cta-label">GALLERY</span>

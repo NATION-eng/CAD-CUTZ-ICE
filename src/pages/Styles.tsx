@@ -379,7 +379,7 @@ const Styles: React.FC = () => {
                     }}
                   >
                     <span className="btn-gold" style={{ padding: "12px 24px", fontSize: "0.75rem", gap: "6px" }}>
-                      <LuxuryIcon name="sparkle" size={14} color="#000" />
+                      <LuxuryIcon name="scissors" size={14} color="#000" />
                       RESERVE THIS STYLE
                     </span>
                   </div>
@@ -403,7 +403,7 @@ const Styles: React.FC = () => {
                     <span style={{ fontSize: "0.72rem", color: "#c5a059", fontWeight: 700, letterSpacing: "0.5px" }}>
                       1-Tap VIP Selection →
                     </span>
-                    <LuxuryIcon name="sparkle" size={12} color="#c5a059" />
+                    <LuxuryIcon name="scissors" size={12} color="#c5a059" />
                   </div>
                 </div>
               </div>
