@@ -35,14 +35,17 @@ const Navbar: React.FC = () => {
     setIsMenuOpen((prev) => !prev);
   };
 
-  // Non-blocking route navigation so a.nav-link never blocks UI paint (INP < 16ms)
+  // Non-blocking route navigation so a.nav-link event handler exits in <1ms (INP-safe)
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    setIsMenuOpen(false);
-    startTransition(() => {
-      navigate(path);
-    });
+    if (location.pathname === path && !isMenuOpen) return;
+    setTimeout(() => {
+      if (isMenuOpen) setIsMenuOpen(false);
+      startTransition(() => {
+        navigate(path);
+      });
+    }, 0);
   };
 
   const navLinks = [
