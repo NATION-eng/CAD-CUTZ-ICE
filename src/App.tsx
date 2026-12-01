@@ -10,7 +10,6 @@ const Home = lazy(() => import("./pages/Home"));
 const Services = lazy(() => import("./pages/Services"));
 const Booking = lazy(() => import("./pages/Booking"));
 const Queue = lazy(() => import("./pages/Queue"));
-const Barbers = lazy(() => import("./pages/Barbers"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Styles = lazy(() => import("./pages/Styles"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -52,7 +51,6 @@ export default function App() {
                 <Route path="/services" element={<Services />} />
                 <Route path="/booking" element={<Booking />} />
                 <Route path="/queue" element={<Queue />} />
-                <Route path="/barbers" element={<Barbers />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/styles" element={<Styles />} />
                 <Route path="/admin" element={<AdminDashboard />} />

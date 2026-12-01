@@ -78,7 +78,6 @@ const Footer: React.FC = () => {
               <li><Link to="/services" style={{ color: "#888", textDecoration: "none" }}>Services &amp; Prices</Link></li>
               <li><Link to="/styles" style={{ color: "#888", textDecoration: "none" }}>Style Gallery</Link></li>
               <li><Link to="/queue" style={{ color: "#888", textDecoration: "none" }}>Live Queue</Link></li>
-              <li><Link to="/barbers" style={{ color: "#888", textDecoration: "none" }}>Our Barbers</Link></li>
             </ul>
           </div>
 
