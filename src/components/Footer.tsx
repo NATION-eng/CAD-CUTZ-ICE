@@ -22,7 +22,7 @@ const Footer: React.FC = () => {
               style={{ height: "54px", width: "auto", display: "block", objectFit: "contain", marginBottom: "8px" }}
             />
             <p style={{ fontSize: "0.85rem", lineHeight: 1.6, marginTop: "12px", color: "#777" }}>
-              A sanctuary of male refinement where classic European grooming meets modern artisanal precision.
+              Precision cuts, styling, locs care, and nail grooming crafted for everyone who values a sharp, clean finish.
             </p>
             <div style={{ marginTop: "1rem" }}>
               <Link
@@ -86,7 +86,7 @@ const Footer: React.FC = () => {
           <div>
             <h4 style={{ color: "#fff", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "6px" }}>
               <LuxuryIcon name="location" size={14} color="#c5a059" />
-              Concierge
+              Location
             </h4>
             <p style={{ fontSize: "0.8rem", lineHeight: 1.5, color: "#888" }}>
               Egbelu-ogbogoro road Opp. SDA Church Egbelu-Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port Harcourt.

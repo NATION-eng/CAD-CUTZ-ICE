@@ -62,13 +62,13 @@ const perks: { iconName: IconName; title: string; desc: string }[] = [
   },
   {
     iconName: "diamond",
-    title: "Premium Cold Lounge",
-    desc: "Complimentary beverage service, chilled purified ice amenities, and high-speed device charging.",
+    title: "Complete Nail & Locs Care",
+    desc: "From pedicures, manicures, and clean nail cuts to gentle locs maintenance, texturising, and beard grooming.",
   },
   {
     iconName: "sparkle",
-    title: "Artisanal Organic Oils",
-    desc: "Formulated with pure tea tree, argan, and botanical extracts for optimal hair and scalp vitality.",
+    title: "Custom Dye & Edge Lining",
+    desc: "Choose a clean natural cut, razor-sharp edge-lining dye, or full-head hair coloring tailored to your style.",
   },
 ];
 

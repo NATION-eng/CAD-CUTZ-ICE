@@ -730,29 +730,6 @@ const AdminDashboard: React.FC = () => {
               )}
             </button>
           </form>
-
-          {/* Security Trust Badges */}
-          <div className="auth-trust-strip">
-            <div className="auth-trust-item">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              </svg>
-              <span>SHA-256 ENCRYPTED</span>
-            </div>
-            <div className="auth-trust-item">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 12 16 14"/>
-              </svg>
-              <span>2H TIMEOUT</span>
-            </div>
-            <div className="auth-trust-item">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-              </svg>
-              <span>BRUTE-FORCE GUARD</span>
-            </div>
-          </div>
         </div>
 
         {/* Footer */}
