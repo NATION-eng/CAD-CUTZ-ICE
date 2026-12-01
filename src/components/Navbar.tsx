@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useState, useEffect, startTransition } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -16,13 +17,10 @@ const Navbar: React.FC = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Lock scroll when mobile drawer is open
+  // Lock scroll only when mobile drawer is open
   useEffect(() => {
-    if (isMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    if (!isMenuOpen) return;
+    document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "unset";
     };
@@ -37,6 +35,16 @@ const Navbar: React.FC = () => {
     setIsMenuOpen((prev) => !prev);
   };
 
+  // Non-blocking route navigation so a.nav-link never blocks UI paint (INP < 16ms)
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setIsMenuOpen(false);
+    startTransition(() => {
+      navigate(path);
+    });
+  };
+
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "Lookbook", path: "/styles" },
@@ -49,7 +57,7 @@ const Navbar: React.FC = () => {
   return (
     <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
       {/* Brand Logo */}
-      <Link to="/" className="logo-container" aria-label="CAD CUTZ Home">
+      <Link to="/" onClick={(e) => handleNavClick(e, "/")} className="logo-container" aria-label="CAD CUTZ Home">
         <img
           src="/icons/logo.png"
           alt="CAD CUTZ"
@@ -66,6 +74,7 @@ const Navbar: React.FC = () => {
               <Link
                 key={link.path}
                 to={link.path}
+                onClick={(e) => handleNavClick(e, link.path)}
                 className="nav-queue-pill"
               >
                 <span className="queue-dot"></span>
@@ -77,6 +86,7 @@ const Navbar: React.FC = () => {
             <Link
               key={link.path}
               to={link.path}
+              onClick={(e) => handleNavClick(e, link.path)}
               className={`nav-link ${isActive ? "active" : ""}`}
             >
               {link.name}
@@ -85,6 +95,7 @@ const Navbar: React.FC = () => {
         })}
         <Link
           to="/booking"
+          onClick={(e) => handleNavClick(e, "/booking")}
           className="btn-book-nav"
         >
           BOOK APPOINTMENT
@@ -109,6 +120,7 @@ const Navbar: React.FC = () => {
           <Link
             key={link.path}
             to={link.path}
+            onClick={(e) => handleNavClick(e, link.path)}
             className={`mobile-link ${location.pathname === link.path ? "active" : ""}`}
           >
             {link.name}
@@ -116,6 +128,7 @@ const Navbar: React.FC = () => {
         ))}
         <Link
           to="/booking"
+          onClick={(e) => handleNavClick(e, "/booking")}
           className="btn-gold"
           style={{ marginTop: "1.5rem" }}
         >
