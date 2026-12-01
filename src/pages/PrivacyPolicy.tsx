@@ -72,20 +72,27 @@ const PrivacyPolicy: React.FC = () => {
           <p style={bodyStyle}>
             CAD CUTZ (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) is committed to protecting the confidentiality,
             integrity, and availability of your personal information. Whether you book an appointment online, join our live
-            queue, or message our concierge team, we handle your data in accordance with our internal Data Security,
-            Confidentiality, and Cybersecurity standards as well as the Nigeria Data Protection Act (NDPA).
+            queue, purchase phone accessories in-salon, or message our concierge team, we handle your data in accordance
+            with our internal Data Security, Confidentiality, and Cybersecurity standards as well as the Nigeria Data
+            Protection Act (NDPA).
           </p>
         </section>
 
         {/* 2. Information We Collect */}
         <section style={sectionStyle}>
           <h2 style={headingStyle}>2. Information We Collect</h2>
-          <p style={bodyStyle}>We only collect information necessary to deliver and manage your grooming experience:</p>
+          <p style={bodyStyle}>We only collect information necessary to deliver and manage your grooming and retail experience:</p>
           <ul style={listStyle}>
             <li>
               <strong style={{ color: "#fff" }}>Booking &amp; Queue Details:</strong> Your name, phone/WhatsApp number,
               selected grooming package or add-on services, preferred appointment date and time slot, and optional style
               notes.
+            </li>
+            <li>
+              <strong style={{ color: "#fff" }}>In-Salon Phone Accessories Purchases:</strong> CAD CUTZ also sells
+              physical phone accessories exclusively in-salon (not published on the website). Cash is not accepted for
+              phone accessories—only bank transfer and card payments are accepted—and any transaction reference or
+              contact details provided for payment verification, receipts, or support are handled confidentially.
             </li>
             <li>
               <strong style={{ color: "#fff" }}>Concierge &amp; Contact Inquiries:</strong> Your name, email address,
@@ -104,9 +111,10 @@ const PrivacyPolicy: React.FC = () => {
           <h2 style={headingStyle}>3. How We Use Your Information</h2>
           <ul style={listStyle}>
             <li>Confirm, schedule, and manage your chair bookings and live queue position.</li>
+            <li>Verify bank transfer or card payments and provide receipts or support for in-salon phone accessory purchases.</li>
             <li>Send booking confirmations, slot updates, or concierge replies via WhatsApp, phone, or email.</li>
             <li>Respond to customer service inquiries, feedback, or support requests promptly.</li>
-            <li>Maintain studio security, prevent unauthorized booking abuse, and improve service quality.</li>
+            <li>Maintain salon security, prevent unauthorized booking abuse, and improve service quality.</li>
           </ul>
         </section>
 

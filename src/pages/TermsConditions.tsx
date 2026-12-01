@@ -70,8 +70,8 @@ const TermsConditions: React.FC = () => {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>1. Acceptance of Terms</h2>
           <p style={bodyStyle}>
-            By accessing this website, booking an appointment, joining the live queue, or receiving grooming services at
-            CAD CUTZ, you agree to be bound by these Terms &amp; Conditions and our{" "}
+            By accessing this website, booking an appointment, joining the live queue, receiving grooming services, or
+            purchasing phone accessories at CAD CUTZ, you agree to be bound by these Terms &amp; Conditions and our{" "}
             <Link to="/privacy" style={{ color: "#c5a059", textDecoration: "underline" }}>
               Privacy Policy
             </Link>
@@ -110,8 +110,14 @@ const TermsConditions: React.FC = () => {
               your visit.
             </li>
             <li>
-              Payment is due upon completion of service (or as otherwise agreed for special/VIP bookings) using accepted
-              in-studio payment methods.
+              Payment for grooming services is due upon completion of service (or as otherwise agreed for special/VIP
+              bookings) using accepted in-salon payment methods.
+            </li>
+            <li>
+              <strong style={{ color: "#fff" }}>In-Salon Phone Accessories (Cashless Only):</strong> CAD CUTZ also sells
+              physical phone accessories exclusively in-salon (not listed on this website). For all phone accessory
+              purchases, <strong style={{ color: "#fff" }}>cash is not accepted</strong>—only{" "}
+              <strong style={{ color: "#fff" }}>bank transfer and card payments</strong> are accepted.
             </li>
           </ul>
         </section>
