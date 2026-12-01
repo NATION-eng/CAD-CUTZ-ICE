@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { LuxuryIcon } from "../components/LuxuryIcon";
 
 const sectionStyle: React.CSSProperties = {
   background: "#0c0c0c",
@@ -40,26 +39,6 @@ const PrivacyPolicy: React.FC = () => {
       <div style={{ maxWidth: "860px", margin: "0 auto", padding: "0 18px" }}>
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              background: "rgba(197, 160, 89, 0.1)",
-              border: "1px solid rgba(197, 160, 89, 0.3)",
-              padding: "6px 16px",
-              borderRadius: "20px",
-              fontSize: "0.72rem",
-              color: "#c5a059",
-              fontWeight: 800,
-              letterSpacing: "1.5px",
-              textTransform: "uppercase",
-              marginBottom: "14px",
-            }}
-          >
-            <LuxuryIcon name="shield" size={13} color="#c5a059" />
-            Data Protection &amp; Confidentiality
-          </div>
           <h1
             style={{
               fontFamily: "'Playfair Display', serif",
