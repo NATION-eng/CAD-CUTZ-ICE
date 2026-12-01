@@ -55,7 +55,7 @@
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 2.2rem;
+  gap: 1.6rem;
 }
 
 .nav-link {
@@ -233,6 +233,13 @@
 }
 
 /* RESPONSIVE MEDIA QUERIES */
+@media (min-width: 993px) {
+  .navbar {
+    justify-content: center;
+    gap: clamp(1.8rem, 3.2vw, 3.2rem);
+  }
+}
+
 @media (max-width: 992px) {
   .nav-links {
     display: none;
