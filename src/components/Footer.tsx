@@ -50,7 +50,7 @@ const Footer: React.FC = () => {
           <div>
             <h4 style={{ color: "#fff", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "6px" }}>
               <LuxuryIcon name="clock" size={14} color="#c5a059" />
-              Atelier Hours
+              Opening Hours
             </h4>
             <div style={{ fontSize: "0.82rem", lineHeight: 1.8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
