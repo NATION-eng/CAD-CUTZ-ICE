@@ -1178,30 +1178,12 @@ const AdminDashboard: React.FC = () => {
               <span className="kpi-subtext">{history.length} settled session{history.length !== 1 ? "s" : ""}</span>
             </div>
             <div>
-              <span className="kpi-label">SALON NET SHARE ({100 - commissionRate}%)</span>
+              <span className="kpi-label">PENDING QUEUE VALUE</span>
               <div className="kpi-value" style={{ color: "#c5a059" }}>
-                ₦{Math.round(stats.revenue * ((100 - commissionRate) / 100)).toLocaleString()}
+                ₦{projectedRevenue.toLocaleString()}
               </div>
-              <span className="kpi-subtext">Pending queue: ₦{projectedRevenue.toLocaleString()}</span>
+              <span className="kpi-subtext">{bookings.length} upcoming / in-chair</span>
             </div>
-          </div>
-
-          <div style={{ background: "#070707", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "16px", marginBottom: "1.5rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "8px" }}>
-              <span className="kpi-label">STAFF / OPERATIONS SPLIT POOL ({commissionRate}%)</span>
-              <span style={{ fontSize: "0.85rem", color: "#38bdf8", fontWeight: 800 }}>
-                ₦{Math.round(stats.revenue * (commissionRate / 100)).toLocaleString()}
-              </span>
-            </div>
-            <input
-              type="range"
-              min="20"
-              max="70"
-              step="5"
-              value={commissionRate}
-              onChange={(e) => setCommissionRate(Number(e.target.value))}
-              style={{ width: "100%", accentColor: "#c5a059" }}
-            />
           </div>
 
           <h4 style={{ fontSize: "0.9rem", letterSpacing: "1px", color: "#fff", marginBottom: "12px", textTransform: "uppercase" }}>
@@ -1215,7 +1197,6 @@ const AdminDashboard: React.FC = () => {
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px", marginBottom: "2rem" }}>
               {Object.entries(stats.barberEarnings).map(([name, val]: [string, any]) => {
-                const staffCut = Math.round(val * (commissionRate / 100));
                 const percentage = stats.revenue > 0 ? Math.round((val / stats.revenue) * 100) : 0;
 
                 return (
@@ -1224,8 +1205,8 @@ const AdminDashboard: React.FC = () => {
                       <span style={{ fontWeight: 800, color: "#fff", fontSize: "0.9rem" }}>{name}</span>
                       <span style={{ color: "#22c55e", fontWeight: 700, fontSize: "0.85rem", whiteSpace: "nowrap" }}>₦{val.toLocaleString()}</span>
                     </div>
-                    <div style={{ fontSize: "0.72rem", color: "#38bdf8", fontWeight: 600 }}>
-                      {percentage}% of total • Split ({commissionRate}%): ₦{staffCut.toLocaleString()}
+                    <div style={{ fontSize: "0.72rem", color: "#c5a059", fontWeight: 600 }}>
+                      {percentage}% of settled revenue
                     </div>
                     <div className="commission-progress-bar">
                       <div className="commission-progress-fill" style={{ width: `${percentage}%` }} />
