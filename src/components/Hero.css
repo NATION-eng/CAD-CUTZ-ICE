@@ -273,8 +273,31 @@
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .hero {
+    min-height: auto;
     background-position: 75% center;
-    padding: 110px 0 50px;
+    padding: 54px 0 44px;
+  }
+
+  .hero-badge {
+    margin-bottom: 1rem;
+    padding: 6px 12px;
+  }
+
+  .hero-title {
+    margin-bottom: 0.9rem;
+  }
+
+  .hero-subtext {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-cta-grid {
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-cta-card:active {
+    transform: scale(0.98);
   }
 
   .hero-actions {

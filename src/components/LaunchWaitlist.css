@@ -222,6 +222,52 @@
 @media (max-width: 580px) {
   .lw-form-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lw-section {
+    padding: 82px 14px 44px;
+  }
+
+  .lw-container {
+    gap: 20px;
+  }
+
+  .lw-badge {
+    padding: 6px 12px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .lw-countdown-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .lw-time-card {
+    padding: 12px 4px;
+    border-radius: 12px;
+  }
+
+  .lw-time-value {
+    font-size: clamp(1.55rem, 6.5vw, 2.2rem);
+    margin-bottom: 4px;
+  }
+
+  .lw-time-label {
+    font-size: 0.56rem;
+    letter-spacing: 1.2px;
+  }
+
+  .lw-card {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .lw-submit-btn {
+    min-height: 50px;
   }
 }
 

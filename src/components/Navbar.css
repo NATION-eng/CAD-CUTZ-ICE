@@ -241,15 +241,43 @@
 }
 
 @media (max-width: 992px) {
+  .navbar {
+    padding: 0.8rem 5%;
+    background: rgba(5, 5, 5, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(197, 160, 89, 0.12);
+  }
+
+  .navbar.scrolled {
+    padding: 0.75rem 5%;
+  }
+
+  .logo-container img {
+    height: 36px !important;
+  }
+
   .nav-links {
     display: none;
   }
 
   .hamburger {
     display: flex;
+    padding: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
   }
 
   .mobile-menu {
     display: flex;
+    gap: 1.4rem;
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-link {
+    font-size: 1.55rem;
+    padding: 6px 16px;
   }
 }
