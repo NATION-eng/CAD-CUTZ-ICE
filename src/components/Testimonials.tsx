@@ -138,7 +138,6 @@ export const LuxuryHighlights: React.FC = () => {
     <section className="lh-section">
       <div className="container" style={{ maxWidth: "1300px" }}>
         <div style={{ textAlign: "center", marginBottom: "3rem" }}>
-          <span className="eyebrow">THE CAD CUTZ STANDARD</span>
           <h2 className="serif" style={{ fontSize: "clamp(2rem, 5vw, 3.4rem)", margin: "0 0 1rem" }}>
             Why Gentlemen Choose <span className="gold-text italic">CAD CUTZ</span>
           </h2>

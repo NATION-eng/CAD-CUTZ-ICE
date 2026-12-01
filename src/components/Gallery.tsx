@@ -1,6 +1,5 @@
 import React from "react";
 import { useScrollReveal } from "../hooks/useScrollReveal";
-import { LuxuryIcon } from "./LuxuryIcon";
 import SafeImage from "./SafeImage";
 import "./Gallery.css";
 
@@ -52,26 +51,6 @@ const GallerySection: React.FC = () => {
   return (
     <section className="magic-gallery" ref={ref}>
       <div className={`gallery-header ${isVisible ? "visible" : ""}`}>
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            background: "rgba(197, 160, 89, 0.1)",
-            border: "1px solid rgba(197, 160, 89, 0.3)",
-            padding: "6px 16px",
-            borderRadius: "20px",
-            fontSize: "0.72rem",
-            color: "#c5a059",
-            fontWeight: 800,
-            letterSpacing: "1.5px",
-            marginBottom: "1rem",
-          }}
-        >
-          <LuxuryIcon name="sparkle" size={13} color="#c5a059" />
-          <span>INSTAGRAM ATELIER FEED</span>
-        </div>
-
         <h2 className="serif" style={{ fontSize: "clamp(2.2rem, 5.5vw, 3.8rem)", margin: "0 0 0.8rem" }}>
           Experience the <span className="gold-text italic">Magic</span>
         </h2>

@@ -41,7 +41,7 @@ const Footer: React.FC = () => {
                 }}
               >
                 <LuxuryIcon name="shield" size={12} color="#c5a059" />
-                Staff Atelier Portal →
+                Staff Portal →
               </Link>
             </div>
           </div>

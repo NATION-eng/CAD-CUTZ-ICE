@@ -30,26 +30,6 @@ const Barbers: React.FC = () => {
       <div className="container">
         {/* Modern Header */}
         <div style={{ textAlign: "center", marginBottom: "2.8rem" }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              background: "rgba(197, 160, 89, 0.1)",
-              border: "1px solid rgba(197, 160, 89, 0.3)",
-              padding: "6px 16px",
-              borderRadius: "20px",
-              fontSize: "0.72rem",
-              color: "#c5a059",
-              fontWeight: 800,
-              letterSpacing: "1.5px",
-              marginBottom: "1rem",
-            }}
-          >
-            <LuxuryIcon name="crown" size={13} color="#c5a059" />
-            <span>THE MASTER CRAFTSMEN</span>
-          </div>
-
           <h1 className="serif" style={{ margin: "0 0 1rem", fontSize: "clamp(2.4rem, 6vw, 4rem)" }}>
             The Master <span className="gold-text italic">Artisans</span>
           </h1>
