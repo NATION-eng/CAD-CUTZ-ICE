@@ -29,8 +29,8 @@ export const CORE_PACKAGES: CorePackage[] = [
     price: 3000,
     duration: 30,
     icon: "scissors",
-    description: "Clean everyday haircut & shape-up without dyeing — crisp razor edge finish and hot towel refresh.",
-    includes: ["Precision haircut (no dye)", "Razor edge finish", "Hot towel refresh", "Clean styling"],
+    description: "Simple, clean everyday haircut without dye — finished with a sharp razor lineup and hot towel.",
+    includes: ["Clean haircut (no dye)", "Sharp razor lineup", "Hot towel", "Simple styling"],
     popular: false,
   },
   {
@@ -39,8 +39,8 @@ export const CORE_PACKAGES: CorePackage[] = [
     price: 5000,
     duration: 45,
     icon: "sparkle",
-    description: "Styled cut using dye to line the edges of the hair for a razor-sharp, defined contour.",
-    includes: ["Custom styled cut", "Edge-lining dye enhancement", "Detail razor lineup", "Scalp consultation"],
+    description: "Styled haircut using dye to line and sharpen the edges of your hair.",
+    includes: ["Styled haircut", "Edge-lining dye", "Sharp razor lineup", "Scalp check"],
     popular: true,
   },
   {
@@ -49,8 +49,8 @@ export const CORE_PACKAGES: CorePackage[] = [
     price: 7000,
     duration: 60,
     icon: "crown",
-    description: "Full luxury haircut with complete full-head hair dyeing, fade, hot towel ceremony & premium finish.",
-    includes: ["Luxury cut & fade", "Full-head hair dyeing", "Hot towel ceremony", "Premium styling finish"],
+    description: "Full haircut with complete hair dye, clean fade, hot towel, and full styling.",
+    includes: ["Full haircut & fade", "Full-head hair dye", "Hot towel", "Full styling finish"],
     popular: false,
   },
 ];
@@ -63,7 +63,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     priceLabel: "₦12,000",
     duration: 75,
     durationLabel: "75 min",
-    desc: "Complete precision barbing paired with professional hair texturising and curl-softening treatment.",
+    desc: "Full haircut plus hair texturising to soften your hair and bring out clean curls.",
     icon: "diamond",
   },
   {
@@ -73,7 +73,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     priceLabel: "₦10,000",
     duration: 75,
     durationLabel: "75 min",
-    desc: "Complete executive hand and foot grooming package together.",
+    desc: "Full hand and foot care package together.",
     icon: "diamond",
   },
   {
@@ -83,7 +83,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     priceLabel: "₦7,000",
     duration: 45,
     durationLabel: "45 min",
-    desc: "Hydro-jet soak, dead skin exfoliation, cuticle care and foot massage.",
+    desc: "Warm foot soak, dead skin removal, nail care, and relaxing foot massage.",
     icon: "sparkle",
   },
   {
@@ -93,7 +93,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     priceLabel: "₦3,000",
     duration: 30,
     durationLabel: "30 min",
-    desc: "Nail shaping, cuticle buffing, hand scrub and moisturizing finish.",
+    desc: "Clean nail shaping, hand scrub, and moisturizing finish.",
     icon: "star",
   },
   {
@@ -113,7 +113,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     priceLabel: "₦5,000",
     duration: 30,
     durationLabel: "30 min",
-    desc: "Full beard shaping, hot steam towel, beard butter & oil treatment.",
+    desc: "Full beard shaping, hot steam towel, beard butter & oil.",
     icon: "scissors",
   },
   {
@@ -123,7 +123,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     priceLabel: "₦3,000",
     duration: 25,
     durationLabel: "25 min",
-    desc: "Tea tree shampoo, deep scalp massage, anti-dandruff oil infusion.",
+    desc: "Deep hair wash, scalp massage, and anti-dandruff oil treatment.",
     icon: "sparkle",
   },
   {
@@ -133,7 +133,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     priceLabel: "₦2,000",
     duration: 25,
     durationLabel: "25 min",
-    desc: "Patient, gentle precision haircut for boys under 12.",
+    desc: "Gentle, neat haircut for kids under 12.",
     icon: "star",
   },
   {
@@ -143,7 +143,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     priceLabel: "From ₦15,000",
     duration: 60,
     durationLabel: "60+ min",
-    desc: "Gentle root retwist, neat parting, nourishing palm roll & satin-smooth styling for radiant, healthy locs.",
+    desc: "Neat parting, gentle root retwist, palm roll, and clean styling for healthy locs.",
     icon: "crown",
   },
 ];

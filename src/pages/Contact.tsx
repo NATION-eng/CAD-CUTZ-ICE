@@ -83,14 +83,14 @@ const Contact: React.FC = () => {
               }}
             >
               <LuxuryIcon name="location" size={13} color="#c5a059" />
-              <span>CONCIERGE & ATELIER LOCATION</span>
+              <span>LOCATION &amp; CONTACT</span>
             </div>
 
             <h1 className="serif" style={{ margin: "0 0 1.2rem", fontSize: "clamp(2.2rem, 5vw, 3.8rem)" }}>
-              Reach <span className="gold-text italic">Our Atelier</span>
+              Contact <span className="gold-text italic">Us</span>
             </h1>
             <p style={{ color: "#888", marginBottom: "2rem", lineHeight: 1.6, fontSize: "0.92rem" }}>
-              Whether you wish to arrange a private after-hours VIP session, bridal groom package, or inquire about dreadlock styling, our concierge is at your service.
+              Have a question or want to book a group or special session? Reach out to us anytime.
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
@@ -107,7 +107,7 @@ const Contact: React.FC = () => {
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
                   <LuxuryIcon name="location" size={18} color="#c5a059" />
                   <span style={{ color: "#c5a059", fontSize: "0.72rem", letterSpacing: "2px", fontWeight: 700 }}>
-                    ATELIER ADDRESS
+                    SHOP ADDRESS
                   </span>
                 </div>
                 <p style={{ color: "#ddd", fontSize: "0.88rem", lineHeight: 1.5, margin: "0 0 14px" }}>
@@ -198,10 +198,10 @@ const Contact: React.FC = () => {
             }}
           >
             <h3 className="serif" style={{ fontSize: "clamp(1.3rem, 3vw, 1.6rem)", marginBottom: "0.4rem" }}>
-              Send an <span className="gold-text">Inquiry</span>
+              Send a <span className="gold-text">Message</span>
             </h3>
             <p style={{ color: "#777", fontSize: "0.82rem", marginBottom: "1.5rem" }}>
-              Leave a note and our front-desk manager will respond within the hour.
+              Send us a message and we will reply quickly.
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -283,7 +283,7 @@ const Contact: React.FC = () => {
                 disabled={loading}
               >
                 <LuxuryIcon name="send" size={16} color="#000" />
-                {loading ? "TRANSMITTING..." : "SEND CONCIERGE MESSAGE"}
+                {loading ? "SENDING..." : "SEND MESSAGE"}
               </button>
             </div>
           </form>

@@ -47,9 +47,9 @@ const Navbar: React.FC = () => {
 
   const navLinks = [
     { name: "Home", path: "/" },
-    { name: "Lookbook", path: "/styles" },
+    { name: "Gallery", path: "/styles" },
     { name: "Services", path: "/services" },
-    { name: "Artisans", path: "/barbers" },
+    { name: "Barbers", path: "/barbers" },
     { name: "Live Queue", path: "/queue", hasDot: true },
     { name: "Contact", path: "/contact" },
   ];
@@ -98,7 +98,7 @@ const Navbar: React.FC = () => {
           onClick={(e) => handleNavClick(e, "/booking")}
           className="btn-book-nav"
         >
-          BOOK APPOINTMENT
+          BOOK A CUT
         </Link>
       </div>
 
@@ -132,7 +132,7 @@ const Navbar: React.FC = () => {
           className="btn-gold"
           style={{ marginTop: "1.5rem" }}
         >
-          BOOK APPOINTMENT
+          BOOK A CUT
         </Link>
       </div>
     </nav>

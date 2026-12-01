@@ -71,14 +71,14 @@ const Footer: React.FC = () => {
           {/* Col 3: Quick Navigation */}
           <div>
             <h4 style={{ color: "#fff", fontSize: "0.85rem", letterSpacing: "2px", textTransform: "uppercase", marginBottom: "1rem" }}>
-              Experiences
+              Quick Links
             </h4>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: "0.82rem", lineHeight: 2 }}>
-              <li><Link to="/booking" style={{ color: "#888", textDecoration: "none" }}>Reserve Appointment</Link></li>
-              <li><Link to="/services" style={{ color: "#888", textDecoration: "none" }}>Service Catalog</Link></li>
-              <li><Link to="/styles" style={{ color: "#888", textDecoration: "none" }}>The Lookbook (22 Styles)</Link></li>
-              <li><Link to="/queue" style={{ color: "#888", textDecoration: "none" }}>Live Salon Queue</Link></li>
-              <li><Link to="/barbers" style={{ color: "#888", textDecoration: "none" }}>Master Artisans</Link></li>
+              <li><Link to="/booking" style={{ color: "#888", textDecoration: "none" }}>Book a Cut</Link></li>
+              <li><Link to="/services" style={{ color: "#888", textDecoration: "none" }}>Services &amp; Prices</Link></li>
+              <li><Link to="/styles" style={{ color: "#888", textDecoration: "none" }}>Style Gallery</Link></li>
+              <li><Link to="/queue" style={{ color: "#888", textDecoration: "none" }}>Live Queue</Link></li>
+              <li><Link to="/barbers" style={{ color: "#888", textDecoration: "none" }}>Our Barbers</Link></li>
             </ul>
           </div>
 
@@ -132,7 +132,7 @@ const Footer: React.FC = () => {
           }}
         >
           <span>© {new Date().getFullYear()} CAD CUTZ. All Rights Reserved.</span>
-          <span style={{ color: "#555" }}>Crafted for Discerning Gentlemen</span>
+          <span style={{ color: "#555" }}>Sharp Cuts for Everybody</span>
         </div>
       </div>
     </footer>

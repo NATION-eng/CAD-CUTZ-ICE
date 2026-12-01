@@ -230,10 +230,10 @@ const Styles: React.FC = () => {
         {/* Modern Header */}
         <div style={{ textAlign: "center", marginBottom: "2.8rem" }}>
           <h1 className="serif" style={{ margin: "0 0 1rem", fontSize: "clamp(2.4rem, 6vw, 4rem)" }}>
-            The Atelier <span className="gold-text italic">Lookbook</span>
+            Style <span className="gold-text italic">Gallery</span>
           </h1>
           <p style={{ color: "#888", maxWidth: "620px", margin: "0 auto", fontSize: "0.92rem", lineHeight: 1.6 }}>
-            Browse our signature portfolio of precision cuts, loc artistry, and beard contours. Tap any style to automatically pre-select it in your VIP booking wizard.
+            Browse haircut, locs, and beard styles. Tap any style to book it.
           </p>
         </div>
 

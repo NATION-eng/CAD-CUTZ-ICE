@@ -31,10 +31,10 @@ const Barbers: React.FC = () => {
         {/* Modern Header */}
         <div style={{ textAlign: "center", marginBottom: "2.8rem" }}>
           <h1 className="serif" style={{ margin: "0 0 1rem", fontSize: "clamp(2.4rem, 6vw, 4rem)" }}>
-            The Master <span className="gold-text italic">Artisans</span>
+            Meet Our <span className="gold-text italic">Barbers</span>
           </h1>
           <p style={{ color: "#888", maxWidth: "620px", margin: "0 auto", fontSize: "0.92rem", lineHeight: 1.6 }}>
-            The visionary hands behind every signature silhouette. Experienced master barbers who transform classic men's grooming into high art.
+            Skilled barbers ready to give you a clean, sharp cut every time.
           </p>
         </div>
 

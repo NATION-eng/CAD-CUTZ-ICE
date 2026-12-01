@@ -12,7 +12,7 @@ const Hero: React.FC = () => {
           {/* Floating Pill Badge */}
           <div className="hero-badge">
             <LuxuryIcon name="crown" size={13} color="#c5a059" />
-            <span>PORT HARCOURT'S PREMIER LUXURY ATELIER</span>
+            <span>PORT HARCOURT'S LUXURY BARBERSHOP</span>
           </div>
 
           <h1 className="hero-title">
@@ -53,7 +53,7 @@ const Hero: React.FC = () => {
               </div>
               <div className="hero-cta-text">
                 <span className="hero-cta-label">GALLERY</span>
-                <span className="hero-cta-sub">Browse our lookbook</span>
+                <span className="hero-cta-sub">See our cut styles</span>
               </div>
             </Link>
           </div>

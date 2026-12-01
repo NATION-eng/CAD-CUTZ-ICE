@@ -710,7 +710,7 @@ const AdminDashboard: React.FC = () => {
               {loginLoading ? (
                 <>
                   <span className="login-spinner" />
-                  <span>AUTHENTICATING...</span>
+                  <span>CHECKING...</span>
                 </>
               ) : isLockedOut ? (
                 <>
@@ -722,7 +722,7 @@ const AdminDashboard: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <span>INITIALIZE OPERATIONS</span>
+                  <span>SIGN IN</span>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M12 5l7 7-7 7"/>
                   </svg>
@@ -747,9 +747,9 @@ const AdminDashboard: React.FC = () => {
         <div className="admin-brand">
           <span className="brand-logo-badge">CAD</span>
           <div className="brand-info">
-            <h1 className="brand-title">STAFF ATELIER</h1>
+            <h1 className="brand-title">STAFF DASHBOARD</h1>
             <span className="brand-status-indicator">
-              <span className="pulse-dot" /> LIVE DISPATCH
+              <span className="pulse-dot" /> LIVE QUEUE
             </span>
           </div>
         </div>
@@ -1153,7 +1153,7 @@ const AdminDashboard: React.FC = () => {
           <div className="section-header-row" style={{ flexWrap: "wrap", gap: "12px", marginBottom: "1.5rem" }}>
             <div>
               <h2 className="serif" style={{ fontSize: "1.4rem", margin: "0 0 4px" }}>
-                Financial Atelier Audit
+                Daily Sales &amp; Audit
               </h2>
               <p style={{ color: "#888", fontSize: "0.78rem", margin: 0 }}>
                 Gross collections, net salon revenue, and package breakdown for {selectedDate}.
@@ -1269,7 +1269,7 @@ const AdminDashboard: React.FC = () => {
           <div className="section-header-row">
             <h3 className="section-headline">
               <LuxuryIcon name="crown" size={16} color="#c5a059" />
-              Concierge Inquiries ({messages.length})
+              Customer Messages ({messages.length})
             </h3>
           </div>
 

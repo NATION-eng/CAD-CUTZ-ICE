@@ -52,13 +52,13 @@ const DEFAULT_REVIEWS: LiveReview[] = [
 const perks: { iconName: IconName; title: string; desc: string }[] = [
   {
     iconName: "crown",
-    title: "Master Craftsmanship",
-    desc: "Every cut is executed with surgical razor precision and personalized consultation.",
+    title: "Clean, Sharp Cuts",
+    desc: "Every haircut is done carefully to match the exact style you want.",
   },
   {
     iconName: "lightning",
     title: "Live Queue & Zero Wait",
-    desc: "Track real-time chair availability on your phone and arrive right when your seat is ready.",
+    desc: "Check the live queue on your phone and come in right when it is your turn.",
   },
   {
     iconName: "diamond",
@@ -175,7 +175,7 @@ export const LuxuryHighlights: React.FC = () => {
             <span>LIVE CLIENT REVIEWS ({displayedReviews.length})</span>
           </div>
           <h2 className="serif" style={{ fontSize: "clamp(1.9rem, 4.5vw, 3rem)", margin: 0 }}>
-            Distinguished <span className="gold-text italic">Feedback</span>
+            Client <span className="gold-text italic">Reviews</span>
           </h2>
         </div>
 
@@ -273,7 +273,7 @@ export const LuxuryHighlights: React.FC = () => {
           </h3>
           <Link to="/booking" className="btn-gold" style={{ padding: "1.1rem 2.4rem", gap: "8px" }}>
             <LuxuryIcon name="calendar" size={16} color="#000" />
-            RESERVE VIP SESSION NOW
+            BOOK YOUR CUT NOW
           </Link>
         </div>
       </div>
