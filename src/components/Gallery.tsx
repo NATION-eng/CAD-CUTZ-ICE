@@ -75,9 +75,6 @@ const GallerySection: React.FC = () => {
         <h2 className="serif" style={{ fontSize: "clamp(2.2rem, 5.5vw, 3.8rem)", margin: "0 0 0.8rem" }}>
           Experience the <span className="gold-text italic">Magic</span>
         </h2>
-        <p className="subtitle">
-          Witness the craft in motion. Tap any frame to explore our daily transformations on Instagram.
-        </p>
       </div>
 
       <div className="magic-grid">

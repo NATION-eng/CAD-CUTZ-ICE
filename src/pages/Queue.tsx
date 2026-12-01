@@ -63,15 +63,11 @@ const Queue: React.FC = () => {
 
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.3)", padding: "6px 16px", borderRadius: "20px", fontSize: "0.72rem", color: "#22c55e", fontWeight: 800, letterSpacing: "1.5px", marginBottom: "1rem" }}>
-            <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#22c55e", display: "inline-block", boxShadow: "0 0 8px #22c55e", animation: "pulse 2s infinite" }} />
-            LIVE TODAY'S QUEUE
-          </div>
           <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(2.2rem, 6vw, 3.5rem)", fontWeight: 800, color: "#fff", margin: "0 0 0.8rem", lineHeight: 1.1 }}>
             Live <span style={{ fontStyle: "italic", background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Queue</span>
           </h1>
           <p style={{ color: "#888", fontSize: "0.9rem", maxWidth: "480px", margin: "0 auto", lineHeight: 1.65 }}>
-            Real-time studio floor view. See who's in the chair and what position you're in.
+            Real-time studio floor view.
           </p>
         </div>
 

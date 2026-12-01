@@ -206,12 +206,9 @@ export const LuxuryHighlights: React.FC = () => {
         {/* Leave a Live Review Form */}
         <form onSubmit={handleSubmitReview} className="lh-review-form-card">
           <div className="lh-review-form-head">
-            <div>
-              <span className="eyebrow" style={{ marginBottom: "4px", display: "block" }}>SHARE YOUR EXPERIENCE</span>
-              <h3 className="serif" style={{ fontSize: "clamp(1.25rem, 3.5vw, 1.6rem)", color: "#fff", margin: 0 }}>
-                Leave a <span className="gold-text italic">Live Review</span>
-              </h3>
-            </div>
+            <h3 className="serif" style={{ fontSize: "clamp(1.25rem, 3.5vw, 1.6rem)", color: "#fff", margin: 0 }}>
+              Leave a <span className="gold-text italic">Live Review</span>
+            </h3>
 
             <div className="lh-star-picker" aria-label="Select rating">
               {[1, 2, 3, 4, 5].map((star) => (
@@ -272,13 +269,9 @@ export const LuxuryHighlights: React.FC = () => {
             gap: "1.5rem",
           }}
         >
-          <span className="eyebrow" style={{ margin: 0 }}>ELEVATE YOUR IMAGE TODAY</span>
           <h3 className="serif" style={{ fontSize: "clamp(1.8rem, 5vw, 3rem)", color: "#fff", margin: 0 }}>
             Experience the <span className="gold-text italic">Difference</span>
           </h3>
-          <p style={{ color: "#aaa", maxWidth: "550px", margin: 0, fontSize: "clamp(0.85rem, 1.8vw, 1rem)" }}>
-            Claim your seat in the chair today. Book online to bypass waiting rooms and secure priority seating.
-          </p>
           <Link to="/booking" className="btn-gold" style={{ padding: "1.1rem 2.4rem", gap: "8px" }}>
             <LuxuryIcon name="sparkle" size={16} color="#000" />
             RESERVE VIP SESSION NOW

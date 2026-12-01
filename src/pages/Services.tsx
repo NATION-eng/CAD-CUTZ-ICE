@@ -15,9 +15,6 @@ const Services: React.FC = () => {
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(2.2rem, 6vw, 3.5rem)", fontWeight: 800, color: "#fff", margin: "0 0 1rem", lineHeight: 1.1 }}>
           Choose Your <span style={{ fontStyle: "italic", background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Package</span>
         </h1>
-        <p style={{ color: "#888", fontSize: "0.95rem", lineHeight: 1.65, margin: 0 }}>
-          Every cut begins with a consultation. Tap any package or service below to book your slot — open Sun–Thu 9am–10pm, Fri 9am–5pm, Sat 5pm–10pm.
-        </p>
       </div>
 
       {/* Core 3 Packages */}

@@ -525,7 +525,6 @@ const Booking: React.FC = () => {
       <div className="bk-header">
         <span className="bk-eyebrow">JOIN THE QUEUE</span>
         <h1 className="bk-title">Book Your <span className="gold-text italic">Cut</span></h1>
-        <p className="bk-subtitle">3 quick steps — time, service, details.</p>
       </div>
 
       {/* Progress Bar */}
@@ -750,7 +749,6 @@ const Booking: React.FC = () => {
                   onChange={(e) => setPhone(e.target.value)}
                   autoComplete="tel"
                 />
-                <span className="bk-field-hint">Your confirmation will be sent to this number via WhatsApp</span>
               </div>
 
               <div className="bk-field">

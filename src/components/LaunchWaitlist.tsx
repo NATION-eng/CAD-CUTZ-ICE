@@ -127,10 +127,6 @@ const LaunchWaitlist: React.FC = () => {
           <h2 className="lw-title">
             The Grand <span className="gold-text italic">Launch Countdown</span>
           </h2>
-          <p className="lw-subtitle">
-            CAD CUTZ officially opens its doors on <strong>Sunday, December 13, 2026</strong>.
-            Reserve your spot on the VIP Waitlist for priority opening-day access and exclusive follow-ups.
-          </p>
         </div>
 
         {/* Isolated Countdown */}
@@ -159,11 +155,7 @@ const LaunchWaitlist: React.FC = () => {
           ) : (
             <form onSubmit={handleJoinWaitlist} className="lw-form">
               <div className="lw-form-header">
-                <div>
-                  <span className="lw-form-eyebrow">PRIORITY ACCESS</span>
-                  <h3 className="lw-form-title">Join the Launch Waitlist</h3>
-                </div>
-                <span className="lw-form-pill">Dec 13 VIP</span>
+                <h3 className="lw-form-title">Join the Launch Waitlist</h3>
               </div>
 
               <div className="lw-form-grid">

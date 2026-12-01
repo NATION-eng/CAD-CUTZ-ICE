@@ -99,7 +99,7 @@ const PWAInstallPrompt: React.FC = () => {
                 </div>
                 <div className="pwa-app-info">
                   <span className="pwa-app-name">CAD CUTZ</span>
-                  <span className="pwa-app-domain">Add to Home Screen • Free</span>
+                  <span className="pwa-app-domain">Official Web App • Free</span>
                 </div>
               </div>
               <button className="pwa-close-btn" onClick={handleDismiss} aria-label="Dismiss">
