@@ -66,121 +66,84 @@ const PrivacyPolicy: React.FC = () => {
           </p>
         </div>
 
-        {/* 1. Overview */}
+        {/* 1. Information We Collect */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>1. Our Commitment to Your Privacy</h2>
-          <p style={bodyStyle}>
-            CAD CUTZ (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) is committed to protecting the confidentiality,
-            integrity, and availability of your personal information. Whether you book an appointment online, join our live
-            queue, purchase phone accessories in-salon, or message our concierge team, we handle your data in accordance
-            with our internal Data Security, Confidentiality, and Cybersecurity standards as well as the Nigeria Data
-            Protection Act (NDPA).
-          </p>
-        </section>
-
-        {/* 2. Information We Collect */}
-        <section style={sectionStyle}>
-          <h2 style={headingStyle}>2. Information We Collect</h2>
-          <p style={bodyStyle}>We only collect information necessary to deliver and manage your grooming and retail experience:</p>
+          <h2 style={headingStyle}>1. Information We Collect</h2>
+          <p style={bodyStyle}>We only collect information needed to manage your appointments, inquiries, and purchases:</p>
           <ul style={listStyle}>
             <li>
-              <strong style={{ color: "#fff" }}>Booking &amp; Queue Details:</strong> Your name, phone/WhatsApp number,
-              selected grooming package or add-on services, preferred appointment date and time slot, and optional style
-              notes.
+              <strong style={{ color: "#fff" }}>Bookings &amp; Live Queue:</strong> Your name, phone or WhatsApp number,
+              selected grooming package, extra services, preferred date and time slot, and optional style notes.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>In-Salon Phone Accessories Purchases:</strong> CAD CUTZ also sells
-              physical phone accessories exclusively in-salon (not published on the website). Cash is not accepted for
-              phone accessories—only bank transfer and card payments are accepted—and any transaction reference or
-              contact details provided for payment verification, receipts, or support are handled confidentially.
+              <strong style={{ color: "#fff" }}>Phone Accessories Sales:</strong> CAD CUTZ also sells physical phone
+              accessories exclusively in salon (not published on this website). Cash is not accepted for phone
+              accessories; only bank transfer and card payments are accepted. Any payment reference or contact details
+              shared for receipts or support are kept confidential.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Concierge &amp; Contact Inquiries:</strong> Your name, email address,
-              phone number, inquiry subject, and message content when you submit the contact form.
+              <strong style={{ color: "#fff" }}>Contact Inquiries:</strong> Your name, email address, phone number,
+              subject, and message when you contact us.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Technical &amp; App Storage Data:</strong> Minimal browser storage and
-              Progressive Web App (PWA) runtime cache data used solely to keep the site fast, reliable, and responsive
-              on mobile and desktop devices.
+              <strong style={{ color: "#fff" }}>App Storage:</strong> Minimal browser cache used only to keep the site
+              fast and reliable on mobile and desktop.
             </li>
           </ul>
         </section>
 
-        {/* 3. How We Use Your Information */}
+        {/* 2. How We Use Your Information */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>3. How We Use Your Information</h2>
+          <h2 style={headingStyle}>2. How We Use Your Information</h2>
           <ul style={listStyle}>
-            <li>Confirm, schedule, and manage your chair bookings and live queue position.</li>
-            <li>Verify bank transfer or card payments and provide receipts or support for in-salon phone accessory purchases.</li>
-            <li>Send booking confirmations, slot updates, or concierge replies via WhatsApp, phone, or email.</li>
-            <li>Respond to customer service inquiries, feedback, or support requests promptly.</li>
-            <li>Maintain salon security, prevent unauthorized booking abuse, and improve service quality.</li>
+            <li>Schedule and manage your bookings and live queue position.</li>
+            <li>Send booking confirmations and updates via WhatsApp, phone, or email.</li>
+            <li>Verify bank transfer or card payments and provide support for in salon phone accessory purchases.</li>
+            <li>Respond to your inquiries and improve service quality.</li>
           </ul>
         </section>
 
-        {/* 4. Data Security & Confidentiality */}
+        {/* 3. Data Security & Sharing */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>4. Data Security &amp; Confidentiality</h2>
+          <h2 style={headingStyle}>3. Data Security &amp; Sharing</h2>
           <p style={bodyStyle}>
-            Client records are treated as strictly confidential. In line with our internal Data Security and Cybersecurity
-            policies:
-          </p>
-          <ul style={listStyle}>
-            <li>All data transmitted between your device and our platform is encrypted in transit using HTTPS/TLS.</li>
-            <li>
-              Booking, queue, and inquiry records are stored securely on Google Firebase (Cloud Firestore) with
-              role-based access controls restricted to authorized CAD CUTZ personnel.
-            </li>
-            <li>
-              We enforce strict access-control, password, and incident-response procedures to guard against unauthorized
-              access, alteration, or disclosure.
-            </li>
-          </ul>
-        </section>
-
-        {/* 5. Data Sharing & Third Parties */}
-        <section style={sectionStyle}>
-          <h2 style={headingStyle}>5. Data Sharing &amp; Third-Party Services</h2>
-          <p style={bodyStyle}>
-            We do <strong style={{ color: "#fff" }}>not</strong> sell, rent, or trade your personal information. Data is
-            shared only when strictly necessary to operate our booking and communication workflows:
+            We protect your data using HTTPS encryption and restrict access to authorized CAD CUTZ staff only. We do{" "}
+            <strong style={{ color: "#fff" }}>not</strong> sell, rent, or trade your personal information. Data is shared
+            only with:
           </p>
           <ul style={listStyle}>
             <li>
-              <strong style={{ color: "#fff" }}>Cloud Infrastructure (Firebase):</strong> Used to store and sync live
-              bookings, queue status, and contact messages securely.
+              <strong style={{ color: "#fff" }}>Google Firebase:</strong> To store and sync bookings, queue status, and
+              contact messages securely.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>WhatsApp Communication:</strong> When you choose to confirm a booking or
-              message us on WhatsApp, your chosen message details are transmitted through WhatsApp&rsquo;s platform.
+              <strong style={{ color: "#fff" }}>WhatsApp:</strong> When you choose to confirm a booking or message us
+              through WhatsApp.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Legal Compliance:</strong> Where required by applicable Nigerian law or
-              lawful regulatory request.
+              <strong style={{ color: "#fff" }}>Legal Authorities:</strong> Only when required by applicable Nigerian
+              law.
             </li>
           </ul>
         </section>
 
-        {/* 6. Retention & Your Rights */}
+        {/* 4. Retention & Your Rights */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>6. Data Retention &amp; Your Rights</h2>
+          <h2 style={headingStyle}>4. Retention &amp; Your Rights</h2>
           <p style={bodyStyle}>
-            We retain your booking and inquiry details only for as long as needed to provide our services, resolve
-            disputes, and meet legal or operational obligations. Under applicable data protection law, you have the right
-            to request access to, correction of, or deletion of your personal data at any time.
+            We keep your records only as long as needed to deliver our services and meet legal obligations. Under the
+            Nigeria Data Protection Act (NDPA), you may request access to, correction of, or deletion of your personal
+            data at any time.
           </p>
         </section>
 
-        {/* 7. Contact */}
+        {/* 5. Contact */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>7. Contact Us About Privacy</h2>
-          <p style={bodyStyle}>
-            For privacy questions, data access requests, or deletion requests, please contact our studio management:
-          </p>
+          <h2 style={headingStyle}>5. Contact Us</h2>
           <ul style={listStyle}>
             <li>
-              <strong style={{ color: "#fff" }}>Studio Address:</strong> Egbelu-ogbogoro road Opp. SDA Church
-              Egbelu-Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port Harcourt
+              <strong style={{ color: "#fff" }}>Salon Address:</strong> Egbelu Ogbogoro road Opp. SDA Church Egbelu
+              Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port Harcourt
             </li>
             <li>
               <strong style={{ color: "#fff" }}>Email:</strong>{" "}

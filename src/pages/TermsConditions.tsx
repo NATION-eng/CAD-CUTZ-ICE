@@ -70,32 +70,30 @@ const TermsConditions: React.FC = () => {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>1. Acceptance of Terms</h2>
           <p style={bodyStyle}>
-            By accessing this website, booking an appointment, joining the live queue, receiving grooming services, or
-            purchasing phone accessories at CAD CUTZ, you agree to be bound by these Terms &amp; Conditions and our{" "}
+            By using this website, booking an appointment, joining the live queue, receiving grooming services, or
+            purchasing phone accessories at CAD CUTZ, you agree to these Terms &amp; Conditions and our{" "}
             <Link to="/privacy" style={{ color: "#c5a059", textDecoration: "underline" }}>
               Privacy Policy
             </Link>
-            . If you do not agree with any part of these terms, please refrain from using our booking platform.
+            .
           </p>
         </section>
 
         {/* 2. Bookings, Live Queue & Hours */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>2. Bookings, Live Queue &amp; Studio Hours</h2>
+          <h2 style={headingStyle}>2. Bookings, Live Queue &amp; Hours</h2>
           <ul style={listStyle}>
             <li>
-              <strong style={{ color: "#fff" }}>Operating Hours:</strong> Sun – Thu (9:00 AM – 10:00 PM), Friday (9:00 AM
-              – 5:00 PM), and Saturday (5:00 PM – 10:00 PM).
+              <strong style={{ color: "#fff" }}>Opening Hours:</strong> Sunday to Thursday (9:00 AM to 10:00 PM), Friday
+              (9:00 AM to 5:00 PM), and Saturday (5:00 PM to 10:00 PM).
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Punctuality:</strong> Please arrive promptly for your booked time slot.
-              Late arrivals may be moved to the next available slot in the live queue to respect other clients&rsquo;
-              scheduled appointments.
+              <strong style={{ color: "#fff" }}>Punctuality:</strong> Please arrive on time for your booked slot. Late
+              arrivals may be moved to the next available slot in the live queue.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Cancellations &amp; Rescheduling:</strong> If you need to cancel or
-              reschedule, please notify us as early as possible via WhatsApp (08116079309) or phone (08161237136) so
-              your slot can be released to another guest.
+              <strong style={{ color: "#fff" }}>Cancellations:</strong> Please notify us early via WhatsApp
+              (08116079309) or phone (08161237136) if you need to cancel or reschedule.
             </li>
           </ul>
         </section>
@@ -104,86 +102,55 @@ const TermsConditions: React.FC = () => {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>3. Pricing &amp; Payment Terms</h2>
           <ul style={listStyle}>
-            <li>All service prices displayed on this site are stated in Nigerian Naira (₦).</li>
+            <li>All service prices on this site are stated in Nigerian Naira (₦).</li>
             <li>
-              Final charges reflect the selected grooming package and any additional add-on services requested during
-              your visit.
+              Final grooming charges reflect your selected package and any extra services requested during your visit,
+              payable upon service completion.
             </li>
             <li>
-              Payment for grooming services is due upon completion of service (or as otherwise agreed for special/VIP
-              bookings) using accepted in-salon payment methods.
-            </li>
-            <li>
-              <strong style={{ color: "#fff" }}>In-Salon Phone Accessories (Cashless Only):</strong> CAD CUTZ also sells
-              physical phone accessories exclusively in-salon (not listed on this website). For all phone accessory
-              purchases, <strong style={{ color: "#fff" }}>cash is not accepted</strong>—only{" "}
+              <strong style={{ color: "#fff" }}>Phone Accessories (Transfer &amp; Card Only):</strong> CAD CUTZ also sells
+              physical phone accessories exclusively in salon (not listed on this website). For all phone accessory
+              purchases, <strong style={{ color: "#fff" }}>cash is not accepted</strong>. Only{" "}
               <strong style={{ color: "#fff" }}>bank transfer and card payments</strong> are accepted.
             </li>
           </ul>
         </section>
 
-        {/* 4. Quality, Hygiene & Safety */}
+        {/* 4. Hygiene, Safety & Conduct */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>4. Service Quality, Hygiene &amp; Client Safety</h2>
-          <p style={bodyStyle}>
-            In accordance with our internal Product Quality &amp; Safety and Customer Service standards, CAD CUTZ
-            maintains strict sanitation and tool-sterilization protocols for every client. Please inform your barber
-            before service begins if you have any scalp condition, skin sensitivity, or allergies so we can tailor your
-            care safely.
-          </p>
-        </section>
-
-        {/* 5. Client Conduct */}
-        <section style={sectionStyle}>
-          <h2 style={headingStyle}>5. Studio Conduct &amp; Zero-Harassment Policy</h2>
-          <p style={bodyStyle}>
-            We are committed to a respectful, welcoming, and safe studio environment for both guests and staff.
-            Harassment, discrimination, verbal abuse, or disruptive behavior will not be tolerated, and CAD CUTZ reserves
-            the right to refuse or terminate service if these standards are breached.
-          </p>
-        </section>
-
-        {/* 6. Intellectual Property */}
-        <section style={sectionStyle}>
-          <h2 style={headingStyle}>6. Intellectual Property Rights</h2>
-          <p style={bodyStyle}>
-            All trademarks, logos, brand assets, website design, lookbook imagery, and written content displayed on this
-            site are the intellectual property of CAD CUTZ (or used with authorization). You may not copy, modify,
-            distribute, or commercially exploit any site materials without our prior written consent.
-          </p>
-        </section>
-
-        {/* 7. Feedback, Liability & Governing Law */}
-        <section style={sectionStyle}>
-          <h2 style={headingStyle}>7. Feedback, Liability &amp; Governing Law</h2>
+          <h2 style={headingStyle}>4. Hygiene, Safety &amp; Conduct</h2>
           <ul style={listStyle}>
             <li>
-              <strong style={{ color: "#fff" }}>Service Feedback:</strong> If you are dissatisfied with any aspect of
-              your service, please let our team know before leaving the studio or contact us promptly so we can address
-              it.
+              We maintain strict sanitation and tool sterilization for every client. Please inform your barber of any
+              scalp condition, skin sensitivity, or allergies before service begins.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Limitation of Liability:</strong> To the fullest extent permitted by
-              applicable law, CAD CUTZ is not liable for indirect or consequential losses arising from temporary website
-              unavailability or scheduling delays beyond our reasonable control.
-            </li>
-            <li>
-              <strong style={{ color: "#fff" }}>Governing Law:</strong> These Terms &amp; Conditions are governed by and
-              construed in accordance with the laws of the Federal Republic of Nigeria.
+              Respectful conduct is required at all times. CAD CUTZ reserves the right to refuse service in cases of
+              abusive, harassing, or disruptive behavior.
             </li>
           </ul>
         </section>
 
-        {/* 8. Contact */}
+        {/* 5. Intellectual Property & Governing Law */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>8. Contact Information</h2>
+          <h2 style={headingStyle}>5. Intellectual Property &amp; Governing Law</h2>
           <p style={bodyStyle}>
-            Questions regarding these Terms &amp; Conditions may be directed to CAD CUTZ at Egbelu-ogbogoro road Opp.
-            SDA Church Egbelu-Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port Harcourt, via email at{" "}
+            All CAD CUTZ trademarks, logos, photos, and site content belong to CAD CUTZ and may not be copied or used
+            commercially without written permission. These terms are governed by the laws of the Federal Republic of
+            Nigeria.
+          </p>
+        </section>
+
+        {/* 6. Contact */}
+        <section style={sectionStyle}>
+          <h2 style={headingStyle}>6. Contact Us</h2>
+          <p style={bodyStyle}>
+            Visit us at Egbelu Ogbogoro road Opp. SDA Church Egbelu Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port
+            Harcourt, email{" "}
             <a href="mailto:cadcutz.ice@gmail.com" style={{ color: "#c5a059", textDecoration: "none" }}>
               cadcutz.ice@gmail.com
             </a>
-            , or on{" "}
+            , or message{" "}
             <a href="https://wa.me/2348116079309" target="_blank" rel="noopener noreferrer" style={{ color: "#22c55e", textDecoration: "none" }}>
               WhatsApp (08116079309)
             </a>
