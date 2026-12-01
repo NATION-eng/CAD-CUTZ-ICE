@@ -20,7 +20,9 @@ export type IconName =
   | "shield"
   | "diamond"
   | "camera"
-  | "send";
+  | "send"
+  | "nail-locs"
+  | "dye-lining";
 
 interface LuxuryIconProps {
   name: IconName;
@@ -200,6 +202,34 @@ export const LuxuryIcon: React.FC<LuxuryIconProps> = ({
         <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
           <line x1="22" y1="2" x2="11" y2="13" />
           <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      );
+
+    case "nail-locs":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Manicured nail */}
+          <path d="M4 21v-8a3.5 3.5 0 0 1 7 0v8" />
+          <path d="M5.5 13v-2a2 2 0 0 1 4 0v2z" fill="rgba(197, 160, 89, 0.25)" />
+          {/* Locs & grooming comb */}
+          <rect x="15" y="4" width="5" height="17" rx="1.5" fill="rgba(197, 160, 89, 0.15)" />
+          <line x1="15" y1="8" x2="18" y2="8" />
+          <line x1="15" y1="12" x2="18" y2="12" />
+          <line x1="15" y1="16" x2="18" y2="16" />
+        </svg>
+      );
+
+    case "dye-lining":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Sharp edge-lining strokes */}
+          <line x1="3" y1="5" x2="10" y2="5" />
+          <line x1="3" y1="8.5" x2="7.5" y2="8.5" />
+          {/* Precision dye brush */}
+          <path d="M18 3l3 3-8.5 8.5-3-3L18 3z" fill="rgba(197, 160, 89, 0.2)" />
+          <path d="M9.5 11.5L5.5 15.5a2.5 2.5 0 0 0 0 3.5 2.5 2.5 0 0 0 3.5 0l4-4" />
+          {/* Dye droplet */}
+          <path d="M18.5 14s2.5 3 2.5 4.7a2.5 2.5 0 0 1-5 0c0-1.7 2.5-4.7 2.5-4.7z" fill="rgba(197, 160, 89, 0.25)" />
         </svg>
       );
 

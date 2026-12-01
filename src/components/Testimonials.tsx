@@ -61,12 +61,12 @@ const perks: { iconName: IconName; title: string; desc: string }[] = [
     desc: "Check the live queue on your phone and come in right when it is your turn.",
   },
   {
-    iconName: "diamond",
+    iconName: "nail-locs",
     title: "Complete Nail & Locs Care",
     desc: "From pedicures, manicures, and clean nail cuts to gentle locs maintenance, texturising, and beard grooming.",
   },
   {
-    iconName: "sparkle",
+    iconName: "dye-lining",
     title: "Custom Dye & Edge Lining",
     desc: "Choose a clean natural cut, razor-sharp edge-lining dye, or full-head hair coloring tailored to your style.",
   },
