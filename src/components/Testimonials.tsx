@@ -170,10 +170,6 @@ export const LuxuryHighlights: React.FC = () => {
 
         {/* Live Client Reviews */}
         <div className="lh-reviews-header" id="live-reviews">
-          <div className="lh-live-pill">
-            <span className="lh-live-dot" />
-            <span>LIVE CLIENT REVIEWS ({displayedReviews.length})</span>
-          </div>
           <h2 className="serif" style={{ fontSize: "clamp(1.9rem, 4.5vw, 3rem)", margin: 0 }}>
             Client <span className="gold-text italic">Reviews</span>
           </h2>
