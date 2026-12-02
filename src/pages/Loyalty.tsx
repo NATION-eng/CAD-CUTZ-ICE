@@ -8,7 +8,6 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase";
 import {
-  formatCooldown,
   generateVoucherCode,
   getCooldownRemainingMs,
   LOYALTY_QR_TOKEN,
@@ -188,7 +187,7 @@ const Loyalty: React.FC = () => {
           setPopup({
             badge: "ALREADY CHECKED IN",
             title: `This is your ${formatOrdinal(result.visits)} haircut`,
-            subtitle: `Welcome back, ${result.name}! Your visit is already logged. Next scan available in ${formatCooldown(result.remaining)}.`,
+            subtitle: `Welcome back, ${result.name}! Your visit is already logged.`,
             isCooldown: true,
           });
           return;
@@ -307,7 +306,7 @@ const Loyalty: React.FC = () => {
         setPopup({
           badge: "ALREADY CHECKED IN",
           title: `This is your ${formatOrdinal(outcome.visits)} haircut`,
-          subtitle: `Welcome back, ${outcome.name}! Already checked in recently. Next scan in ${formatCooldown(outcome.remaining)}.`,
+          subtitle: `Welcome back, ${outcome.name}! Your visit is already logged.`,
           isCooldown: true,
         });
       } else {
