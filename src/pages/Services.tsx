@@ -34,10 +34,6 @@ const Services: React.FC = () => {
           }}
         >
           <div style={{ flex: "1 1 280px" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(197,160,89,0.16)", border: "1px solid rgba(197,160,89,0.4)", color: "#c5a059", fontSize: "0.66rem", fontWeight: 800, letterSpacing: "1.4px", padding: "4px 10px", borderRadius: "20px", textTransform: "uppercase", marginBottom: "8px" }}>
-              <LuxuryIcon name="sparkle" size={12} color="#c5a059" />
-              NOW LIVE IN SALON
-            </div>
             <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.25rem, 3.5vw, 1.65rem)", color: "#fff", margin: "0 0 6px", lineHeight: 1.2 }}>
               Shop Phone Accessories <span style={{ fontStyle: "italic", color: "#c5a059" }}>In-Salon</span>
             </h2>
@@ -65,7 +61,7 @@ const Services: React.FC = () => {
               whiteSpace: "nowrap",
             }}
           >
-            <LuxuryIcon name="lightning" size={15} color="#000" />
+            <LuxuryIcon name="accessories" size={16} color="#000" />
             BROWSE ACCESSORIES →
           </Link>
         </div>

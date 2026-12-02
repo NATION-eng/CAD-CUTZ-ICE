@@ -28,19 +28,6 @@ const Accessories: React.FC = () => {
       <div style={{ maxWidth: "1040px", margin: "0 auto", padding: "0 16px" }}>
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "28px" }}>
-          <span
-            style={{
-              display: "inline-block",
-              fontSize: "0.7rem",
-              fontWeight: 800,
-              letterSpacing: "2.2px",
-              color: "#c5a059",
-              textTransform: "uppercase",
-              marginBottom: "10px",
-            }}
-          >
-            IN-SALON TECH &amp; ACCESSORIES
-          </span>
           <h1
             style={{
               fontFamily: "'Playfair Display', serif",

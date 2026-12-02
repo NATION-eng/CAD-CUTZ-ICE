@@ -22,7 +22,8 @@ export type IconName =
   | "camera"
   | "send"
   | "nail-locs"
-  | "dye-lining";
+  | "dye-lining"
+  | "accessories";
 
 interface LuxuryIconProps {
   name: IconName;
@@ -230,6 +231,18 @@ export const LuxuryIcon: React.FC<LuxuryIconProps> = ({
           <path d="M9.5 11.5L5.5 15.5a2.5 2.5 0 0 0 0 3.5 2.5 2.5 0 0 0 3.5 0l4-4" />
           {/* Dye droplet */}
           <path d="M18.5 14s2.5 3 2.5 4.7a2.5 2.5 0 0 1-5 0c0-1.7 2.5-4.7 2.5-4.7z" fill="rgba(197, 160, 89, 0.25)" />
+        </svg>
+      );
+
+    case "accessories":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Smartphone */}
+          <rect x="4" y="2.5" width="11" height="19" rx="2" fill="rgba(197, 160, 89, 0.18)" />
+          <line x1="8.5" y1="18" x2="10.5" y2="18" />
+          {/* Wireless earbud / audio wave */}
+          <path d="M18 8.5a2.5 2.5 0 0 1 2.5 2.5v3a1.5 1.5 0 0 1-3 0v-3A2.5 2.5 0 0 1 18 8.5z" fill="rgba(197, 160, 89, 0.25)" />
+          <line x1="19" y1="15.5" x2="19" y2="20" />
         </svg>
       );
 
