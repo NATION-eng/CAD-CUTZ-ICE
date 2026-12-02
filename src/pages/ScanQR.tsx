@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
 import { extractQrToken, LOYALTY_QR_TOKEN } from "../types/loyalty";
 import { soundEffects } from "../utils/soundEffects";
-import { LuxuryIcon } from "../components/LuxuryIcon";
 
 const READER_ELEMENT_ID = "cadcutz-qr-reader";
 
@@ -100,27 +99,6 @@ const ScanQR: React.FC = () => {
   return (
     <div style={{ minHeight: "100vh", background: "#050505", paddingTop: "clamp(88px, 12vw, 124px)", paddingBottom: "70px" }}>
       <div style={{ maxWidth: "520px", margin: "0 auto", padding: "0 18px", textAlign: "center" }}>
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            background: "rgba(197, 160, 89, 0.1)",
-            border: "1px solid rgba(197, 160, 89, 0.3)",
-            padding: "6px 14px",
-            borderRadius: "20px",
-            fontSize: "0.72rem",
-            color: "#c5a059",
-            fontWeight: 800,
-            letterSpacing: "1.5px",
-            textTransform: "uppercase",
-            marginBottom: "14px",
-          }}
-        >
-          <LuxuryIcon name="camera" size={13} color="#c5a059" />
-          CAD CUTZ QR Scanner
-        </div>
-
         <h1
           style={{
             fontFamily: "'Playfair Display', serif",
