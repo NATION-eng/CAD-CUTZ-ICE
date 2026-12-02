@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+﻿import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { securityEngine } from "../utils/security";
 import { db } from "../firebase";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +16,7 @@ import {
   Timestamp,
   writeBatch,
   addDoc,
+  increment,
 } from "firebase/firestore";
 import "./AdminDashboard.css";
 import { useNotifications } from "../hooks/useNotifications";
@@ -24,8 +25,15 @@ import { useModal } from "../context/ModalContext";
 import { soundEffects } from "../utils/soundEffects";
 import { SERVICES_CATALOG, ARTISANS } from "../data/salonData";
 import { LuxuryIcon } from "../components/LuxuryIcon";
+import { CounterQRModal } from "../components/CounterQRModal";
 import { exportDailyPdfReport } from "../utils/pdfExport";
 import type { Booking, MessageItem } from "../types";
+import {
+  getDaysSinceVisit,
+  LOYALTY_TARGET_VISITS,
+  toMillis,
+  type LoyaltyClient,
+} from "../types/loyalty";
 
 // Helper to calculate exact date/time
 const parseTimeWithDate = (timeStr: string, dateStr: string) => {
@@ -98,7 +106,7 @@ const AdminDashboard: React.FC = () => {
   const [isShaking, setIsShaking] = useState(false);
   const [lockoutCountdown, setLockoutCountdown] = useState(0);
   const [showStats, setShowStats] = useState(false);
-  const [activeTab, setActiveTab] = useState<"queue" | "audit" | "messages" | "waitlist" | "reviews">("queue");
+  const [activeTab, setActiveTab] = useState<"queue" | "audit" | "messages" | "waitlist" | "reviews" | "loyalty">("queue");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [projectedRevenue, setProjectedRevenue] = useState(0);
   const [history, setHistory] = useState<any[]>([]);
@@ -106,6 +114,11 @@ const AdminDashboard: React.FC = () => {
   const [waitlist, setWaitlist] = useState<any[]>([]);
   const [waitlistFilter, setWaitlistFilter] = useState<"all" | "pending" | "contacted">("all");
   const [reviewsList, setReviewsList] = useState<any[]>([]);
+  const [loyaltyClients, setLoyaltyClients] = useState<LoyaltyClient[]>([]);
+  const [loyaltyFilter, setLoyaltyFilter] = useState<"all" | "due" | "free">("all");
+  const [loyaltySearch, setLoyaltySearch] = useState("");
+  const [inactivityDays, setInactivityDays] = useState<14 | 21 | 30>(14);
+  const [showCounterQRModal, setShowCounterQRModal] = useState(false);
   const [commissionRate, setCommissionRate] = useState<number>(40); // 40% to barber, 60% to salon
   const [stats, setStats] = useState({
     revenue: 0,
@@ -138,7 +151,7 @@ const AdminDashboard: React.FC = () => {
     }
   }, [isAdmin, permission, requestPermission]);
 
-  // Session expiry heartbeat — auto-logout when session token expires
+  // Session expiry heartbeat â€” auto-logout when session token expires
   useEffect(() => {
     if (!isAdmin) return;
     const heartbeat = setInterval(() => {
@@ -397,12 +410,25 @@ const AdminDashboard: React.FC = () => {
       }
     );
 
+    // 6. Loyalty Clients
+    const unsubLoyalty = onSnapshot(
+      query(collection(db, "loyalty_clients"), orderBy("lastVisitAt", "desc")),
+      (snap) => {
+        const docs = snap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<LoyaltyClient, "id">),
+        }));
+        setLoyaltyClients(docs);
+      }
+    );
+
     return () => {
       unsubLive();
       unsubStats();
       unsubMsg();
       unsubWaitlist();
       unsubReviews();
+      unsubLoyalty();
     };
   }, [isAdmin, selectedDate, showAllUpcoming, toast]);
 
@@ -643,7 +669,7 @@ const AdminDashboard: React.FC = () => {
                 <div className="auth-alert-text">{loginError}</div>
                 {lockoutCountdown > 0 && (
                   <div className="auth-lockout-timer">
-                    <span>⏱ ACCESS LOCKED:</span>
+                    <span>â± ACCESS LOCKED:</span>
                     <span>{lockoutCountdown}s remaining</span>
                   </div>
                 )}
@@ -734,7 +760,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* Footer */}
         <div className="auth-footer">
-          <span>© {new Date().getFullYear()} CAD CUTZ • SALON DISPATCH SYSTEM</span>
+          <span>Â© {new Date().getFullYear()} CAD CUTZ â€¢ SALON DISPATCH SYSTEM</span>
         </div>
       </div>
     );
@@ -786,7 +812,7 @@ const AdminDashboard: React.FC = () => {
             className="appbar-icon-btn"
             title="View Public Salon Site"
           >
-            <span>SITE ↗</span>
+            <span>SITE â†—</span>
           </button>
 
           <button
@@ -812,10 +838,10 @@ const AdminDashboard: React.FC = () => {
             <LuxuryIcon name="sparkle" size={14} color="#22c55e" />
           </div>
           <div className="kpi-value" style={{ color: "#22c55e" }}>
-            ₦{kpis.totalDayValue.toLocaleString()}
+            â‚¦{kpis.totalDayValue.toLocaleString()}
           </div>
           <span className="kpi-subtext">
-            Settled: ₦{stats.revenue.toLocaleString()} • Pending: ₦{projectedRevenue.toLocaleString()}
+            Settled: â‚¦{stats.revenue.toLocaleString()} â€¢ Pending: â‚¦{projectedRevenue.toLocaleString()}
           </span>
         </div>
 
@@ -906,6 +932,20 @@ const AdminDashboard: React.FC = () => {
         >
           <LuxuryIcon name="star" size={13} color={activeTab === "reviews" ? "#c5a059" : "#888"} />
           <span>REVIEWS ({reviewsList.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("loyalty")}
+          className={`segmented-tab ${activeTab === "loyalty" ? "active" : ""}`}
+        >
+          <LuxuryIcon name="crown" size={13} color={activeTab === "loyalty" ? "#c5a059" : "#888"} />
+          <span>LOYALTY ({loyaltyClients.length})</span>
+          {loyaltyClients.filter((c) => (c.freeCutsAvailable || 0) > 0).length > 0 && (
+            <span className="tab-badge">
+              {loyaltyClients.filter((c) => (c.freeCutsAvailable || 0) > 0).length}
+            </span>
+          )}
         </button>
       </nav>
 
@@ -1007,7 +1047,7 @@ const AdminDashboard: React.FC = () => {
                               {b.time}
                             </span>
                             <span className="booking-price-tag">
-                              ₦{Number(b.price || 0).toLocaleString()}
+                              â‚¦{Number(b.price || 0).toLocaleString()}
                             </span>
                           </div>
 
@@ -1099,7 +1139,7 @@ const AdminDashboard: React.FC = () => {
                               className="btn-secondary-action danger"
                               title="Delete Record"
                             >
-                              ✕
+                              âœ•
                             </button>
                           </div>
                         </div>
@@ -1118,7 +1158,7 @@ const AdminDashboard: React.FC = () => {
                   Settled Today ({history.length})
                 </h3>
                 <span style={{ fontSize: "0.85rem", color: "#22c55e", fontWeight: 800 }}>
-                  ₦{stats.revenue.toLocaleString()}
+                  â‚¦{stats.revenue.toLocaleString()}
                 </span>
               </div>
 
@@ -1135,7 +1175,7 @@ const AdminDashboard: React.FC = () => {
                         <p>{h.package || h.service || "Cut Session"}</p>
                       </div>
                       <div className="history-amount-badge">
-                        <span className="amount">+₦{Number(h.price || 0).toLocaleString()}</span>
+                        <span className="amount">+â‚¦{Number(h.price || 0).toLocaleString()}</span>
                         <span className="time">{h.displayTime}</span>
                       </div>
                     </div>
@@ -1173,14 +1213,14 @@ const AdminDashboard: React.FC = () => {
             <div>
               <span className="kpi-label">GROSS SETTLED REVENUE</span>
               <div className="kpi-value" style={{ color: "#22c55e" }}>
-                ₦{stats.revenue.toLocaleString()}
+                â‚¦{stats.revenue.toLocaleString()}
               </div>
               <span className="kpi-subtext">{history.length} settled session{history.length !== 1 ? "s" : ""}</span>
             </div>
             <div>
               <span className="kpi-label">PENDING QUEUE VALUE</span>
               <div className="kpi-value" style={{ color: "#c5a059" }}>
-                ₦{projectedRevenue.toLocaleString()}
+                â‚¦{projectedRevenue.toLocaleString()}
               </div>
               <span className="kpi-subtext">{bookings.length} upcoming / in-chair</span>
             </div>
@@ -1203,7 +1243,7 @@ const AdminDashboard: React.FC = () => {
                   <div key={name} style={{ background: "#070707", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "14px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", gap: "8px" }}>
                       <span style={{ fontWeight: 800, color: "#fff", fontSize: "0.9rem" }}>{name}</span>
-                      <span style={{ color: "#22c55e", fontWeight: 700, fontSize: "0.85rem", whiteSpace: "nowrap" }}>₦{val.toLocaleString()}</span>
+                      <span style={{ color: "#22c55e", fontWeight: 700, fontSize: "0.85rem", whiteSpace: "nowrap" }}>â‚¦{val.toLocaleString()}</span>
                     </div>
                     <div style={{ fontSize: "0.72rem", color: "#c5a059", fontWeight: 600 }}>
                       {percentage}% of settled revenue
@@ -1231,10 +1271,10 @@ const AdminDashboard: React.FC = () => {
                 <div key={h.id} className="history-card-item">
                   <div className="history-client-info">
                     <h5>{h.customerName}</h5>
-                    <p>{h.package || h.service || "Cut Session"} • {h.phone || "Walk-in"}</p>
+                    <p>{h.package || h.service || "Cut Session"} â€¢ {h.phone || "Walk-in"}</p>
                   </div>
                   <div className="history-amount-badge">
-                    <span className="amount">+₦{Number(h.price || 0).toLocaleString()}</span>
+                    <span className="amount">+â‚¦{Number(h.price || 0).toLocaleString()}</span>
                     <span className="time">{h.displayTime}</span>
                   </div>
                 </div>
@@ -1272,7 +1312,7 @@ const AdminDashboard: React.FC = () => {
                       {m.name || "Guest"}
                     </h4>
                     <p style={{ margin: 0, fontSize: "0.75rem", color: "#888" }}>
-                      {m.email} {m.phone && `• ${m.phone}`}
+                      {m.email} {m.phone && `â€¢ ${m.phone}`}
                     </p>
                   </div>
 
@@ -1421,7 +1461,7 @@ const AdminDashboard: React.FC = () => {
                           </span>
                         </div>
                         <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#bbb" }}>
-                          📱 {w.phone} {w.email ? `• ✉️ ${w.email}` : ""}
+                          ðŸ“± {w.phone} {w.email ? `â€¢ âœ‰ï¸ ${w.email}` : ""}
                         </p>
                       </div>
 
@@ -1669,6 +1709,242 @@ const AdminDashboard: React.FC = () => {
         </div>
       )}
 
+      {/* --- TAB 6: LOYALTY & RETENTION --- */}
+      {activeTab === "loyalty" && (() => {
+        const q = loyaltySearch.trim().toLowerCase();
+        const filteredLoyalty = loyaltyClients.filter((c) => {
+          const days = getDaysSinceVisit(c.lastVisitAt);
+          if (loyaltyFilter === "due" && days < inactivityDays) return false;
+          if (loyaltyFilter === "free" && (c.freeCutsAvailable || 0) <= 0) return false;
+          if (!q) return true;
+          return (
+            c.name.toLowerCase().includes(q) ||
+            c.phone.toLowerCase().includes(q) ||
+            (c.voucherCode || "").toLowerCase().includes(q)
+          );
+        });
+
+        const freeReadyCount = loyaltyClients.filter((c) => (c.freeCutsAvailable || 0) > 0).length;
+        const dueCount = loyaltyClients.filter((c) => getDaysSinceVisit(c.lastVisitAt) >= inactivityDays).length;
+
+        return (
+          <div className="messages-wrapper">
+            <div className="section-header-row" style={{ flexWrap: "wrap", gap: "10px" }}>
+              <h3 className="section-headline">
+                <LuxuryIcon name="crown" size={16} color="#c5a059" />
+                Loyalty Club ({loyaltyClients.length})
+              </h3>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                <select
+                  value={inactivityDays}
+                  onChange={(e) => setInactivityDays(Number(e.target.value) as 14 | 21 | 30)}
+                  aria-label="Inactivity threshold"
+                  style={{
+                    background: "#0c0c0c",
+                    border: "1px solid rgba(197, 160, 89, 0.35)",
+                    color: "#c5a059",
+                    padding: "7px 12px",
+                    borderRadius: "8px",
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                  }}
+                >
+                  <option value={14}>Inactivity: 14+ Days</option>
+                  <option value={21}>Inactivity: 21+ Days</option>
+                  <option value={30}>Inactivity: 30+ Days</option>
+                </select>
+
+                <button
+                  type="button"
+                  onClick={() => setShowCounterQRModal(true)}
+                  style={{
+                    background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
+                    color: "#000",
+                    border: "none",
+                    padding: "8px 14px",
+                    borderRadius: "8px",
+                    fontSize: "0.74rem",
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  Print Counter QR
+                </button>
+              </div>
+            </div>
+
+            {/* Search & Filter Row */}
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "16px", alignItems: "center" }}>
+              <input
+                type="text"
+                placeholder="Search name, phone, or voucher..."
+                value={loyaltySearch}
+                onChange={(e) => setLoyaltySearch(e.target.value)}
+                style={{
+                  flex: "1 1 220px",
+                  background: "#0c0c0c",
+                  border: "1px solid rgba(197, 160, 89, 0.25)",
+                  color: "#fff",
+                  padding: "9px 14px",
+                  borderRadius: "8px",
+                  fontSize: "0.84rem",
+                }}
+              />
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                {(
+                  [
+                    { id: "all", label: `All (${loyaltyClients.length})` },
+                    { id: "due", label: `Due / Overdue (${dueCount})` },
+                    { id: "free", label: `Free Cut Ready (${freeReadyCount})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setLoyaltyFilter(tab.id)}
+                    style={{
+                      background: loyaltyFilter === tab.id ? "rgba(197,160,89,0.2)" : "#0c0c0c",
+                      border: `1px solid ${loyaltyFilter === tab.id ? "#c5a059" : "rgba(255,255,255,0.12)"}`,
+                      color: loyaltyFilter === tab.id ? "#c5a059" : "#888",
+                      padding: "7px 12px",
+                      borderRadius: "8px",
+                      fontSize: "0.74rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredLoyalty.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "50px 20px", background: "#0c0c0c", borderRadius: "12px", border: "1px dashed #222" }}>
+                <p style={{ color: "#666", margin: 0, fontSize: "0.85rem" }}>
+                  No loyalty members match the current filter.
+                </p>
+              </div>
+            ) : (
+              filteredLoyalty.map((member) => {
+                const daysAgo = getDaysSinceVisit(member.lastVisitAt);
+                const isDue = daysAgo >= inactivityDays;
+                const isOverdue = daysAgo >= Math.max(21, inactivityDays + 7);
+                const hasFreeCut = (member.freeCutsAvailable || 0) > 0;
+                const lastMs = toMillis(member.lastVisitAt);
+
+                const waDigits = member.id.replace(/\D/g, "");
+                const waText = hasFreeCut
+                  ? `Hi ${member.name}, your FREE haircut (${member.voucherCode || "10th Cut Reward"}) is ready at CAD CUTZ! Book your chair anytime at https://cad-cutz-ice.vercel.app/booking`
+                  : `Hi ${member.name}, it's been ${daysAgo} days since your last fresh cut at CAD CUTZ! You're at ${member.visits}/${LOYALTY_TARGET_VISITS} toward your free haircut. Book your next slot at https://cad-cutz-ice.vercel.app/booking`;
+
+                return (
+                  <div key={member.id} className={`inbox-card ${hasFreeCut || isDue ? "unread" : ""}`}>
+                    <div className="inbox-card-header" style={{ flexWrap: "wrap", gap: "10px" }}>
+                      <div>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                          <h4 style={{ margin: 0, color: "#c5a059", fontSize: "1rem", fontWeight: 700 }}>
+                            {member.name}
+                          </h4>
+                          <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "#fff", background: "rgba(255,255,255,0.08)", padding: "2px 8px", borderRadius: "20px" }}>
+                            {member.visits}/{LOYALTY_TARGET_VISITS} Visits
+                          </span>
+                          {hasFreeCut && (
+                            <span style={{ fontSize: "0.62rem", fontWeight: 800, padding: "2px 8px", borderRadius: "20px", background: "rgba(34,197,94,0.16)", color: "#22c55e", border: "1px solid rgba(34,197,94,0.4)" }}>
+                              FREE CUT READY ({member.freeCutsAvailable})
+                            </span>
+                          )}
+                          {isDue && (
+                            <span style={{ fontSize: "0.62rem", fontWeight: 800, padding: "2px 8px", borderRadius: "20px", background: isOverdue ? "rgba(239,68,68,0.16)" : "rgba(245,158,11,0.16)", color: isOverdue ? "#f87171" : "#fbbf24", border: `1px solid ${isOverdue ? "rgba(239,68,68,0.4)" : "rgba(245,158,11,0.4)"}` }}>
+                              {isOverdue ? `OVERDUE (${daysAgo}d)` : `DUE SOON (${daysAgo}d)`}
+                            </span>
+                          )}
+                        </div>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#888" }}>
+                          {member.phone}
+                          {member.email ? ` â€¢ ${member.email}` : ""} â€¢ Lifetime: {member.totalLifetimeVisits || member.visits}
+                          {lastMs ? ` â€¢ Last Visit: ${new Date(lastMs).toLocaleDateString()}` : ""}
+                          {member.voucherCode ? ` â€¢ Voucher: ${member.voucherCode}` : ""}
+                        </p>
+                      </div>
+
+                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                        {hasFreeCut && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const confirmed = await modal.confirm({
+                                title: "Redeem Free Haircut?",
+                                message: `Mark 1 free haircut as redeemed for ${member.name}?`,
+                                confirmText: "REDEEM",
+                              });
+                              if (!confirmed) return;
+                              const nextFree = Math.max(0, (member.freeCutsAvailable || 1) - 1);
+                              await updateDoc(doc(db, "loyalty_clients", member.id), {
+                                freeCutsAvailable: nextFree,
+                                voucherCode: nextFree === 0 ? null : member.voucherCode,
+                              });
+                              soundEffects.playSuccessChime();
+                              toast.success(`Free haircut redeemed for ${member.name}!`);
+                            }}
+                            style={{
+                              background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
+                              color: "#000",
+                              border: "none",
+                              padding: "6px 12px",
+                              borderRadius: "6px",
+                              fontSize: "0.7rem",
+                              fontWeight: 800,
+                              cursor: "pointer",
+                            }}
+                          >
+                            REDEEM FREE CUT
+                          </button>
+                        )}
+
+                        <a
+                          href={`https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => {
+                            updateDoc(doc(db, "loyalty_clients", member.id), {
+                              lastReminderSentAt: serverTimestamp(),
+                              reminderCount: increment(1),
+                            }).catch(() => {});
+                          }}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "5px",
+                            background: "rgba(34, 197, 94, 0.14)",
+                            border: "1px solid rgba(34, 197, 94, 0.4)",
+                            color: "#22c55e",
+                            padding: "6px 12px",
+                            borderRadius: "6px",
+                            fontSize: "0.7rem",
+                            fontWeight: 800,
+                            textDecoration: "none",
+                          }}
+                        >
+                          <LuxuryIcon name="whatsapp" size={12} color="#22c55e" />
+                          WHATSAPP REMIND ({member.reminderCount || 0})
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        );
+      })()}
+
+      <CounterQRModal
+        isOpen={showCounterQRModal}
+        onClose={() => setShowCounterQRModal(false)}
+        onCopied={() => toast.success("Counter QR check-in link copied!")}
+      />
+
       {/* --- QUICK WALK-IN MODAL --- */}
       {showWalkinModal && (
         <div
@@ -1707,7 +1983,7 @@ const AdminDashboard: React.FC = () => {
                 onClick={() => setShowWalkinModal(false)}
                 style={{ background: "none", border: "none", color: "#666", fontSize: "1.2rem", cursor: "pointer", padding: "4px" }}
               >
-                ✕
+                âœ•
               </button>
             </div>
 
@@ -1779,7 +2055,7 @@ const AdminDashboard: React.FC = () => {
                   >
                     {SERVICES_CATALOG.map((s) => (
                       <option key={s.id} value={s.name}>
-                        {s.name} — ₦{s.price.toLocaleString()}
+                        {s.name} â€” â‚¦{s.price.toLocaleString()}
                       </option>
                     ))}
                   </select>
@@ -1844,7 +2120,7 @@ const AdminDashboard: React.FC = () => {
             onClick={() => setShowStats(false)}
             className="drawer-close-btn"
           >
-            ✕
+            âœ•
           </button>
         </div>
 
@@ -1913,7 +2189,7 @@ const MiniStat = ({ label, value, color }: any) => (
       {label}
     </div>
     <div style={{ fontSize: "1.4rem", fontWeight: 800, color: color, fontFamily: "'Playfair Display', serif" }}>
-      ₦{Number(value || 0).toLocaleString()}
+      â‚¦{Number(value || 0).toLocaleString()}
     </div>
   </div>
 );
