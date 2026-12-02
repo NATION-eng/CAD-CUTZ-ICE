@@ -108,10 +108,12 @@ const TermsConditions: React.FC = () => {
               payable upon service completion.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Phone Accessories (Transfer &amp; Card Only):</strong> CAD CUTZ also sells
-              physical phone accessories exclusively in salon (not listed on this website). For all phone accessory
-              purchases, <strong style={{ color: "#fff" }}>cash is not accepted</strong>. Only{" "}
-              <strong style={{ color: "#fff" }}>bank transfer and card payments</strong> are accepted.
+              <strong style={{ color: "#fff" }}>Phone Accessories (Now Live, Strictly Physical, Card or Transfer Only):</strong>{" "}
+              CAD CUTZ now sells physical phone accessories, audio gear, power banks, chargers, and smart tech
+              exclusively in salon. Products shown on this website are for catalog viewing only and cannot be purchased
+              online. All purchases are strictly physical in person, and{" "}
+              <strong style={{ color: "#fff" }}>cash is not accepted</strong>. Only{" "}
+              <strong style={{ color: "#fff" }}>card or bank transfer payments</strong> are accepted.
             </li>
           </ul>
         </section>

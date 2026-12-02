@@ -76,10 +76,11 @@ const PrivacyPolicy: React.FC = () => {
               selected grooming package, extra services, preferred date and time slot, and optional style notes.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Phone Accessories Sales:</strong> CAD CUTZ also sells physical phone
-              accessories exclusively in salon (not published on this website). Cash is not accepted for phone
-              accessories; only bank transfer and card payments are accepted. Any payment reference or contact details
-              shared for receipts or support are kept confidential.
+              <strong style={{ color: "#fff" }}>Phone Accessories Sales (Now Live):</strong> CAD CUTZ now sells physical
+              phone accessories, audio gear, power banks, chargers, and smart tech exclusively in salon (not sold
+              online on this website). All accessory sales are strictly physical in person, and cash is not accepted.
+              Only card or bank transfer payments are accepted, and any payment reference or contact details shared for
+              receipts or support are kept confidential.
             </li>
             <li>
               <strong style={{ color: "#fff" }}>Contact Inquiries:</strong> Your name, email address, phone number,

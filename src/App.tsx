@@ -17,6 +17,7 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsConditions = lazy(() => import("./pages/TermsConditions"));
 const Loyalty = lazy(() => import("./pages/Loyalty"));
 const ScanQR = lazy(() => import("./pages/ScanQR"));
+const Accessories = lazy(() => import("./pages/Accessories"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -62,6 +63,7 @@ export default function App() {
                 <Route path="/terms" element={<TermsConditions />} />
                 <Route path="/loyalty" element={<Loyalty />} />
                 <Route path="/scan" element={<ScanQR />} />
+                <Route path="/accessories" element={<Accessories />} />
               </Routes>
             </Suspense>
           </main>
