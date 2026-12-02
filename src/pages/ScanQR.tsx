@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
 import { extractQrToken, LOYALTY_QR_TOKEN } from "../types/loyalty";
-import { useToast } from "../context/ToastContext";
 import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "../components/LuxuryIcon";
 
@@ -10,12 +9,13 @@ const READER_ELEMENT_ID = "cadcutz-qr-reader";
 
 const ScanQR: React.FC = () => {
   const navigate = useNavigate();
-  const toast = useToast();
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const handledScanRef = useRef(false);
+  const invalidTimerRef = useRef<number | null>(null);
 
   const [status, setStatus] = useState<"starting" | "scanning" | "error">("starting");
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const [invalidCodeMsg, setInvalidCodeMsg] = useState<string>("");
   const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
@@ -23,6 +23,7 @@ const ScanQR: React.FC = () => {
     handledScanRef.current = false;
     setStatus("starting");
     setErrorMsg("");
+    setInvalidCodeMsg("");
 
     const qrScanner = new Html5Qrcode(READER_ELEMENT_ID);
     scannerRef.current = qrScanner;
@@ -37,6 +38,7 @@ const ScanQR: React.FC = () => {
             const token = extractQrToken(decodedText);
             if (token && token === LOYALTY_QR_TOKEN) {
               handledScanRef.current = true;
+              setInvalidCodeMsg("");
               soundEffects.playSuccessChime();
               try {
                 await qrScanner.stop();
@@ -45,7 +47,15 @@ const ScanQR: React.FC = () => {
               }
               navigate(`/loyalty?qr=${encodeURIComponent(token)}`);
             } else {
-              toast.error("Not a valid CAD CUTZ counter QR code.");
+              setInvalidCodeMsg(
+                "Invalid QR code. This scanner only accepts the official CAD CUTZ QR code."
+              );
+              if (invalidTimerRef.current) {
+                window.clearTimeout(invalidTimerRef.current);
+              }
+              invalidTimerRef.current = window.setTimeout(() => {
+                if (active) setInvalidCodeMsg("");
+              }, 3500);
             }
           },
           () => {
@@ -58,8 +68,8 @@ const ScanQR: React.FC = () => {
         const msg = err instanceof Error ? err.message : "Unable to access camera.";
         setErrorMsg(
           msg.toLowerCase().includes("permission") || msg.toLowerCase().includes("notallowed")
-            ? "Camera permission was denied. Please allow camera access in your browser settings or scan using your phone's default camera app."
-            : "Could not start the camera on this device. You can also scan the counter QR with your phone's regular camera app."
+            ? "Camera permission was denied. Please allow camera access in your browser settings to scan the CAD CUTZ QR code."
+            : "Could not start the camera on this device. Please ensure camera access is enabled."
         );
         setStatus("error");
       }
@@ -69,6 +79,9 @@ const ScanQR: React.FC = () => {
 
     return () => {
       active = false;
+      if (invalidTimerRef.current) {
+        window.clearTimeout(invalidTimerRef.current);
+      }
       if (scannerRef.current) {
         scannerRef.current
           .stop()
@@ -82,11 +95,11 @@ const ScanQR: React.FC = () => {
           });
       }
     };
-  }, [navigate, toast, retryKey]);
+  }, [navigate, retryKey]);
 
   return (
     <div style={{ minHeight: "100vh", background: "#050505", paddingTop: "clamp(88px, 12vw, 124px)", paddingBottom: "70px" }}>
-      <div style={{ maxWidth: "540px", margin: "0 auto", padding: "0 18px", textAlign: "center" }}>
+      <div style={{ maxWidth: "520px", margin: "0 auto", padding: "0 18px", textAlign: "center" }}>
         <div
           style={{
             display: "inline-flex",
@@ -105,7 +118,7 @@ const ScanQR: React.FC = () => {
           }}
         >
           <LuxuryIcon name="camera" size={13} color="#c5a059" />
-          Counter QR Check-In
+          CAD CUTZ QR Scanner
         </div>
 
         <h1
@@ -118,20 +131,21 @@ const ScanQR: React.FC = () => {
             lineHeight: 1.15,
           }}
         >
-          Scan <span className="gold-text italic">Loyalty QR</span>
+          Scan <span className="gold-text italic">QR Code</span>
         </h1>
         <p style={{ color: "#888", fontSize: "0.88rem", lineHeight: 1.6, margin: "0 0 24px" }}>
-          Point your camera at the CAD CUTZ counter QR after payment to log your visit toward your 10th cut free.
+          Scan the official CAD CUTZ counter QR code after your haircut to claim your visit toward your 10th cut free.
         </p>
 
         {/* Camera Viewfinder */}
         <div
           style={{
             background: "#0c0c0c",
-            border: "1.5px solid rgba(197, 160, 89, 0.35)",
+            border: invalidCodeMsg
+              ? "1.5px solid #ef4444"
+              : "1.5px solid rgba(197, 160, 89, 0.35)",
             borderRadius: "18px",
             padding: "16px",
-            marginBottom: "22px",
             boxShadow: "0 12px 36px rgba(0,0,0,0.6)",
           }}
         >
@@ -139,7 +153,7 @@ const ScanQR: React.FC = () => {
             id={READER_ELEMENT_ID}
             style={{
               width: "100%",
-              minHeight: status === "error" ? "0px" : "290px",
+              minHeight: status === "error" ? "0px" : "300px",
               borderRadius: "12px",
               overflow: "hidden",
               background: "#060606",
@@ -152,10 +166,27 @@ const ScanQR: React.FC = () => {
             </p>
           )}
 
-          {status === "scanning" && (
+          {status === "scanning" && !invalidCodeMsg && (
             <p style={{ color: "#22c55e", fontSize: "0.82rem", fontWeight: 600, marginTop: "12px", marginBottom: 0 }}>
-              Camera ready — align the counter QR inside the frame
+              Scanner ready — point at the CAD CUTZ counter QR code
             </p>
+          )}
+
+          {invalidCodeMsg && (
+            <div
+              style={{
+                marginTop: "12px",
+                background: "rgba(239, 68, 68, 0.14)",
+                border: "1px solid rgba(239, 68, 68, 0.45)",
+                color: "#f87171",
+                padding: "10px 14px",
+                borderRadius: "10px",
+                fontSize: "0.84rem",
+                fontWeight: 700,
+              }}
+            >
+              {invalidCodeMsg}
+            </div>
           )}
 
           {status === "error" && (
@@ -182,24 +213,6 @@ const ScanQR: React.FC = () => {
             </div>
           )}
         </div>
-
-        <Link
-          to="/loyalty"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            color: "#c5a059",
-            textDecoration: "none",
-            border: "1px solid rgba(197, 160, 89, 0.35)",
-            padding: "11px 22px",
-            borderRadius: "10px",
-            fontSize: "0.82rem",
-            fontWeight: 700,
-          }}
-        >
-          View My Loyalty Card →
-        </Link>
       </div>
     </div>
   );

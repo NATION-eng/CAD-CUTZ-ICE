@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   doc,
-  getDoc,
   onSnapshot,
   runTransaction,
   serverTimestamp,
@@ -36,6 +35,29 @@ const inputStyle: React.CSSProperties = {
   outline: "none",
 };
 
+function formatOrdinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
+}
+
+interface CheckInPopup {
+  title: string;
+  subtitle: string;
+  badge: string;
+  voucherCode?: string | null;
+  isCooldown?: boolean;
+}
+
 const Loyalty: React.FC = () => {
   const [searchParams] = useSearchParams();
   const toast = useToast();
@@ -54,13 +76,23 @@ const Loyalty: React.FC = () => {
   const [client, setClient] = useState<LoyaltyClient | null>(null);
   const [loadingProfile, setLoadingProfile] = useState<boolean>(!!activePhoneId);
   const [submitting, setSubmitting] = useState(false);
+  const [popup, setPopup] = useState<CheckInPopup | null>(null);
 
-  // Lookup / Registration inputs
-  const [lookupPhone, setLookupPhone] = useState("");
-  const [needsRegistration, setNeedsRegistration] = useState(false);
+  // First-time / fallback form inputs
   const [regName, setRegName] = useState("");
   const [regPhone, setRegPhone] = useState("");
   const [regEmail, setRegEmail] = useState("");
+
+  const autoScannedRef = useRef(false);
+
+  const savePhoneLocally = (normPhone: string) => {
+    try {
+      localStorage.setItem(SAVED_PHONE_KEY, normPhone);
+    } catch {
+      // ignore storage errors
+    }
+    setActivePhoneId(normPhone);
+  };
 
   // Live subscription to active profile
   useEffect(() => {
@@ -77,9 +109,14 @@ const Loyalty: React.FC = () => {
       (snap) => {
         if (snap.exists()) {
           setClient({ id: snap.id, ...(snap.data() as Omit<LoyaltyClient, "id">) });
-          setNeedsRegistration(false);
         } else {
           setClient(null);
+          try {
+            localStorage.removeItem(SAVED_PHONE_KEY);
+          } catch {
+            // ignore
+          }
+          setActivePhoneId("");
         }
         setLoadingProfile(false);
       },
@@ -92,48 +129,93 @@ const Loyalty: React.FC = () => {
     return () => unsub();
   }, [activePhoneId]);
 
-  const savePhoneLocally = (normPhone: string) => {
-    try {
-      localStorage.setItem(SAVED_PHONE_KEY, normPhone);
-    } catch {
-      // ignore storage errors
-    }
-    setActivePhoneId(normPhone);
-  };
+  // Auto-detect returning client on valid QR scan & show milestone pop-up
+  useEffect(() => {
+    if (!hasValidCheckInToken || !activePhoneId || autoScannedRef.current) return;
+    autoScannedRef.current = true;
 
-  const handleLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const norm = normalizePhone(lookupPhone);
-    if (norm.length < 10) {
-      toast.error("Please enter a valid WhatsApp / phone number.");
-      return;
-    }
+    const processReturningScan = async () => {
+      try {
+        const clientRef = doc(db, "loyalty_clients", activePhoneId);
+        const result = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(clientRef);
+          if (!snap.exists()) return { status: "not_found" as const };
 
-    setLoadingProfile(true);
-    try {
-      const snap = await getDoc(doc(db, "loyalty_clients", norm));
-      if (snap.exists()) {
-        savePhoneLocally(norm);
-        setNeedsRegistration(false);
-      } else {
-        setRegPhone(lookupPhone.trim());
-        setNeedsRegistration(true);
-        if (!hasValidCheckInToken) {
-          toast.info("No loyalty card found for this number yet. Scan the counter QR in salon to join.");
+          const data = snap.data() as Omit<LoyaltyClient, "id">;
+          const remaining = getCooldownRemainingMs(data.lastVisitAt);
+          if (remaining > 0) {
+            return {
+              status: "cooldown" as const,
+              name: data.name,
+              visits: data.visits,
+              remaining,
+            };
+          }
+
+          const nextVisits = data.visits >= LOYALTY_TARGET_VISITS ? 1 : data.visits + 1;
+          const unlocked = nextVisits === LOYALTY_TARGET_VISITS;
+          const nextVoucher = unlocked ? generateVoucherCode() : data.voucherCode || null;
+
+          tx.update(clientRef, {
+            visits: nextVisits,
+            totalLifetimeVisits: (data.totalLifetimeVisits || 0) + 1,
+            freeCutsAvailable: (data.freeCutsAvailable || 0) + (unlocked ? 1 : 0),
+            voucherCode: nextVoucher,
+            lastVisitAt: serverTimestamp(),
+          });
+
+          return {
+            status: "claimed" as const,
+            name: data.name,
+            nextVisits,
+            unlocked,
+            nextVoucher,
+          };
+        });
+
+        if (result.status === "not_found") {
+          try {
+            localStorage.removeItem(SAVED_PHONE_KEY);
+          } catch {
+            // ignore
+          }
+          setActivePhoneId("");
+          return;
         }
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Could not look up your loyalty card. Please try again.");
-    } finally {
-      setLoadingProfile(false);
-    }
-  };
 
-  const handleFirstTimeRegister = async (e: React.FormEvent) => {
+        if (result.status === "cooldown") {
+          setPopup({
+            badge: "ALREADY CHECKED IN",
+            title: `This is your ${formatOrdinal(result.visits)} haircut`,
+            subtitle: `Welcome back, ${result.name}! Your visit is already logged. Next scan available in ${formatCooldown(result.remaining)}.`,
+            isCooldown: true,
+          });
+          return;
+        }
+
+        soundEffects.playSuccessChime();
+        setPopup({
+          badge: result.unlocked ? "10TH CUT — FREE HAIRCUT UNLOCKED!" : "VISIT RECORDED",
+          title: `This is your ${formatOrdinal(result.nextVisits)} haircut!`,
+          subtitle: result.unlocked
+            ? `Congratulations ${result.name}! Show your voucher code at the counter to redeem your free haircut.`
+            : `Welcome back, ${result.name}! ${LOYALTY_TARGET_VISITS - result.nextVisits} more ${
+                LOYALTY_TARGET_VISITS - result.nextVisits === 1 ? "visit" : "visits"
+              } until your free haircut.`,
+          voucherCode: result.unlocked ? result.nextVoucher : null,
+        });
+      } catch (err) {
+        console.error("Auto check-in failed:", err);
+      }
+    };
+
+    processReturningScan();
+  }, [hasValidCheckInToken, activePhoneId]);
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!hasValidCheckInToken) {
-      toast.error("Please scan the physical counter QR code in salon to register your first visit.");
+      toast.error("Please scan the CAD CUTZ counter QR code first.");
       return;
     }
 
@@ -141,10 +223,6 @@ const Loyalty: React.FC = () => {
     const normPhone = normalizePhone(regPhone);
     const trimmedEmail = regEmail.trim();
 
-    if (!trimmedName) {
-      toast.error("Please enter your full name.");
-      return;
-    }
     if (normPhone.length < 10) {
       toast.error("Please enter a valid WhatsApp / phone number.");
       return;
@@ -153,9 +231,12 @@ const Loyalty: React.FC = () => {
     setSubmitting(true);
     try {
       const clientRef = doc(db, "loyalty_clients", normPhone);
-      const result = await runTransaction(db, async (tx) => {
+      const outcome = await runTransaction(db, async (tx) => {
         const snap = await tx.get(clientRef);
         if (!snap.exists()) {
+          if (!trimmedName) {
+            return { mode: "need_name" as const };
+          }
           tx.set(clientRef, {
             name: trimmedName,
             phone: regPhone.trim(),
@@ -169,95 +250,79 @@ const Loyalty: React.FC = () => {
             reminderCount: 0,
             createdAt: serverTimestamp(),
           });
-          return { mode: "created" as const };
+          return { mode: "created" as const, name: trimmedName };
         }
 
-        // If profile already existed, treat as returning check-in with cooldown check
         const existing = snap.data() as Omit<LoyaltyClient, "id">;
         const remaining = getCooldownRemainingMs(existing.lastVisitAt);
         if (remaining > 0) {
-          return { mode: "cooldown" as const, remaining };
+          return {
+            mode: "cooldown" as const,
+            name: existing.name,
+            visits: existing.visits,
+            remaining,
+          };
         }
 
         const nextVisits = existing.visits >= LOYALTY_TARGET_VISITS ? 1 : existing.visits + 1;
         const unlocked = nextVisits === LOYALTY_TARGET_VISITS;
-        const newVoucher = unlocked ? generateVoucherCode() : existing.voucherCode || null;
+        const nextVoucher = unlocked ? generateVoucherCode() : existing.voucherCode || null;
 
         tx.update(clientRef, {
           visits: nextVisits,
           totalLifetimeVisits: (existing.totalLifetimeVisits || 0) + 1,
           freeCutsAvailable: (existing.freeCutsAvailable || 0) + (unlocked ? 1 : 0),
-          voucherCode: newVoucher,
-          lastVisitAt: serverTimestamp(),
-        });
-        return { mode: "updated" as const, unlocked, nextVisits };
-      });
-
-      savePhoneLocally(normPhone);
-      setNeedsRegistration(false);
-
-      if (result.mode === "cooldown") {
-        toast.info(`Already checked in recently. Next scan available in ${formatCooldown(result.remaining)}.`);
-      } else if (result.mode === "created") {
-        soundEffects.playSuccessChime();
-        toast.success("Welcome to CAD CUTZ Loyalty! Visit 1 of 10 recorded.", "Card Activated");
-      } else {
-        soundEffects.playSuccessChime();
-        if (result.unlocked) {
-          toast.success("10th cut reached! Your Free Haircut voucher is unlocked.", "Free Haircut Unlocked");
-        } else {
-          toast.success(`Visit ${result.nextVisits} of ${LOYALTY_TARGET_VISITS} recorded!`);
-        }
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to record your visit. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleClaimVisit = async () => {
-    if (!client || !hasValidCheckInToken) return;
-    setSubmitting(true);
-    try {
-      const clientRef = doc(db, "loyalty_clients", client.id);
-      const outcome = await runTransaction(db, async (tx) => {
-        const snap = await tx.get(clientRef);
-        if (!snap.exists()) throw new Error("Profile not found");
-        const data = snap.data() as Omit<LoyaltyClient, "id">;
-        const remaining = getCooldownRemainingMs(data.lastVisitAt);
-        if (remaining > 0) {
-          return { status: "cooldown" as const, remaining };
-        }
-
-        const nextVisits = data.visits >= LOYALTY_TARGET_VISITS ? 1 : data.visits + 1;
-        const unlocked = nextVisits === LOYALTY_TARGET_VISITS;
-        const nextVoucher = unlocked ? generateVoucherCode() : data.voucherCode || null;
-
-        tx.update(clientRef, {
-          visits: nextVisits,
-          totalLifetimeVisits: (data.totalLifetimeVisits || 0) + 1,
-          freeCutsAvailable: (data.freeCutsAvailable || 0) + (unlocked ? 1 : 0),
           voucherCode: nextVoucher,
           lastVisitAt: serverTimestamp(),
         });
-        return { status: "claimed" as const, nextVisits, unlocked };
+
+        return {
+          mode: "updated" as const,
+          name: existing.name,
+          nextVisits,
+          unlocked,
+          nextVoucher,
+        };
       });
 
-      if (outcome.status === "cooldown") {
-        toast.info(`Already checked in recently. Next scan available in ${formatCooldown(outcome.remaining)}.`);
+      if (outcome.mode === "need_name") {
+        toast.error("Please enter your full name to register.");
+        setSubmitting(false);
+        return;
+      }
+
+      savePhoneLocally(normPhone);
+
+      if (outcome.mode === "created") {
+        soundEffects.playSuccessChime();
+        setPopup({
+          badge: "CARD ACTIVATED",
+          title: "This is your 1st haircut!",
+          subtitle: `Welcome to CAD CUTZ, ${outcome.name}! 9 more visits until your free haircut.`,
+        });
+      } else if (outcome.mode === "cooldown") {
+        setPopup({
+          badge: "ALREADY CHECKED IN",
+          title: `This is your ${formatOrdinal(outcome.visits)} haircut`,
+          subtitle: `Welcome back, ${outcome.name}! Already checked in recently. Next scan in ${formatCooldown(outcome.remaining)}.`,
+          isCooldown: true,
+        });
       } else {
         soundEffects.playSuccessChime();
-        if (outcome.unlocked) {
-          toast.success("Congratulations! Your 10th cut Free Haircut is unlocked.", "Free Cut Ready");
-        } else {
-          toast.success(`Visit ${outcome.nextVisits} of ${LOYALTY_TARGET_VISITS} logged!`);
-        }
+        setPopup({
+          badge: outcome.unlocked ? "10TH CUT — FREE HAIRCUT UNLOCKED!" : "VISIT RECORDED",
+          title: `This is your ${formatOrdinal(outcome.nextVisits)} haircut!`,
+          subtitle: outcome.unlocked
+            ? `Congratulations ${outcome.name}! Show your voucher code at the counter to redeem your free haircut.`
+            : `Welcome back, ${outcome.name}! ${LOYALTY_TARGET_VISITS - outcome.nextVisits} more ${
+                LOYALTY_TARGET_VISITS - outcome.nextVisits === 1 ? "visit" : "visits"
+              } until your free haircut.`,
+          voucherCode: outcome.unlocked ? outcome.nextVoucher : null,
+        });
       }
     } catch (err) {
       console.error(err);
-      toast.error("Could not claim visit. Please try again.");
+      toast.error("Could not process check-in. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -271,39 +336,16 @@ const Loyalty: React.FC = () => {
     }
     setActivePhoneId("");
     setClient(null);
-    setLookupPhone("");
-    setNeedsRegistration(false);
+    setPopup(null);
   };
 
-  const cooldownMs = client ? getCooldownRemainingMs(client.lastVisitAt) : 0;
   const lastVisitMs = client ? toMillis(client.lastVisitAt) : null;
 
   return (
     <div style={{ minHeight: "100vh", background: "#050505", paddingTop: "clamp(88px, 12vw, 124px)", paddingBottom: "75px" }}>
-      <div style={{ maxWidth: "680px", margin: "0 auto", padding: "0 18px" }}>
+      <div style={{ maxWidth: "660px", margin: "0 auto", padding: "0 18px" }}>
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              background: "rgba(197, 160, 89, 0.1)",
-              border: "1px solid rgba(197, 160, 89, 0.3)",
-              padding: "6px 14px",
-              borderRadius: "20px",
-              fontSize: "0.72rem",
-              color: "#c5a059",
-              fontWeight: 800,
-              letterSpacing: "1.5px",
-              textTransform: "uppercase",
-              marginBottom: "14px",
-            }}
-          >
-            <LuxuryIcon name="crown" size={13} color="#c5a059" />
-            CAD CUTZ Loyalty Club
-          </div>
-
           <h1
             style={{
               fontFamily: "'Playfair Display', serif",
@@ -314,69 +356,52 @@ const Loyalty: React.FC = () => {
               lineHeight: 1.12,
             }}
           >
-            10th Cut <span className="gold-text italic">Free</span>
+            QR <span className="gold-text italic">Check-In</span>
           </h1>
           <p style={{ color: "#888", fontSize: "0.9rem", margin: 0, lineHeight: 1.6 }}>
-            Scan the counter QR after each paid visit. Reach 10 visits to unlock a complimentary haircut.
+            Every 10th haircut at CAD CUTZ is on us.
           </p>
         </div>
 
-        {/* Status Banner */}
-        {hasValidCheckInToken ? (
+        {/* If opened without scanning the official QR code, direct user to /scan */}
+        {!hasValidCheckInToken && !client ? (
           <div
             style={{
-              background: "rgba(34, 197, 94, 0.1)",
-              border: "1px solid rgba(34, 197, 94, 0.35)",
-              borderRadius: "12px",
-              padding: "12px 16px",
-              color: "#4ade80",
-              fontSize: "0.84rem",
-              fontWeight: 600,
+              background: "#0c0c0c",
+              border: "1px solid rgba(197, 160, 89, 0.3)",
+              borderRadius: "18px",
+              padding: "32px 24px",
               textAlign: "center",
-              marginBottom: "22px",
             }}
           >
-            ✓ Counter QR verified — ready to log your visit
-          </div>
-        ) : (
-          <div
-            style={{
-              background: "rgba(197, 160, 89, 0.08)",
-              border: "1px solid rgba(197, 160, 89, 0.25)",
-              borderRadius: "12px",
-              padding: "12px 16px",
-              color: "#ddd",
-              fontSize: "0.82rem",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "10px",
-              marginBottom: "22px",
-            }}
-          >
-            <span>Viewing card status. Scan the counter QR in salon to add a visit.</span>
+            <div style={{ marginBottom: "14px" }}>
+              <LuxuryIcon name="camera" size={40} color="#c5a059" />
+            </div>
+            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", color: "#fff", margin: "0 0 10px" }}>
+              Scan the Counter QR Code
+            </h2>
+            <p style={{ color: "#888", fontSize: "0.88rem", lineHeight: 1.6, margin: "0 0 22px" }}>
+              Use our QR Code scanner after your haircut to check in and track your visits toward your free 10th cut.
+            </p>
             <Link
               to="/scan"
               style={{
+                display: "inline-block",
                 background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
                 color: "#000",
                 textDecoration: "none",
-                padding: "7px 14px",
-                borderRadius: "8px",
+                padding: "13px 26px",
+                borderRadius: "10px",
                 fontWeight: 800,
-                fontSize: "0.75rem",
+                fontSize: "0.9rem",
               }}
             >
-              Open Scanner
+              Open QR Scanner
             </Link>
           </div>
-        )}
-
-        {/* Main Card */}
-        {loadingProfile ? (
+        ) : loadingProfile ? (
           <div style={{ textAlign: "center", padding: "50px 20px", color: "#888" }}>
-            Loading your loyalty card...
+            Checking your profile...
           </div>
         ) : client ? (
           <div
@@ -390,13 +415,13 @@ const Loyalty: React.FC = () => {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", marginBottom: "20px" }}>
               <div>
                 <div style={{ fontSize: "0.72rem", color: "#c5a059", fontWeight: 700, letterSpacing: "1.2px", textTransform: "uppercase" }}>
-                  Member Card
+                  Visit Card
                 </div>
                 <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.6rem", color: "#fff", margin: "4px 0 2px" }}>
                   {client.name}
                 </h2>
                 <div style={{ color: "#888", fontSize: "0.82rem" }}>
-                  {client.phone} • {client.totalLifetimeVisits || client.visits} lifetime cuts
+                  {client.phone} • {client.totalLifetimeVisits || client.visits} total cuts
                 </div>
               </div>
               <div style={{ textAlign: "right" }}>
@@ -409,7 +434,6 @@ const Loyalty: React.FC = () => {
               </div>
             </div>
 
-            {/* Free Haircut Voucher Banner */}
             {(client.freeCutsAvailable > 0 || client.voucherCode) && (
               <div
                 style={{
@@ -428,18 +452,18 @@ const Loyalty: React.FC = () => {
                   {client.voucherCode || "CAD-FREE-READY"}
                 </div>
                 <div style={{ fontSize: "0.8rem", color: "#bbb" }}>
-                  Show this voucher code at the counter to redeem your complimentary haircut.
+                  Show this code at the counter to redeem your free haircut.
                 </div>
               </div>
             )}
 
-            {/* 10-Stamp Punch Grid */}
+            {/* 10-Stamp Grid */}
             <div
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(5, 1fr)",
                 gap: "10px",
-                marginBottom: "24px",
+                marginBottom: "22px",
               }}
             >
               {Array.from({ length: LOYALTY_TARGET_VISITS }, (_, idx) => {
@@ -480,48 +504,6 @@ const Loyalty: React.FC = () => {
               })}
             </div>
 
-            {/* Claim Visit Action */}
-            {hasValidCheckInToken && (
-              <div style={{ marginBottom: "16px" }}>
-                {cooldownMs > 0 ? (
-                  <div
-                    style={{
-                      background: "#141414",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      borderRadius: "10px",
-                      padding: "13px 16px",
-                      color: "#bbb",
-                      fontSize: "0.84rem",
-                      textAlign: "center",
-                    }}
-                  >
-                    Visit already logged. Next check-in available in{" "}
-                    <strong style={{ color: "#c5a059" }}>{formatCooldown(cooldownMs)}</strong>.
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleClaimVisit}
-                    disabled={submitting}
-                    style={{
-                      width: "100%",
-                      background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
-                      color: "#000",
-                      border: "none",
-                      padding: "14px 20px",
-                      borderRadius: "12px",
-                      fontWeight: 800,
-                      fontSize: "0.95rem",
-                      cursor: submitting ? "wait" : "pointer",
-                      letterSpacing: "0.5px",
-                    }}
-                  >
-                    {submitting ? "Logging Visit..." : "Claim Visit (+1)"}
-                  </button>
-                )}
-              </div>
-            )}
-
             <div style={{ textAlign: "center" }}>
               <button
                 type="button"
@@ -535,7 +517,7 @@ const Loyalty: React.FC = () => {
                   cursor: "pointer",
                 }}
               >
-                Use a different phone number
+                Not {client.name}? Use a different phone number
               </button>
             </div>
           </div>
@@ -548,144 +530,174 @@ const Loyalty: React.FC = () => {
               padding: "clamp(20px, 4vw, 30px)",
             }}
           >
-            {!needsRegistration ? (
-              <form onSubmit={handleLookup}>
-                <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.45rem", color: "#fff", margin: "0 0 8px" }}>
-                  {hasValidCheckInToken ? "Enter Your Phone Number" : "Check My Loyalty Card"}
-                </h2>
-                <p style={{ color: "#888", fontSize: "0.86rem", margin: "0 0 18px", lineHeight: 1.55 }}>
-                  {hasValidCheckInToken
-                    ? "Returning member? Enter your WhatsApp/phone number to claim your visit, or register in seconds if it's your first time."
-                    : "Enter the WhatsApp/phone number you registered with to check your cut count and free haircut vouchers."}
-                </p>
+            <form onSubmit={handleFormSubmit}>
+              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.45rem", color: "#fff", margin: "0 0 8px" }}>
+                First Time? Register Your Visit
+              </h2>
+              <p style={{ color: "#888", fontSize: "0.86rem", margin: "0 0 18px", lineHeight: 1.55 }}>
+                Fill in your details below. If you&rsquo;ve scanned with this number before, we&rsquo;ll automatically detect your card and update your haircut count.
+              </p>
 
-                <label style={{ display: "block", fontSize: "0.78rem", color: "#c5a059", fontWeight: 700, marginBottom: "6px" }}>
-                  WhatsApp / Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  placeholder="e.g. 08012345678"
-                  value={lookupPhone}
-                  onChange={(e) => setLookupPhone(e.target.value)}
-                  style={{ ...inputStyle, marginBottom: "16px" }}
-                  required
-                />
-
-                <button
-                  type="submit"
-                  style={{
-                    width: "100%",
-                    background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
-                    color: "#000",
-                    border: "none",
-                    padding: "13px 20px",
-                    borderRadius: "10px",
-                    fontWeight: 800,
-                    fontSize: "0.9rem",
-                    cursor: "pointer",
-                  }}
-                >
-                  Continue
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleFirstTimeRegister}>
-                <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.45rem", color: "#fff", margin: "0 0 8px" }}>
-                  Activate Your Loyalty Card
-                </h2>
-                <p style={{ color: "#888", fontSize: "0.86rem", margin: "0 0 18px", lineHeight: 1.55 }}>
-                  First time here? Complete your profile below to claim Visit #1 toward your free 10th haircut.
-                </p>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "18px" }}>
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.78rem", color: "#c5a059", fontWeight: 700, marginBottom: "6px" }}>
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Your full name"
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
-                      style={inputStyle}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.78rem", color: "#c5a059", fontWeight: 700, marginBottom: "6px" }}>
-                      WhatsApp / Phone Number *
-                    </label>
-                    <input
-                      type="tel"
-                      placeholder="e.g. 08012345678"
-                      value={regPhone}
-                      onChange={(e) => setRegPhone(e.target.value)}
-                      style={inputStyle}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.78rem", color: "#888", fontWeight: 700, marginBottom: "6px" }}>
-                      Email (Optional)
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="you@example.com"
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
-                      style={inputStyle}
-                    />
-                  </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "18px" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.78rem", color: "#c5a059", fontWeight: 700, marginBottom: "6px" }}>
+                    WhatsApp / Phone Number *
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="e.g. 08012345678"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    style={inputStyle}
+                    required
+                  />
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={submitting || !hasValidCheckInToken}
-                  style={{
-                    width: "100%",
-                    background: hasValidCheckInToken
-                      ? "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)"
-                      : "#222",
-                    color: hasValidCheckInToken ? "#000" : "#777",
-                    border: "none",
-                    padding: "13px 20px",
-                    borderRadius: "10px",
-                    fontWeight: 800,
-                    fontSize: "0.9rem",
-                    cursor: hasValidCheckInToken ? "pointer" : "not-allowed",
-                    marginBottom: "12px",
-                  }}
-                >
-                  {submitting
-                    ? "Activating..."
-                    : hasValidCheckInToken
-                    ? "Join & Claim Visit #1"
-                    : "Scan Counter QR in Salon to Join"}
-                </button>
-
-                <div style={{ textAlign: "center" }}>
-                  <button
-                    type="button"
-                    onClick={() => setNeedsRegistration(false)}
-                    style={{
-                      background: "transparent",
-                      border: "none",
-                      color: "#888",
-                      fontSize: "0.8rem",
-                      textDecoration: "underline",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Back to phone lookup
-                  </button>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.78rem", color: "#c5a059", fontWeight: 700, marginBottom: "6px" }}>
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Your full name"
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    style={inputStyle}
+                    required
+                  />
                 </div>
-              </form>
-            )}
+
+                <div>
+                  <label style={{ display: "block", fontSize: "0.78rem", color: "#888", fontWeight: 700, marginBottom: "6px" }}>
+                    Email (Optional)
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="you@example.com"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    style={inputStyle}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                style={{
+                  width: "100%",
+                  background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
+                  color: "#000",
+                  border: "none",
+                  padding: "13px 20px",
+                  borderRadius: "10px",
+                  fontWeight: 800,
+                  fontSize: "0.92rem",
+                  cursor: submitting ? "wait" : "pointer",
+                }}
+              >
+                {submitting ? "Checking In..." : "Complete Check-In"}
+              </button>
+            </form>
           </div>
         )}
       </div>
+
+      {/* Milestone Pop-Up Modal */}
+      {popup && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(0,0,0,0.82)",
+            backdropFilter: "blur(6px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "18px",
+          }}
+          onClick={() => setPopup(null)}
+        >
+          <div
+            style={{
+              background: "#0c0c0c",
+              border: `1.5px solid ${popup.isCooldown ? "rgba(197, 160, 89, 0.45)" : "#c5a059"}`,
+              borderRadius: "20px",
+              maxWidth: "420px",
+              width: "100%",
+              padding: "28px 24px",
+              textAlign: "center",
+              boxShadow: "0 18px 50px rgba(0,0,0,0.75)",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ marginBottom: "12px" }}>
+              <LuxuryIcon name="crown" size={38} color="#c5a059" />
+            </div>
+            <div
+              style={{
+                fontSize: "0.7rem",
+                fontWeight: 800,
+                color: "#c5a059",
+                letterSpacing: "1.6px",
+                textTransform: "uppercase",
+                marginBottom: "8px",
+              }}
+            >
+              {popup.badge}
+            </div>
+            <h2
+              style={{
+                fontFamily: "'Playfair Display', serif",
+                fontSize: "1.75rem",
+                color: "#fff",
+                margin: "0 0 10px",
+                lineHeight: 1.2,
+              }}
+            >
+              {popup.title}
+            </h2>
+            <p style={{ color: "#bbb", fontSize: "0.9rem", lineHeight: 1.6, margin: "0 0 18px" }}>
+              {popup.subtitle}
+            </p>
+            {popup.voucherCode && (
+              <div
+                style={{
+                  background: "rgba(197, 160, 89, 0.14)",
+                  border: "1px solid #c5a059",
+                  borderRadius: "10px",
+                  padding: "10px 14px",
+                  fontSize: "1.2rem",
+                  fontWeight: 900,
+                  color: "#fff",
+                  letterSpacing: "2px",
+                  marginBottom: "18px",
+                }}
+              >
+                {popup.voucherCode}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setPopup(null)}
+              style={{
+                width: "100%",
+                background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
+                color: "#000",
+                border: "none",
+                padding: "12px 18px",
+                borderRadius: "10px",
+                fontWeight: 800,
+                fontSize: "0.88rem",
+                cursor: "pointer",
+              }}
+            >
+              Got It
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

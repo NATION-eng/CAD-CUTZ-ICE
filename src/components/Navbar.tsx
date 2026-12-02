@@ -53,7 +53,7 @@ const Navbar: React.FC = () => {
     { name: "Gallery", path: "/styles" },
     { name: "Services", path: "/services" },
     { name: "Live Queue", path: "/queue", hasDot: true },
-    { name: "Loyalty", path: "/loyalty" },
+    { name: "QR Code", path: "/scan" },
     { name: "Contact", path: "/contact" },
   ];
 

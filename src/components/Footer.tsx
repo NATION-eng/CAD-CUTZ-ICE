@@ -78,8 +78,7 @@ const Footer: React.FC = () => {
               <li><Link to="/services" style={{ color: "#888", textDecoration: "none" }}>Services &amp; Prices</Link></li>
               <li><Link to="/styles" style={{ color: "#888", textDecoration: "none" }}>Style Gallery</Link></li>
               <li><Link to="/queue" style={{ color: "#888", textDecoration: "none" }}>Live Queue</Link></li>
-              <li><Link to="/loyalty" style={{ color: "#888", textDecoration: "none" }}>Loyalty Club</Link></li>
-              <li><Link to="/scan" style={{ color: "#888", textDecoration: "none" }}>Scan Counter QR</Link></li>
+              <li><Link to="/scan" style={{ color: "#888", textDecoration: "none" }}>QR Code Check-In</Link></li>
             </ul>
           </div>
 
