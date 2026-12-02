@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { securityEngine } from "../utils/security";
 import { db } from "../firebase";
 import { useNavigate } from "react-router-dom";
@@ -151,7 +151,7 @@ const AdminDashboard: React.FC = () => {
     }
   }, [isAdmin, permission, requestPermission]);
 
-  // Session expiry heartbeat â€” auto-logout when session token expires
+  // Session expiry heartbeat — auto-logout when session token expires
   useEffect(() => {
     if (!isAdmin) return;
     const heartbeat = setInterval(() => {
@@ -760,7 +760,7 @@ const AdminDashboard: React.FC = () => {
 
         {/* Footer */}
         <div className="auth-footer">
-          <span>Â© {new Date().getFullYear()} CAD CUTZ â€¢ SALON DISPATCH SYSTEM</span>
+          <span>© {new Date().getFullYear()} CAD CUTZ • SALON DISPATCH SYSTEM</span>
         </div>
       </div>
     );
@@ -812,7 +812,7 @@ const AdminDashboard: React.FC = () => {
             className="appbar-icon-btn"
             title="View Public Salon Site"
           >
-            <span>SITE â†—</span>
+            <span>SITE ↗</span>
           </button>
 
           <button
@@ -838,10 +838,10 @@ const AdminDashboard: React.FC = () => {
             <LuxuryIcon name="sparkle" size={14} color="#22c55e" />
           </div>
           <div className="kpi-value" style={{ color: "#22c55e" }}>
-            â‚¦{kpis.totalDayValue.toLocaleString()}
+            ₦{kpis.totalDayValue.toLocaleString()}
           </div>
           <span className="kpi-subtext">
-            Settled: â‚¦{stats.revenue.toLocaleString()} â€¢ Pending: â‚¦{projectedRevenue.toLocaleString()}
+            Settled: ₦{stats.revenue.toLocaleString()} • Pending: ₦{projectedRevenue.toLocaleString()}
           </span>
         </div>
 
@@ -1047,7 +1047,7 @@ const AdminDashboard: React.FC = () => {
                               {b.time}
                             </span>
                             <span className="booking-price-tag">
-                              â‚¦{Number(b.price || 0).toLocaleString()}
+                              ₦{Number(b.price || 0).toLocaleString()}
                             </span>
                           </div>
 
@@ -1139,7 +1139,7 @@ const AdminDashboard: React.FC = () => {
                               className="btn-secondary-action danger"
                               title="Delete Record"
                             >
-                              âœ•
+                              ✕
                             </button>
                           </div>
                         </div>
@@ -1158,7 +1158,7 @@ const AdminDashboard: React.FC = () => {
                   Settled Today ({history.length})
                 </h3>
                 <span style={{ fontSize: "0.85rem", color: "#22c55e", fontWeight: 800 }}>
-                  â‚¦{stats.revenue.toLocaleString()}
+                  ₦{stats.revenue.toLocaleString()}
                 </span>
               </div>
 
@@ -1175,7 +1175,7 @@ const AdminDashboard: React.FC = () => {
                         <p>{h.package || h.service || "Cut Session"}</p>
                       </div>
                       <div className="history-amount-badge">
-                        <span className="amount">+â‚¦{Number(h.price || 0).toLocaleString()}</span>
+                        <span className="amount">+₦{Number(h.price || 0).toLocaleString()}</span>
                         <span className="time">{h.displayTime}</span>
                       </div>
                     </div>
@@ -1213,14 +1213,14 @@ const AdminDashboard: React.FC = () => {
             <div>
               <span className="kpi-label">GROSS SETTLED REVENUE</span>
               <div className="kpi-value" style={{ color: "#22c55e" }}>
-                â‚¦{stats.revenue.toLocaleString()}
+                ₦{stats.revenue.toLocaleString()}
               </div>
               <span className="kpi-subtext">{history.length} settled session{history.length !== 1 ? "s" : ""}</span>
             </div>
             <div>
               <span className="kpi-label">PENDING QUEUE VALUE</span>
               <div className="kpi-value" style={{ color: "#c5a059" }}>
-                â‚¦{projectedRevenue.toLocaleString()}
+                ₦{projectedRevenue.toLocaleString()}
               </div>
               <span className="kpi-subtext">{bookings.length} upcoming / in-chair</span>
             </div>
@@ -1243,7 +1243,7 @@ const AdminDashboard: React.FC = () => {
                   <div key={name} style={{ background: "#070707", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "14px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", gap: "8px" }}>
                       <span style={{ fontWeight: 800, color: "#fff", fontSize: "0.9rem" }}>{name}</span>
-                      <span style={{ color: "#22c55e", fontWeight: 700, fontSize: "0.85rem", whiteSpace: "nowrap" }}>â‚¦{val.toLocaleString()}</span>
+                      <span style={{ color: "#22c55e", fontWeight: 700, fontSize: "0.85rem", whiteSpace: "nowrap" }}>₦{val.toLocaleString()}</span>
                     </div>
                     <div style={{ fontSize: "0.72rem", color: "#c5a059", fontWeight: 600 }}>
                       {percentage}% of settled revenue
@@ -1271,10 +1271,10 @@ const AdminDashboard: React.FC = () => {
                 <div key={h.id} className="history-card-item">
                   <div className="history-client-info">
                     <h5>{h.customerName}</h5>
-                    <p>{h.package || h.service || "Cut Session"} â€¢ {h.phone || "Walk-in"}</p>
+                    <p>{h.package || h.service || "Cut Session"} • {h.phone || "Walk-in"}</p>
                   </div>
                   <div className="history-amount-badge">
-                    <span className="amount">+â‚¦{Number(h.price || 0).toLocaleString()}</span>
+                    <span className="amount">+₦{Number(h.price || 0).toLocaleString()}</span>
                     <span className="time">{h.displayTime}</span>
                   </div>
                 </div>
@@ -1312,7 +1312,7 @@ const AdminDashboard: React.FC = () => {
                       {m.name || "Guest"}
                     </h4>
                     <p style={{ margin: 0, fontSize: "0.75rem", color: "#888" }}>
-                      {m.email} {m.phone && `â€¢ ${m.phone}`}
+                      {m.email} {m.phone && `• ${m.phone}`}
                     </p>
                   </div>
 
@@ -1461,7 +1461,7 @@ const AdminDashboard: React.FC = () => {
                           </span>
                         </div>
                         <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#bbb" }}>
-                          ðŸ“± {w.phone} {w.email ? `â€¢ âœ‰ï¸ ${w.email}` : ""}
+                          📱 {w.phone} {w.email ? `• ✉️ ${w.email}` : ""}
                         </p>
                       </div>
 
@@ -1862,9 +1862,9 @@ const AdminDashboard: React.FC = () => {
                         </div>
                         <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#888" }}>
                           {member.phone}
-                          {member.email ? ` â€¢ ${member.email}` : ""} â€¢ Lifetime: {member.totalLifetimeVisits || member.visits}
-                          {lastMs ? ` â€¢ Last Visit: ${new Date(lastMs).toLocaleDateString()}` : ""}
-                          {member.voucherCode ? ` â€¢ Voucher: ${member.voucherCode}` : ""}
+                          {member.email ? ` • ${member.email}` : ""} • Lifetime: {member.totalLifetimeVisits || member.visits}
+                          {lastMs ? ` • Last Visit: ${new Date(lastMs).toLocaleDateString()}` : ""}
+                          {member.voucherCode ? ` • Voucher: ${member.voucherCode}` : ""}
                         </p>
                       </div>
 
@@ -1983,7 +1983,7 @@ const AdminDashboard: React.FC = () => {
                 onClick={() => setShowWalkinModal(false)}
                 style={{ background: "none", border: "none", color: "#666", fontSize: "1.2rem", cursor: "pointer", padding: "4px" }}
               >
-                âœ•
+                ✕
               </button>
             </div>
 
@@ -2055,7 +2055,7 @@ const AdminDashboard: React.FC = () => {
                   >
                     {SERVICES_CATALOG.map((s) => (
                       <option key={s.id} value={s.name}>
-                        {s.name} â€” â‚¦{s.price.toLocaleString()}
+                        {s.name} — ₦{s.price.toLocaleString()}
                       </option>
                     ))}
                   </select>
@@ -2120,7 +2120,7 @@ const AdminDashboard: React.FC = () => {
             onClick={() => setShowStats(false)}
             className="drawer-close-btn"
           >
-            âœ•
+            ✕
           </button>
         </div>
 
@@ -2189,7 +2189,7 @@ const MiniStat = ({ label, value, color }: any) => (
       {label}
     </div>
     <div style={{ fontSize: "1.4rem", fontWeight: 800, color: color, fontFamily: "'Playfair Display', serif" }}>
-      â‚¦{Number(value || 0).toLocaleString()}
+      ₦{Number(value || 0).toLocaleString()}
     </div>
   </div>
 );
