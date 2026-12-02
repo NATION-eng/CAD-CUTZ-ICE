@@ -17,6 +17,7 @@ import {
   writeBatch,
   addDoc,
   increment,
+  runTransaction,
 } from "firebase/firestore";
 import "./AdminDashboard.css";
 import { useNotifications } from "../hooks/useNotifications";
@@ -419,6 +420,9 @@ const AdminDashboard: React.FC = () => {
           ...(d.data() as Omit<LoyaltyClient, "id">),
         }));
         setLoyaltyClients(docs);
+      },
+      (err) => {
+        console.error("Loyalty sync error:", err);
       }
     );
 
@@ -1745,7 +1749,7 @@ const AdminDashboard: React.FC = () => {
                     color: "#c5a059",
                     padding: "7px 12px",
                     borderRadius: "8px",
-                    fontSize: "0.75rem",
+                    fontSize: "16px",
                     fontWeight: 700,
                   }}
                 >
@@ -1787,7 +1791,7 @@ const AdminDashboard: React.FC = () => {
                   color: "#fff",
                   padding: "9px 14px",
                   borderRadius: "8px",
-                  fontSize: "0.84rem",
+                  fontSize: "16px",
                 }}
               />
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -1860,7 +1864,7 @@ const AdminDashboard: React.FC = () => {
                             </span>
                           )}
                         </div>
-                        <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#888" }}>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#888", overflowWrap: "anywhere" }}>
                           {member.phone}
                           {member.email ? ` • ${member.email}` : ""} • Lifetime: {member.totalLifetimeVisits || member.visits}
                           {lastMs ? ` • Last Visit: ${new Date(lastMs).toLocaleDateString()}` : ""}
@@ -1879,13 +1883,25 @@ const AdminDashboard: React.FC = () => {
                                 confirmText: "REDEEM",
                               });
                               if (!confirmed) return;
-                              const nextFree = Math.max(0, (member.freeCutsAvailable || 1) - 1);
-                              await updateDoc(doc(db, "loyalty_clients", member.id), {
-                                freeCutsAvailable: nextFree,
-                                voucherCode: nextFree === 0 ? null : member.voucherCode,
-                              });
-                              soundEffects.playSuccessChime();
-                              toast.success(`Free haircut redeemed for ${member.name}!`);
+                              try {
+                                await runTransaction(db, async (tx) => {
+                                  const ref = doc(db, "loyalty_clients", member.id);
+                                  const snap = await tx.get(ref);
+                                  if (!snap.exists()) return;
+                                  const current = Number(snap.data().freeCutsAvailable || 0);
+                                  if (current <= 0) return;
+                                  const nextFree = current - 1;
+                                  tx.update(ref, {
+                                    freeCutsAvailable: nextFree,
+                                    voucherCode: nextFree === 0 ? null : snap.data().voucherCode || null,
+                                  });
+                                });
+                                soundEffects.playSuccessChime();
+                                toast.success(`Free haircut redeemed for ${member.name}!`);
+                              } catch (err) {
+                                console.error("Redeem error:", err);
+                                toast.error("Could not redeem free cut. Please try again.");
+                              }
                             }}
                             style={{
                               background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
@@ -1902,33 +1918,35 @@ const AdminDashboard: React.FC = () => {
                           </button>
                         )}
 
-                        <a
-                          href={`https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => {
-                            updateDoc(doc(db, "loyalty_clients", member.id), {
-                              lastReminderSentAt: serverTimestamp(),
-                              reminderCount: increment(1),
-                            }).catch(() => {});
-                          }}
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "5px",
-                            background: "rgba(34, 197, 94, 0.14)",
-                            border: "1px solid rgba(34, 197, 94, 0.4)",
-                            color: "#22c55e",
-                            padding: "6px 12px",
-                            borderRadius: "6px",
-                            fontSize: "0.7rem",
-                            fontWeight: 800,
-                            textDecoration: "none",
-                          }}
-                        >
-                          <LuxuryIcon name="whatsapp" size={12} color="#22c55e" />
-                          WHATSAPP REMIND ({member.reminderCount || 0})
-                        </a>
+                        {waDigits && (
+                          <a
+                            href={`https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => {
+                              updateDoc(doc(db, "loyalty_clients", member.id), {
+                                lastReminderSentAt: serverTimestamp(),
+                                reminderCount: increment(1),
+                              }).catch(() => {});
+                            }}
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "5px",
+                              background: "rgba(34, 197, 94, 0.14)",
+                              border: "1px solid rgba(34, 197, 94, 0.4)",
+                              color: "#22c55e",
+                              padding: "6px 12px",
+                              borderRadius: "6px",
+                              fontSize: "0.7rem",
+                              fontWeight: 800,
+                              textDecoration: "none",
+                            }}
+                          >
+                            <LuxuryIcon name="whatsapp" size={12} color="#22c55e" />
+                            WHATSAPP REMIND ({member.reminderCount || 0})
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>

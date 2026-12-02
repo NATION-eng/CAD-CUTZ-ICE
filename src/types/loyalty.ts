@@ -35,6 +35,9 @@ export interface LoyaltyClient {
 export function normalizePhone(raw: string): string {
   const digits = raw.replace(/\D/g, "");
   if (!digits) return "";
+  if (digits.startsWith("2340") && digits.length === 14) {
+    return `234${digits.slice(4)}`;
+  }
   if (digits.startsWith("0") && digits.length === 11) {
     return `234${digits.slice(1)}`;
   }

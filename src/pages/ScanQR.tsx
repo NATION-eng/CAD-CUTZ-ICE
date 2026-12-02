@@ -6,6 +6,24 @@ import { soundEffects } from "../utils/soundEffects";
 
 const READER_ELEMENT_ID = "cadcutz-qr-reader";
 
+async function safeStopScanner(scanner: Html5Qrcode | null) {
+  if (!scanner) return;
+  try {
+    const state = scanner.getState();
+    // 2 = SCANNING, 3 = PAUSED
+    if (state === 2 || state === 3) {
+      await scanner.stop();
+    }
+  } catch {
+    // ignore stop errors
+  }
+  try {
+    scanner.clear();
+  } catch {
+    // ignore clear errors
+  }
+}
+
 const ScanQR: React.FC = () => {
   const navigate = useNavigate();
   const scannerRef = useRef<Html5Qrcode | null>(null);
@@ -39,11 +57,7 @@ const ScanQR: React.FC = () => {
               handledScanRef.current = true;
               setInvalidCodeMsg("");
               soundEffects.playSuccessChime();
-              try {
-                await qrScanner.stop();
-              } catch {
-                // ignore stop error during navigation
-              }
+              await safeStopScanner(qrScanner);
               navigate(`/loyalty?qr=${encodeURIComponent(token)}`);
             } else {
               setInvalidCodeMsg(
@@ -61,7 +75,12 @@ const ScanQR: React.FC = () => {
             // ignore per-frame decode misses
           }
         );
-        if (active) setStatus("scanning");
+
+        if (!active) {
+          await safeStopScanner(qrScanner);
+          return;
+        }
+        setStatus("scanning");
       } catch (err) {
         if (!active) return;
         const msg = err instanceof Error ? err.message : "Unable to access camera.";
@@ -81,18 +100,7 @@ const ScanQR: React.FC = () => {
       if (invalidTimerRef.current) {
         window.clearTimeout(invalidTimerRef.current);
       }
-      if (scannerRef.current) {
-        scannerRef.current
-          .stop()
-          .catch(() => {})
-          .finally(() => {
-            try {
-              scannerRef.current?.clear();
-            } catch {
-              // ignore clear error
-            }
-          });
-      }
+      void safeStopScanner(qrScanner);
     };
   }, [navigate, retryKey]);
 

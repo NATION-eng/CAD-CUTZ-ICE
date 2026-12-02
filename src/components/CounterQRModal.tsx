@@ -166,11 +166,15 @@ export const CounterQRModal: React.FC<CounterQRModalProps> = ({ isOpen, onClose,
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
         style={{
           background: "#0c0c0c",
           border: "1px solid rgba(197, 160, 89, 0.4)",
           borderRadius: "18px",
           maxWidth: "440px",
+          maxHeight: "90vh",
+          overflowY: "auto",
           width: "100%",
           padding: "24px",
           textAlign: "center",

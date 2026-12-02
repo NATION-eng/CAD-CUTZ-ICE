@@ -64,6 +64,7 @@ const Loyalty: React.FC = () => {
 
   const qrParam = searchParams.get("qr")?.trim() || "";
   const hasValidCheckInToken = qrParam === LOYALTY_QR_TOKEN;
+  const hasInvalidToken = qrParam.length > 0 && !hasValidCheckInToken;
 
   const [activePhoneId, setActivePhoneId] = useState<string>(() => {
     try {
@@ -206,6 +207,7 @@ const Loyalty: React.FC = () => {
         });
       } catch (err) {
         console.error("Auto check-in failed:", err);
+        toast.error("Could not verify your check-in right now. Please try again.");
       }
     };
 
@@ -223,8 +225,8 @@ const Loyalty: React.FC = () => {
     const normPhone = normalizePhone(regPhone);
     const trimmedEmail = regEmail.trim();
 
-    if (normPhone.length < 10) {
-      toast.error("Please enter a valid WhatsApp / phone number.");
+    if (normPhone.length < 11 || normPhone.startsWith("0")) {
+      toast.error("Please enter a valid 11-digit WhatsApp / phone number.");
       return;
     }
 
@@ -291,6 +293,7 @@ const Loyalty: React.FC = () => {
         return;
       }
 
+      autoScannedRef.current = true;
       savePhoneLocally(normPhone);
 
       if (outcome.mode === "created") {
@@ -334,6 +337,7 @@ const Loyalty: React.FC = () => {
     } catch {
       // ignore
     }
+    autoScannedRef.current = false;
     setActivePhoneId("");
     setClient(null);
     setPopup(null);
@@ -378,10 +382,12 @@ const Loyalty: React.FC = () => {
               <LuxuryIcon name="camera" size={40} color="#c5a059" />
             </div>
             <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", color: "#fff", margin: "0 0 10px" }}>
-              Scan the Counter QR Code
+              {hasInvalidToken ? "Invalid QR Code" : "Scan the Counter QR Code"}
             </h2>
-            <p style={{ color: "#888", fontSize: "0.88rem", lineHeight: 1.6, margin: "0 0 22px" }}>
-              Use our QR Code scanner after your haircut to check in and track your visits toward your free 10th cut.
+            <p style={{ color: hasInvalidToken ? "#f87171" : "#888", fontSize: "0.88rem", lineHeight: 1.6, margin: "0 0 22px" }}>
+              {hasInvalidToken
+                ? "This QR code is not recognized. Only the official CAD CUTZ counter QR code is accepted."
+                : "Use our QR Code scanner after your haircut to check in and track your visits toward your free 10th cut."}
             </p>
             <Link
               to="/scan"
@@ -606,6 +612,8 @@ const Loyalty: React.FC = () => {
       {/* Milestone Pop-Up Modal */}
       {popup && (
         <div
+          role="dialog"
+          aria-modal="true"
           style={{
             position: "fixed",
             inset: 0,
@@ -625,6 +633,8 @@ const Loyalty: React.FC = () => {
               border: `1.5px solid ${popup.isCooldown ? "rgba(197, 160, 89, 0.45)" : "#c5a059"}`,
               borderRadius: "20px",
               maxWidth: "420px",
+              maxHeight: "90vh",
+              overflowY: "auto",
               width: "100%",
               padding: "28px 24px",
               textAlign: "center",
