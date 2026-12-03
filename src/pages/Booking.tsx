@@ -17,6 +17,7 @@ import { useToast } from "../context/ToastContext";
 import { useModal } from "../context/ModalContext";
 import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "../components/LuxuryIcon";
+import { AccessoriesSpotlight } from "../components/AccessoriesSpotlight";
 import { CORE_PACKAGES, EXTRA_SERVICES, type CorePackage } from "../data/packages";
 import "./Booking.css";
 
@@ -788,6 +789,9 @@ const Booking: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* In-Salon Phone Accessories Showcase */}
+      <AccessoriesSpotlight maxWidth="840px" margin="40px auto 0" />
     </div>
   );
 };
