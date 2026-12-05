@@ -88,7 +88,7 @@ export function getDaysSinceVisit(lastVisitAt: FirestoreTimestampLike): number {
 
 export function buildCounterQrUrl(origin?: string): string {
   const base =
-    origin || (typeof window !== "undefined" ? window.location.origin : "https://cad-cutz-ice.vercel.app");
+    origin || (typeof window !== "undefined" ? window.location.origin : "https://cadcutz.com");
   return `${base}/loyalty?qr=${encodeURIComponent(LOYALTY_QR_TOKEN)}`;
 }
 

@@ -1839,8 +1839,8 @@ const AdminDashboard: React.FC = () => {
 
                 const waDigits = member.id.replace(/\D/g, "");
                 const waText = hasFreeCut
-                  ? `Hi ${member.name}, your FREE haircut (${member.voucherCode || "10th Cut Reward"}) is ready at CAD CUTZ! Book your chair anytime at https://cad-cutz-ice.vercel.app/booking`
-                  : `Hi ${member.name}, it's been ${daysAgo} days since your last fresh cut at CAD CUTZ! You're at ${member.visits}/${LOYALTY_TARGET_VISITS} toward your free haircut. Book your next slot at https://cad-cutz-ice.vercel.app/booking`;
+                  ? `Hi ${member.name}, your FREE haircut (${member.voucherCode || "10th Cut Reward"}) is ready at CAD CUTZ! Book your chair anytime at https://cadcutz.com/booking`
+                  : `Hi ${member.name}, it's been ${daysAgo} days since your last fresh cut at CAD CUTZ! You're at ${member.visits}/${LOYALTY_TARGET_VISITS} toward your free haircut. Book your next slot at https://cadcutz.com/booking`;
 
                 return (
                   <div key={member.id} className={`inbox-card ${hasFreeCut || isDue ? "unread" : ""}`}>

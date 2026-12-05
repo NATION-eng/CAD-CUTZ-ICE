@@ -20,7 +20,7 @@ function absoluteOgMetaPlugin(): Plugin {
       const ogImageUrl = `${origin}/icons/og-image.png`
       return html
         .replace(
-          'https://cad-cutz-ice.vercel.app/',
+          'https://cadcutz.com/',
           `${origin}/`
         )
         .replaceAll(
