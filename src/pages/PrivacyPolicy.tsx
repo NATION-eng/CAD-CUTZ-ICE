@@ -153,13 +153,13 @@ const PrivacyPolicy: React.FC = () => {
               </a>
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>WhatsApp / Phone:</strong>{" "}
-              <a href="https://wa.me/2348116079309" target="_blank" rel="noopener noreferrer" style={{ color: "#22c55e", textDecoration: "none" }}>
-                08116079309
+              <strong style={{ color: "#fff" }}>WhatsApp &amp; Phone:</strong>{" "}
+              <a href="https://wa.me/2347047016150" target="_blank" rel="noopener noreferrer" style={{ color: "#22c55e", textDecoration: "none" }}>
+                07047016150
               </a>{" "}
               /{" "}
-              <a href="tel:08161237136" style={{ color: "#c5a059", textDecoration: "none" }}>
-                08161237136
+              <a href="tel:07047016150" style={{ color: "#c5a059", textDecoration: "none" }}>
+                07047016150
               </a>
             </li>
           </ul>

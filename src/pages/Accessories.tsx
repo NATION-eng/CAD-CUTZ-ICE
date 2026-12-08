@@ -85,7 +85,7 @@ const Accessories: React.FC = () => {
           </div>
 
           <a
-            href="https://wa.me/2348116079309?text=Hello%20CAD%20CUTZ%2C%20I%20would%20like%20to%20inquire%20about%20in-salon%20phone%20accessories."
+            href="https://wa.me/2347047016150?text=Hello%20CAD%20CUTZ%2C%20I%20would%20like%20to%20inquire%20about%20in-salon%20phone%20accessories."
             target="_blank"
             rel="noopener noreferrer"
             style={{

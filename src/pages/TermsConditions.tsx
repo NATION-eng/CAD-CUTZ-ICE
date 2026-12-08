@@ -92,8 +92,8 @@ const TermsConditions: React.FC = () => {
               arrivals may be moved to the next available slot in the live queue.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Cancellations:</strong> Please notify us early via WhatsApp
-              (08116079309) or phone (08161237136) if you need to cancel or reschedule.
+              <strong style={{ color: "#fff" }}>Cancellations:</strong> Please notify us early via WhatsApp or phone at
+              07047016150 if you need to cancel or reschedule.
             </li>
           </ul>
         </section>
@@ -153,8 +153,8 @@ const TermsConditions: React.FC = () => {
               cadcutz.ice@gmail.com
             </a>
             , or message{" "}
-            <a href="https://wa.me/2348116079309" target="_blank" rel="noopener noreferrer" style={{ color: "#22c55e", textDecoration: "none" }}>
-              WhatsApp (08116079309)
+            <a href="https://wa.me/2347047016150" target="_blank" rel="noopener noreferrer" style={{ color: "#22c55e", textDecoration: "none" }}>
+              WhatsApp (07047016150)
             </a>
             .
           </p>

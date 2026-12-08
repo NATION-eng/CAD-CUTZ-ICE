@@ -2037,7 +2037,7 @@ const AdminDashboard: React.FC = () => {
                   </label>
                   <input
                     type="tel"
-                    placeholder="e.g. 08116079309"
+                    placeholder="e.g. 07047016150"
                     value={walkinPhone}
                     onChange={(e) => setWalkinPhone(e.target.value)}
                     style={{

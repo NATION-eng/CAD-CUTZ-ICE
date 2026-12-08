@@ -93,20 +93,20 @@ const Footer: React.FC = () => {
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "10px", fontSize: "0.84rem" }}>
               <a
-                href="https://wa.me/2348116079309"
+                href="https://wa.me/2347047016150"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: "#22c55e", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: 700 }}
               >
                 <LuxuryIcon name="whatsapp" size={14} color="#22c55e" />
-                WhatsApp: 08116079309
+                WhatsApp: 07047016150
               </a>
               <a
-                href="tel:08161237136"
+                href="tel:07047016150"
                 style={{ color: "#c5a059", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px", fontWeight: 700 }}
               >
                 <LuxuryIcon name="phone" size={14} color="#c5a059" />
-                Call: 08161237136
+                Call: 07047016150
               </a>
               <a
                 href="mailto:cadcutz.ice@gmail.com"

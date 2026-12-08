@@ -22,7 +22,7 @@ import { CORE_PACKAGES, EXTRA_SERVICES, type CorePackage } from "../data/package
 import "./Booking.css";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
-const ADMIN_WHATSAPP = "2348116079309";
+const ADMIN_WHATSAPP = "2347047016150";
 // Grand opening is Dec 13, 2026 — all client bookings start from Dec 14, 2026
 const FIRST_BOOKING_DATE = "2026-12-14";
 
@@ -491,7 +491,7 @@ const Booking: React.FC = () => {
             }}
           >
             <LuxuryIcon name="whatsapp" size={16} color="#22c55e" />
-            WHATSAPP CONCIERGE (08116079309)
+            WHATSAPP CONCIERGE (07047016150)
           </a>
 
           {!isInChair && (

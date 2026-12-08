@@ -160,12 +160,12 @@ const Contact: React.FC = () => {
                     </span>
                   </div>
                   <a
-                    href="https://wa.me/2348116079309"
+                    href="https://wa.me/2347047016150"
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ color: "#22c55e", fontSize: "0.88rem", margin: 0, fontWeight: 700, textDecoration: "none", display: "inline-block" }}
                   >
-                    08116079309
+                    07047016150
                   </a>
                 </div>
                 <div>
@@ -176,10 +176,10 @@ const Contact: React.FC = () => {
                     </span>
                   </div>
                   <a
-                    href="tel:08161237136"
+                    href="tel:07047016150"
                     style={{ color: "#fff", fontSize: "0.88rem", margin: 0, fontWeight: 700, textDecoration: "none", display: "inline-block" }}
                   >
-                    08161237136
+                    07047016150
                   </a>
                 </div>
               </div>
@@ -239,7 +239,7 @@ const Contact: React.FC = () => {
                   </label>
                   <input
                     type="tel"
-                    placeholder="08116079309"
+                    placeholder="07047016150"
                     style={inputStyle}
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
