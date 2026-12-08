@@ -146,10 +146,10 @@ const Contact: React.FC = () => {
                     </span>
                   </div>
                   <a
-                    href="mailto:cadcutz.ice@gmail.com"
+                    href="mailto:cadcutz.info@gmail.com"
                     style={{ color: "#ddd", fontSize: "0.85rem", margin: 0, textDecoration: "none", wordBreak: "break-word" }}
                   >
-                    cadcutz.ice@gmail.com
+                    cadcutz.info@gmail.com
                   </a>
                 </div>
                 <div>

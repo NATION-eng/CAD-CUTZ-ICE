@@ -149,8 +149,8 @@ const TermsConditions: React.FC = () => {
           <p style={bodyStyle}>
             Visit us at Egbelu Ogbogoro road Opp. SDA Church Egbelu Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port
             Harcourt, email{" "}
-            <a href="mailto:cadcutz.ice@gmail.com" style={{ color: "#c5a059", textDecoration: "none" }}>
-              cadcutz.ice@gmail.com
+            <a href="mailto:cadcutz.info@gmail.com" style={{ color: "#c5a059", textDecoration: "none" }}>
+              cadcutz.info@gmail.com
             </a>
             , or message{" "}
             <a href="https://wa.me/2347047016150" target="_blank" rel="noopener noreferrer" style={{ color: "#22c55e", textDecoration: "none" }}>

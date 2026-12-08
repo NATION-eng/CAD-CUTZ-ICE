@@ -148,8 +148,8 @@ const PrivacyPolicy: React.FC = () => {
             </li>
             <li>
               <strong style={{ color: "#fff" }}>Email:</strong>{" "}
-              <a href="mailto:cadcutz.ice@gmail.com" style={{ color: "#c5a059", textDecoration: "none" }}>
-                cadcutz.ice@gmail.com
+              <a href="mailto:cadcutz.info@gmail.com" style={{ color: "#c5a059", textDecoration: "none" }}>
+                cadcutz.info@gmail.com
               </a>
             </li>
             <li>

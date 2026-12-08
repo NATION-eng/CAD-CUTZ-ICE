@@ -109,11 +109,11 @@ const Footer: React.FC = () => {
                 Call: 07047016150
               </a>
               <a
-                href="mailto:cadcutz.ice@gmail.com"
+                href="mailto:cadcutz.info@gmail.com"
                 style={{ color: "#ddd", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px", wordBreak: "break-word" }}
               >
                 <LuxuryIcon name="email" size={14} color="#c5a059" />
-                cadcutz.ice@gmail.com
+                cadcutz.info@gmail.com
               </a>
               <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "6px", flexWrap: "wrap" }}>
                 <a
