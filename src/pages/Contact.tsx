@@ -182,6 +182,37 @@ const Contact: React.FC = () => {
                     07047016150
                   </a>
                 </div>
+                <div>
+                  <div style={{ color: "#c5a059", fontSize: "0.72rem", letterSpacing: "1.5px", fontWeight: 700, marginBottom: "6px" }}>
+                    OFFICIAL SOCIALS
+                  </div>
+                  <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+                    <a
+                      href="https://www.instagram.com/officialcadcutz?cnvx=Nm0zdmI0MjF4N3Z4&utm_source=qr"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "#ddd", fontSize: "0.84rem", fontWeight: 700, textDecoration: "none" }}
+                    >
+                      Instagram
+                    </a>
+                    <a
+                      href="https://www.tiktok.com/@officialcadcutz?_r=1&_t=ZS-9C3PD1Ub0Ra"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "#ddd", fontSize: "0.84rem", fontWeight: 700, textDecoration: "none" }}
+                    >
+                      TikTok
+                    </a>
+                    <a
+                      href="https://x.com/officialcadcutz?s=11"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "#ddd", fontSize: "0.84rem", fontWeight: 700, textDecoration: "none" }}
+                    >
+                      X (Twitter)
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

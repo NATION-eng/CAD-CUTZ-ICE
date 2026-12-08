@@ -115,6 +115,32 @@ const Footer: React.FC = () => {
                 <LuxuryIcon name="email" size={14} color="#c5a059" />
                 cadcutz.ice@gmail.com
               </a>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "6px", flexWrap: "wrap" }}>
+                <a
+                  href="https://www.instagram.com/officialcadcutz?cnvx=Nm0zdmI0MjF4N3Z4&utm_source=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "#c5a059", textDecoration: "none", fontSize: "0.78rem", fontWeight: 700 }}
+                >
+                  Instagram
+                </a>
+                <a
+                  href="https://www.tiktok.com/@officialcadcutz?_r=1&_t=ZS-9C3PD1Ub0Ra"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "#c5a059", textDecoration: "none", fontSize: "0.78rem", fontWeight: 700 }}
+                >
+                  TikTok
+                </a>
+                <a
+                  href="https://x.com/officialcadcutz?s=11"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "#c5a059", textDecoration: "none", fontSize: "0.78rem", fontWeight: 700 }}
+                >
+                  X (Twitter)
+                </a>
+              </div>
             </div>
           </div>
         </div>

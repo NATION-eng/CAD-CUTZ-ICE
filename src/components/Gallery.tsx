@@ -3,7 +3,7 @@ import { useScrollReveal } from "../hooks/useScrollReveal";
 import SafeImage from "./SafeImage";
 import "./Gallery.css";
 
-const instagramURL = "https://www.instagram.com/chiburomanation?igsh=aWt0aGY5OWgxMHp3";
+const instagramURL = "https://www.instagram.com/officialcadcutz?cnvx=Nm0zdmI0MjF4N3Z4&utm_source=qr";
 
 // 6 Curated High-Definition Barber Artistry Images (100% Reliable & Guaranteed to Load)
 const galleryItems = [
@@ -112,7 +112,7 @@ const GallerySection: React.FC = () => {
             <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
             <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
           </svg>
-          <span>FOLLOW @CHIBUROMANATION ON INSTAGRAM</span>
+          <span>FOLLOW @OFFICIALCADCUTZ ON INSTAGRAM</span>
         </a>
       </div>
     </section>
