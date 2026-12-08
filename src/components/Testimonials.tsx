@@ -28,23 +28,16 @@ interface LiveReview {
 const DEFAULT_REVIEWS: LiveReview[] = [
   {
     id: "seed-1",
-    name: "Emeka Nwosu",
-    title: "Oil & Gas Executive",
-    quote: "CAD CUTZ isn't just a barbershop — it's an executive sanctuary. Seyi's skin fades and the hot towel finish are world-class.",
+    name: "Eng. Victor Amadi",
+    title: "Engineer at TotalEnergies",
+    quote: "CAD CUTZ isn't just a barbershop — it's an executive salon. The skin fades and hot towel finish are world-class.",
     rating: 5,
   },
   {
     id: "seed-2",
-    name: "Dr. Tari Briggs",
-    title: "Surgeon & Entrepreneur",
+    name: "Eng. Happy",
+    title: "Engineer at TotalEnergies",
     quote: "The digital queue and VIP booking system are so smooth. I step straight into the chair without wasting time in waiting rooms.",
-    rating: 5,
-  },
-  {
-    id: "seed-3",
-    name: "Chukwudi Alabi",
-    title: "Creative Director",
-    quote: "Best dreadlock retwist and beard sculpting in Port Harcourt. The ambiance and attention to detail are second to none.",
     rating: 5,
   },
 ];
