@@ -1,0 +1,364 @@
+/* Accessories.css — Mobile-first luxury layout & bottom-sheet lock-in */
+
+.acc-page {
+  min-height: 100vh;
+  background: #050505;
+  padding-top: clamp(84px, 12vw, 120px);
+  padding-bottom: 80px;
+}
+
+.acc-page--with-bar {
+  padding-bottom: 118px;
+}
+
+.acc-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Policy Banner */
+.acc-policy-banner {
+  background: radial-gradient(circle at top right, rgba(197, 160, 89, 0.16), #0c0c0c 70%);
+  border: 1.5px solid rgba(197, 160, 89, 0.45);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.acc-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #c5a059, #f4e4bc, #9e7938);
+  color: #000;
+  text-decoration: none;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  min-height: 42px;
+}
+
+/* Search & Swipeable Category Pills */
+.acc-controls {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acc-search {
+  width: 100%;
+  background: #0c0c0c;
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-family: inherit;
+  outline: none;
+}
+
+.acc-search:focus {
+  border-color: #c5a059;
+}
+
+.acc-cats {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.acc-cats::-webkit-scrollbar {
+  display: none;
+}
+
+.acc-cat-pill {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  padding: 9px 14px;
+  min-height: 38px;
+  border-radius: 20px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+/* Responsive Product Grid */
+.acc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+.acc-card {
+  background: #0c0c0c;
+  border: 1px solid rgba(197, 160, 89, 0.18);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  transition: border-color 0.2s ease;
+}
+
+.acc-card--selected {
+  background: radial-gradient(circle at top right, rgba(197, 160, 89, 0.14), #0c0c0c 75%);
+  border: 1.5px solid #c5a059;
+}
+
+.acc-card-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+
+.acc-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.acc-lock-btn {
+  background: rgba(197, 160, 89, 0.14);
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  color: #c5a059;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.acc-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acc-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sticky Hold Bar */
+.acc-hold-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  background: rgba(10, 10, 10, 0.97);
+  border-top: 1.5px solid #c5a059;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.75);
+}
+
+.acc-hold-bar-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Lock-In Modal & Bottom Sheet */
+.acc-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.acc-modal {
+  background: #0c0c0c;
+  border: 1.5px solid #c5a059;
+  border-radius: 18px;
+  max-width: 520px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 20px;
+  position: relative;
+}
+
+.acc-sheet-handle {
+  display: none;
+}
+
+.acc-dt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.acc-dt-grid > div {
+  min-width: 0;
+}
+
+/* Spotlight Banner CTA (Services & Booking) */
+.acc-spotlight-box {
+  background: radial-gradient(circle at top right, rgba(197, 160, 89, 0.22) 0%, #0d0d0d 72%);
+  border: 1.5px solid #c5a059;
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 26px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 14px 40px rgba(197, 160, 89, 0.14);
+}
+
+.acc-spotlight-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #c5a059, #f4e4bc, #9e7938);
+  color: #000;
+  text-decoration: none;
+  padding: 14px 24px;
+  border-radius: 12px;
+  font-weight: 900;
+  font-size: 0.82rem;
+  letter-spacing: 1px;
+  box-shadow: 0 8px 24px rgba(197, 160, 89, 0.3);
+  white-space: nowrap;
+  min-height: 46px;
+}
+
+/* Mobile Optimization */
+@media (max-width: 640px) {
+  .acc-container {
+    padding: 0 12px;
+  }
+
+  .acc-policy-banner {
+    padding: 14px;
+  }
+
+  .acc-whatsapp-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* Sleek 2-column shopping grid on phones */
+  .acc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .acc-card {
+    padding: 12px;
+    border-radius: 12px;
+    gap: 10px;
+  }
+
+  .acc-card-title {
+    font-size: 0.84rem;
+  }
+
+  .acc-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .acc-lock-btn {
+    width: 100%;
+    text-align: center;
+    min-height: 38px;
+  }
+
+  .acc-stepper {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .acc-step-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .acc-hold-bar {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .acc-spotlight-cta {
+    width: 100%;
+  }
+
+  /* Native Bottom Sheet Modal */
+  .acc-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .acc-modal {
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+    max-width: 100%;
+    max-height: 92dvh;
+    padding: 14px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .acc-sheet-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 2px;
+    margin: 0 auto 14px;
+  }
+}
+
+@media (max-width: 440px) {
+  .acc-dt-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

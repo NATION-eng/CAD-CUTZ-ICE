@@ -156,7 +156,7 @@ const Styles: React.FC = () => {
           }}
         >
           {/* Category Tabs */}
-          <div style={{ display: "flex", gap: "8px", overflowX: "auto", maxWidth: "100%", paddingBottom: "4px", WebkitOverflowScrolling: "touch" }}>
+          <div style={{ display: "flex", gap: "8px", overflowX: "auto", maxWidth: "100%", paddingBottom: "4px", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", msOverflowStyle: "none" }}>
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -186,7 +186,7 @@ const Styles: React.FC = () => {
           </div>
 
           {/* Search Input */}
-          <div style={{ position: "relative", flex: "1 1 200px", maxWidth: "280px" }}>
+          <div style={{ position: "relative", flex: "1 1 220px", maxWidth: "100%" }}>
             <input
               type="text"
               placeholder="Search style or cut..."
@@ -196,10 +196,10 @@ const Styles: React.FC = () => {
                 width: "100%",
                 background: "#050505",
                 border: "1px solid rgba(197, 160, 89, 0.3)",
-                padding: "9px 16px",
+                padding: "10px 16px",
                 color: "#fff",
                 borderRadius: "20px",
-                fontSize: "0.82rem",
+                fontSize: "16px",
                 fontFamily: "inherit",
                 outline: "none",
               }}
@@ -232,7 +232,7 @@ const Styles: React.FC = () => {
                 }}
               >
                 {/* Image Frame */}
-                <div style={{ position: "relative", height: "360px", overflow: "hidden", background: "#111" }}>
+                <div style={{ position: "relative", height: "clamp(260px, 70vw, 360px)", overflow: "hidden", background: "#111" }}>
                   <SafeImage
                     src={style.img}
                     alt={style.name}

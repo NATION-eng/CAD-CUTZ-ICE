@@ -163,8 +163,8 @@ const Services: React.FC = () => {
         </div>
 
         {/* Hours Strip */}
-        <div style={{ background: "rgba(197,160,89,0.06)", border: "1px solid rgba(197,160,89,0.2)", borderRadius: "16px", padding: "24px 28px", display: "flex", flexWrap: "wrap", gap: "24px", justifyContent: "space-between", alignItems: "center" }}>
-          <div>
+        <div style={{ background: "rgba(197,160,89,0.06)", border: "1px solid rgba(197,160,89,0.2)", borderRadius: "16px", padding: "clamp(18px, 3vw, 24px) clamp(16px, 3vw, 28px)", display: "flex", flexWrap: "wrap", gap: "18px", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ flex: "1 1 240px" }}>
             <div style={{ fontSize: "0.68rem", fontWeight: 800, letterSpacing: "2px", color: "#c5a059", textTransform: "uppercase", marginBottom: "6px" }}>Opening Hours</div>
             <div style={{ fontSize: "0.9rem", color: "#fff", fontWeight: 700 }}>Sun – Thu: 9:00 AM – 10:00 PM</div>
             <div style={{ fontSize: "0.82rem", color: "#aaa", marginTop: "2px" }}>Friday: 9:00 AM – 5:00 PM • Saturday: 5:00 PM – 10:00 PM</div>
@@ -172,10 +172,12 @@ const Services: React.FC = () => {
           <Link
             to="/booking"
             style={{
-              display: "inline-flex", alignItems: "center", gap: "8px",
+              display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px",
+              flex: "1 1 180px",
+              maxWidth: "240px",
               background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
               color: "#000",
-              padding: "14px 28px",
+              padding: "14px 24px",
               borderRadius: "12px",
               textDecoration: "none",
               fontWeight: 800,

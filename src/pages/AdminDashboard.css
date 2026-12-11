@@ -1060,6 +1060,14 @@
     border-radius: 14px;
   }
 
+  .inbox-card-header button,
+  .inbox-card-header a {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .admin-appbar {
     padding: 12px 14px;
     margin-bottom: 1rem;

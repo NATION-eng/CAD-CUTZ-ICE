@@ -27,6 +27,7 @@ import { normalizePhone } from "../types/loyalty";
 import { useToast } from "../context/ToastContext";
 import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "../components/LuxuryIcon";
+import "./Accessories.css";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -285,14 +286,14 @@ const Accessories: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#050505", paddingTop: "clamp(88px, 12vw, 124px)", paddingBottom: totalUnits > 0 ? "120px" : "80px" }}>
-      <div style={{ maxWidth: "1040px", margin: "0 auto", padding: "0 16px" }}>
+    <div className={`acc-page ${totalUnits > 0 ? "acc-page--with-bar" : ""}`}>
+      <div className="acc-container">
         {/* Header */}
-        <div style={{ textAlign: "center", marginBottom: "28px" }}>
+        <div style={{ textAlign: "center", marginBottom: "24px" }}>
           <h1
             style={{
               fontFamily: "'Playfair Display', serif",
-              fontSize: "clamp(2rem, 5.5vw, 3.2rem)",
+              fontSize: "clamp(1.9rem, 5.5vw, 3.2rem)",
               fontWeight: 800,
               color: "#fff",
               margin: "0 0 10px",
@@ -311,35 +312,22 @@ const Accessories: React.FC = () => {
               Accessories
             </span>
           </h1>
-          <p style={{ color: "#888", fontSize: "0.9rem", maxWidth: "620px", margin: "0 auto", lineHeight: 1.65 }}>
+          <p style={{ color: "#888", fontSize: "0.88rem", maxWidth: "620px", margin: "0 auto", lineHeight: 1.6 }}>
             Select one or more items below to <strong style={{ color: "#ddd" }}>lock them in</strong> until your pickup time. Payment is via{" "}
             <strong style={{ color: "#ddd" }}>card or bank transfer only</strong> (no cash).
           </p>
         </div>
 
         {/* Strictly Physical & Cashless Policy Notice */}
-        <div
-          style={{
-            background: "radial-gradient(circle at top right, rgba(197,160,89,0.16), #0c0c0c 70%)",
-            border: "1.5px solid rgba(197, 160, 89, 0.45)",
-            borderRadius: "16px",
-            padding: "18px 20px",
-            marginBottom: "26px",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "14px",
-          }}
-        >
-          <div style={{ flex: "1 1 300px" }}>
+        <div className="acc-policy-banner">
+          <div style={{ flex: "1 1 260px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               <LuxuryIcon name="shield" size={15} color="#c5a059" />
-              <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "#c5a059", letterSpacing: "1px", textTransform: "uppercase" }}>
+              <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "#c5a059", letterSpacing: "1px", textTransform: "uppercase" }}>
                 In-Salon Lock-In • No Cash
               </span>
             </div>
-            <p style={{ color: "#ccc", fontSize: "0.84rem", margin: 0, lineHeight: 1.55 }}>
+            <p style={{ color: "#ccc", fontSize: "0.82rem", margin: 0, lineHeight: 1.55 }}>
               Lock in the items you need so we reserve them behind the counter until your pickup time.{" "}
               <strong style={{ color: "#fff" }}>Cash is not accepted</strong> — card or bank transfer only.
             </p>
@@ -349,20 +337,7 @@ const Accessories: React.FC = () => {
             href="https://wa.me/2347047016150?text=Hello%20CAD%20CUTZ%2C%20I%20would%20like%20to%20inquire%20about%20in-salon%20phone%20accessories."
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
-              color: "#000",
-              textDecoration: "none",
-              padding: "11px 18px",
-              borderRadius: "10px",
-              fontWeight: 800,
-              fontSize: "0.78rem",
-              letterSpacing: "0.8px",
-              whiteSpace: "nowrap",
-            }}
+            className="acc-whatsapp-btn"
           >
             <LuxuryIcon name="whatsapp" size={14} color="#000" />
             ASK ON WHATSAPP
@@ -370,33 +345,16 @@ const Accessories: React.FC = () => {
         </div>
 
         {/* Search + Category Filters */}
-        <div style={{ marginBottom: "24px", display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div className="acc-controls">
           <input
             type="text"
-            placeholder="Search accessories (e.g. JBL, power bank, Apple cable, watch)..."
+            className="acc-search"
+            placeholder="Search accessories (e.g. JBL, power bank, watch)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{
-              width: "100%",
-              background: "#0c0c0c",
-              border: "1px solid rgba(197, 160, 89, 0.28)",
-              color: "#fff",
-              padding: "12px 16px",
-              borderRadius: "12px",
-              fontSize: "16px",
-              outline: "none",
-            }}
           />
 
-          <div
-            style={{
-              display: "flex",
-              gap: "8px",
-              overflowX: "auto",
-              paddingBottom: "4px",
-              WebkitOverflowScrolling: "touch",
-            }}
-          >
+          <div className="acc-cats">
             {ACCESSORY_CATEGORIES.map((cat) => {
               const active = selectedCategory === cat;
               return (
@@ -404,17 +362,11 @@ const Accessories: React.FC = () => {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
+                  className="acc-cat-pill"
                   style={{
-                    flex: "0 0 auto",
                     background: active ? "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)" : "#0c0c0c",
                     color: active ? "#000" : "#bbb",
                     border: active ? "none" : "1px solid rgba(255,255,255,0.12)",
-                    padding: "9px 14px",
-                    borderRadius: "20px",
-                    fontSize: "0.76rem",
-                    fontWeight: 800,
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
                   }}
                 >
                   {cat}
@@ -430,14 +382,7 @@ const Accessories: React.FC = () => {
             No accessories match &ldquo;{search}&rdquo;.
           </div>
         ) : (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(235px, 1fr))",
-              gap: "12px",
-              marginBottom: "42px",
-            }}
-          >
+          <div className="acc-grid">
             {filteredItems.map((item) => {
               const qty = cart[item.id] || 0;
               const availStock = getAvailableStock(item);
@@ -446,17 +391,8 @@ const Accessories: React.FC = () => {
               return (
                 <div
                   key={item.id}
-                  style={{
-                    background: qty > 0 ? "radial-gradient(circle at top right, rgba(197,160,89,0.12), #0c0c0c 75%)" : "#0c0c0c",
-                    border: qty > 0 ? "1.5px solid #c5a059" : "1px solid rgba(197, 160, 89, 0.18)",
-                    borderRadius: "14px",
-                    padding: "16px",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: "12px",
-                    opacity: isOutOfStock ? 0.55 : 1,
-                  }}
+                  className={`acc-card ${qty > 0 ? "acc-card--selected" : ""}`}
+                  style={{ opacity: isOutOfStock ? 0.55 : 1 }}
                 >
                   <div>
                     {item.image && (
@@ -464,14 +400,14 @@ const Accessories: React.FC = () => {
                         <img src={item.image} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} loading="lazy" />
                       </div>
                     )}
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px", marginBottom: "6px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px", marginBottom: "6px", flexWrap: "wrap" }}>
                       <span
                         style={{
                           display: "inline-block",
-                          fontSize: "0.64rem",
+                          fontSize: "0.6rem",
                           fontWeight: 800,
                           color: "#c5a059",
-                          letterSpacing: "1px",
+                          letterSpacing: "0.8px",
                           textTransform: "uppercase",
                         }}
                       >
@@ -480,7 +416,7 @@ const Accessories: React.FC = () => {
                       {availStock !== null && (
                         <span
                           style={{
-                            fontSize: "0.64rem",
+                            fontSize: "0.62rem",
                             fontWeight: 800,
                             color: isOutOfStock ? "#f87171" : "#22c55e",
                           }}
@@ -489,34 +425,14 @@ const Accessories: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <h3
-                      style={{
-                        fontFamily: "'Montserrat', sans-serif",
-                        fontSize: "0.95rem",
-                        fontWeight: 700,
-                        color: "#fff",
-                        margin: 0,
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      {item.name}
-                    </h3>
-                    <div style={{ marginTop: "6px", fontSize: "0.82rem", fontWeight: 700, color: typeof item.price === "number" ? "#c5a059" : "#777" }}>
+                    <h3 className="acc-card-title">{item.name}</h3>
+                    <div style={{ marginTop: "6px", fontSize: "0.78rem", fontWeight: 700, color: typeof item.price === "number" ? "#c5a059" : "#777" }}>
                       {typeof item.price === "number" ? `₦${item.price.toLocaleString()}` : "Price in salon"}
                     </div>
                   </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "8px",
-                      paddingTop: "10px",
-                      borderTop: "1px solid rgba(255,255,255,0.06)",
-                    }}
-                  >
-                    <span style={{ fontSize: "0.7rem", color: "#22c55e", fontWeight: 700 }}>
+                  <div className="acc-card-footer">
+                    <span style={{ fontSize: "0.68rem", color: "#22c55e", fontWeight: 700 }}>
                       Card / Transfer
                     </span>
 
@@ -528,54 +444,37 @@ const Accessories: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => updateCartQty(item, 1)}
-                        style={{
-                          background: "rgba(197, 160, 89, 0.14)",
-                          border: "1px solid rgba(197, 160, 89, 0.45)",
-                          color: "#c5a059",
-                          padding: "7px 12px",
-                          borderRadius: "8px",
-                          fontSize: "0.74rem",
-                          fontWeight: 800,
-                          cursor: "pointer",
-                        }}
+                        className="acc-lock-btn"
                       >
                         + Lock In
                       </button>
                     ) : (
-                      <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                      <div className="acc-stepper">
                         <button
                           type="button"
                           onClick={() => updateCartQty(item, -1)}
                           aria-label={`Decrease quantity for ${item.name}`}
+                          className="acc-step-btn"
                           style={{
-                            width: "28px",
-                            height: "28px",
-                            borderRadius: "6px",
                             border: "1px solid rgba(197,160,89,0.4)",
                             background: "#141414",
                             color: "#c5a059",
-                            fontWeight: 800,
-                            cursor: "pointer",
                           }}
                         >
                           -
                         </button>
-                        <span style={{ color: "#fff", fontWeight: 800, fontSize: "0.86rem", minWidth: "18px", textAlign: "center" }}>
+                        <span style={{ color: "#fff", fontWeight: 800, fontSize: "0.88rem", minWidth: "18px", textAlign: "center" }}>
                           {qty}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateCartQty(item, 1)}
                           aria-label={`Increase quantity for ${item.name}`}
+                          className="acc-step-btn"
                           style={{
-                            width: "28px",
-                            height: "28px",
-                            borderRadius: "6px",
                             border: "none",
                             background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
                             color: "#000",
-                            fontWeight: 900,
-                            cursor: "pointer",
                           }}
                         >
                           +
@@ -613,38 +512,16 @@ const Accessories: React.FC = () => {
 
       {/* Sticky Bottom Hold Bar */}
       {totalUnits > 0 && (
-        <div
-          style={{
-            position: "fixed",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            zIndex: 900,
-            background: "rgba(10, 10, 10, 0.96)",
-            backdropFilter: "blur(10px)",
-            borderTop: "1.5px solid #c5a059",
-            padding: "12px 16px calc(12px + env(safe-area-inset-bottom, 0px))",
-          }}
-        >
-          <div
-            style={{
-              maxWidth: "1040px",
-              margin: "0 auto",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              flexWrap: "wrap",
-            }}
-          >
-            <div>
-              <div style={{ color: "#fff", fontWeight: 800, fontSize: "0.92rem" }}>
-                {cartItems.length} {cartItems.length === 1 ? "Product" : "Products"} Selected ({totalUnits}{" "}
+        <div className="acc-hold-bar">
+          <div className="acc-hold-bar-inner">
+            <div style={{ minWidth: 0 }}>
+              <div style={{ color: "#fff", fontWeight: 800, fontSize: "0.88rem" }}>
+                {cartItems.length} {cartItems.length === 1 ? "Product" : "Products"} ({totalUnits}{" "}
                 {totalUnits === 1 ? "unit" : "units"})
               </div>
-              <div style={{ color: "#c5a059", fontSize: "0.76rem", fontWeight: 600 }}>
-                {estimatedTotal !== null ? `Est. Total: ₦${estimatedTotal.toLocaleString()} • ` : ""}
-                Held until your pickup time
+              <div style={{ color: "#c5a059", fontSize: "0.72rem", fontWeight: 600 }}>
+                {estimatedTotal !== null ? `₦${estimatedTotal.toLocaleString()} • ` : ""}
+                Held until pickup
               </div>
             </div>
 
@@ -655,16 +532,18 @@ const Accessories: React.FC = () => {
                 background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
                 color: "#000",
                 border: "none",
-                padding: "12px 22px",
+                padding: "11px 18px",
+                minHeight: "42px",
                 borderRadius: "10px",
                 fontWeight: 900,
-                fontSize: "0.82rem",
-                letterSpacing: "0.8px",
+                fontSize: "0.8rem",
+                letterSpacing: "0.6px",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
+                flexShrink: 0,
               }}
             >
-              LOCK IN ITEMS →
+              LOCK IN ({totalUnits}) →
             </button>
           </div>
         </div>
@@ -675,33 +554,14 @@ const Accessories: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            background: "rgba(0,0,0,0.84)",
-            backdropFilter: "blur(8px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-          }}
+          className="acc-modal-overlay"
           onClick={() => setShowHoldModal(false)}
         >
           <div
-            style={{
-              background: "#0c0c0c",
-              border: "1.5px solid #c5a059",
-              borderRadius: "18px",
-              maxWidth: "520px",
-              width: "100%",
-              maxHeight: "90vh",
-              overflowY: "auto",
-              padding: "24px 20px",
-              position: "relative",
-            }}
+            className="acc-modal"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="acc-sheet-handle" />
             <button
               type="button"
               onClick={() => setShowHoldModal(false)}
@@ -981,7 +841,7 @@ const Accessories: React.FC = () => {
                     />
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                  <div className="acc-dt-grid">
                     <div>
                       <label style={{ display: "block", fontSize: "0.76rem", color: "#c5a059", fontWeight: 700, marginBottom: "5px" }}>
                         Pickup Date *

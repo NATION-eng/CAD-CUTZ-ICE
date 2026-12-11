@@ -417,24 +417,24 @@ const Loyalty: React.FC = () => {
               padding: "clamp(20px, 4vw, 30px)",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", marginBottom: "20px" }}>
-              <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "20px" }}>
+              <div style={{ flex: "1 1 0", minWidth: 0 }}>
                 <div style={{ fontSize: "0.72rem", color: "#c5a059", fontWeight: 700, letterSpacing: "1.2px", textTransform: "uppercase" }}>
                   Visit Card
                 </div>
-                <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.6rem", color: "#fff", margin: "4px 0 2px" }}>
+                <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.25rem, 4.5vw, 1.6rem)", color: "#fff", margin: "4px 0 2px", overflowWrap: "anywhere" }}>
                   {client.name}
                 </h2>
-                <div style={{ color: "#888", fontSize: "0.82rem" }}>
+                <div style={{ color: "#888", fontSize: "0.8rem" }}>
                   {client.phone} • {client.totalLifetimeVisits || client.visits} total cuts
                 </div>
               </div>
-              <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#c5a059", lineHeight: 1 }}>
+              <div style={{ textAlign: "right", flexShrink: 0 }}>
+                <div style={{ fontSize: "clamp(1.35rem, 5vw, 1.8rem)", fontWeight: 800, color: "#c5a059", lineHeight: 1, whiteSpace: "nowrap" }}>
                   {client.visits} / {LOYALTY_TARGET_VISITS}
                 </div>
-                <div style={{ fontSize: "0.72rem", color: "#777", marginTop: "4px" }}>
-                  {lastVisitMs ? `Last visit: ${new Date(lastVisitMs).toLocaleDateString()}` : ""}
+                <div style={{ fontSize: "0.7rem", color: "#777", marginTop: "4px", whiteSpace: "nowrap" }}>
+                  {lastVisitMs ? `Last: ${new Date(lastVisitMs).toLocaleDateString()}` : ""}
                 </div>
               </div>
             </div>
