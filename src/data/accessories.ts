@@ -9,6 +9,9 @@ export interface AccessoryItem {
   id: number;
   name: string;
   category: AccessoryCategory;
+  price?: number;
+  image?: string;
+  stock?: number;
 }
 
 export const ACCESSORY_CATEGORIES: ("All" | AccessoryCategory)[] = [

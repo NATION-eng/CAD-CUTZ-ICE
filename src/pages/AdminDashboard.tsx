@@ -35,6 +35,11 @@ import {
   toMillis,
   type LoyaltyClient,
 } from "../types/loyalty";
+import {
+  HOLD_BANK_DETAILS,
+  isHoldPastPickup,
+  type AccessoryHold,
+} from "../types/accessories";
 
 // Helper to calculate exact date/time
 const parseTimeWithDate = (timeStr: string, dateStr: string) => {
@@ -107,7 +112,7 @@ const AdminDashboard: React.FC = () => {
   const [isShaking, setIsShaking] = useState(false);
   const [lockoutCountdown, setLockoutCountdown] = useState(0);
   const [showStats, setShowStats] = useState(false);
-  const [activeTab, setActiveTab] = useState<"queue" | "audit" | "messages" | "waitlist" | "reviews" | "loyalty">("queue");
+  const [activeTab, setActiveTab] = useState<"queue" | "audit" | "messages" | "waitlist" | "reviews" | "loyalty" | "holds">("queue");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [projectedRevenue, setProjectedRevenue] = useState(0);
   const [history, setHistory] = useState<any[]>([]);
@@ -120,6 +125,9 @@ const AdminDashboard: React.FC = () => {
   const [loyaltySearch, setLoyaltySearch] = useState("");
   const [inactivityDays, setInactivityDays] = useState<14 | 21 | 30>(14);
   const [showCounterQRModal, setShowCounterQRModal] = useState(false);
+  const [accessoryHolds, setAccessoryHolds] = useState<AccessoryHold[]>([]);
+  const [holdsFilter, setHoldsFilter] = useState<"all" | "held" | "expired" | "completed" | "released">("all");
+  const [holdsSearch, setHoldsSearch] = useState("");
   const [commissionRate, setCommissionRate] = useState<number>(40); // 40% to barber, 60% to salon
   const [stats, setStats] = useState({
     revenue: 0,
@@ -426,6 +434,21 @@ const AdminDashboard: React.FC = () => {
       }
     );
 
+    // 7. Accessory Lock-In Holds
+    const unsubHolds = onSnapshot(
+      query(collection(db, "accessory_holds"), orderBy("createdAt", "desc")),
+      (snap) => {
+        const docs = snap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<AccessoryHold, "id">),
+        }));
+        setAccessoryHolds(docs);
+      },
+      (err) => {
+        console.error("Accessory holds sync error:", err);
+      }
+    );
+
     return () => {
       unsubLive();
       unsubStats();
@@ -433,6 +456,7 @@ const AdminDashboard: React.FC = () => {
       unsubWaitlist();
       unsubReviews();
       unsubLoyalty();
+      unsubHolds();
     };
   }, [isAdmin, selectedDate, showAllUpcoming, toast]);
 
@@ -948,6 +972,20 @@ const AdminDashboard: React.FC = () => {
           {loyaltyClients.filter((c) => (c.freeCutsAvailable || 0) > 0).length > 0 && (
             <span className="tab-badge">
               {loyaltyClients.filter((c) => (c.freeCutsAvailable || 0) > 0).length}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("holds")}
+          className={`segmented-tab ${activeTab === "holds" ? "active" : ""}`}
+        >
+          <LuxuryIcon name="accessories" size={13} color={activeTab === "holds" ? "#c5a059" : "#888"} />
+          <span>ACCESSORY HOLDS ({accessoryHolds.length})</span>
+          {accessoryHolds.filter((h) => h.status === "held").length > 0 && (
+            <span className="tab-badge">
+              {accessoryHolds.filter((h) => h.status === "held").length}
             </span>
           )}
         </button>
@@ -1962,6 +2000,323 @@ const AdminDashboard: React.FC = () => {
         onClose={() => setShowCounterQRModal(false)}
         onCopied={() => toast.success("Counter QR check-in link copied!")}
       />
+
+      {/* --- TAB 7: ACCESSORY LOCK-IN HOLDS --- */}
+      {activeTab === "holds" && (() => {
+        const q = holdsSearch.trim().toLowerCase();
+        const activeHeldCount = accessoryHolds.filter((h) => h.status === "held").length;
+        const pastPickupCount = accessoryHolds.filter(
+          (h) => h.status === "held" && isHoldPastPickup(h.pickupDate, h.pickupTime)
+        ).length;
+
+        const filteredHolds = accessoryHolds.filter((h) => {
+          const past = h.status === "held" && isHoldPastPickup(h.pickupDate, h.pickupTime);
+          if (holdsFilter === "held" && h.status !== "held") return false;
+          if (holdsFilter === "expired" && !past) return false;
+          if (holdsFilter === "completed" && h.status !== "completed") return false;
+          if (holdsFilter === "released" && h.status !== "released") return false;
+          if (!q) return true;
+          const itemsText = (h.items || []).map((i) => i.name.toLowerCase()).join(" ");
+          return (
+            h.customerName.toLowerCase().includes(q) ||
+            h.phone.toLowerCase().includes(q) ||
+            h.holdCode.toLowerCase().includes(q) ||
+            itemsText.includes(q)
+          );
+        });
+
+        return (
+          <div className="messages-wrapper">
+            <div className="section-header-row" style={{ flexWrap: "wrap", gap: "10px" }}>
+              <h3 className="section-headline">
+                <LuxuryIcon name="accessories" size={16} color="#c5a059" />
+                Accessory Lock-In Holds ({accessoryHolds.length})
+              </h3>
+              <span
+                style={{
+                  fontSize: "0.72rem",
+                  color: "#c5a059",
+                  background: "rgba(197, 160, 89, 0.1)",
+                  border: "1px solid rgba(197, 160, 89, 0.3)",
+                  padding: "6px 12px",
+                  borderRadius: "8px",
+                  fontWeight: 700,
+                }}
+              >
+                Transfer Bank: {HOLD_BANK_DETAILS.bankName} • {HOLD_BANK_DETAILS.accountNumber}
+              </span>
+            </div>
+
+            {/* Search & Filter Row */}
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "16px", alignItems: "center" }}>
+              <input
+                type="text"
+                placeholder="Search customer, phone, hold code, or item..."
+                value={holdsSearch}
+                onChange={(e) => setHoldsSearch(e.target.value)}
+                style={{
+                  flex: "1 1 220px",
+                  background: "#0c0c0c",
+                  border: "1px solid rgba(197, 160, 89, 0.25)",
+                  color: "#fff",
+                  padding: "9px 14px",
+                  borderRadius: "8px",
+                  fontSize: "16px",
+                }}
+              />
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                {(
+                  [
+                    { id: "all", label: `All (${accessoryHolds.length})` },
+                    { id: "held", label: `Active Holds (${activeHeldCount})` },
+                    { id: "expired", label: `Past Pickup (${pastPickupCount})` },
+                    { id: "completed", label: "Completed" },
+                    { id: "released", label: "Released" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setHoldsFilter(tab.id)}
+                    style={{
+                      background: holdsFilter === tab.id ? "rgba(197,160,89,0.2)" : "#0c0c0c",
+                      border: `1px solid ${holdsFilter === tab.id ? "#c5a059" : "rgba(255,255,255,0.12)"}`,
+                      color: holdsFilter === tab.id ? "#c5a059" : "#888",
+                      padding: "7px 12px",
+                      borderRadius: "8px",
+                      fontSize: "0.74rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredHolds.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "50px 20px", background: "#0c0c0c", borderRadius: "12px", border: "1px dashed #222" }}>
+                <p style={{ color: "#666", margin: 0, fontSize: "0.85rem" }}>
+                  No accessory lock-in holds match the current filter.
+                </p>
+              </div>
+            ) : (
+              filteredHolds.map((hold) => {
+                const isHeld = hold.status === "held";
+                const isPast = isHeld && isHoldPastPickup(hold.pickupDate, hold.pickupTime);
+                const waDigits = (hold.normalizedPhone || hold.phone || "").replace(/\D/g, "");
+                const itemSummary = (hold.items || [])
+                  .map((i) => `${i.quantity}x ${i.name}`)
+                  .join(", ");
+                const waText = `Hi ${hold.customerName}, your CAD CUTZ accessory hold (${hold.holdCode}) is reserved for you until ${hold.pickupDate} at ${hold.pickupTime}: ${itemSummary}. Payment is card or bank transfer only (no cash): ${HOLD_BANK_DETAILS.bankName} / ${HOLD_BANK_DETAILS.accountName} / ${HOLD_BANK_DETAILS.accountNumber}.`;
+
+                return (
+                  <div key={hold.id} className={`inbox-card ${isHeld ? "unread" : ""}`}>
+                    <div className="inbox-card-header" style={{ flexWrap: "wrap", gap: "10px" }}>
+                      <div style={{ flex: "1 1 260px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                          <h4 style={{ margin: 0, color: "#c5a059", fontSize: "1rem", fontWeight: 700 }}>
+                            {hold.customerName}
+                          </h4>
+                          <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "#fff", background: "rgba(197,160,89,0.16)", border: "1px solid rgba(197,160,89,0.4)", padding: "2px 8px", borderRadius: "20px" }}>
+                            {hold.holdCode}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: "0.62rem",
+                              fontWeight: 800,
+                              padding: "2px 8px",
+                              borderRadius: "20px",
+                              background:
+                                hold.status === "completed"
+                                  ? "rgba(34,197,94,0.16)"
+                                  : isPast
+                                  ? "rgba(239,68,68,0.16)"
+                                  : isHeld
+                                  ? "rgba(245,158,11,0.16)"
+                                  : "rgba(255,255,255,0.08)",
+                              color:
+                                hold.status === "completed"
+                                  ? "#22c55e"
+                                  : isPast
+                                  ? "#f87171"
+                                  : isHeld
+                                  ? "#fbbf24"
+                                  : "#888",
+                              border: `1px solid ${
+                                hold.status === "completed"
+                                  ? "rgba(34,197,94,0.4)"
+                                  : isPast
+                                  ? "rgba(239,68,68,0.4)"
+                                  : isHeld
+                                  ? "rgba(245,158,11,0.4)"
+                                  : "rgba(255,255,255,0.15)"
+                              }`,
+                            }}
+                          >
+                            {hold.status === "completed"
+                              ? "PAID & PICKED UP"
+                              : isPast
+                              ? "PAST PICKUP TIME"
+                              : isHeld
+                              ? "ACTIVE HOLD"
+                              : "RELEASED"}
+                          </span>
+                        </div>
+
+                        <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "#888", overflowWrap: "anywhere" }}>
+                          {hold.phone} • Pickup: <strong style={{ color: "#ddd" }}>{hold.pickupDate} @ {hold.pickupTime}</strong> • {hold.totalQuantity} units
+                          {typeof hold.estimatedTotal === "number" ? ` • ₦${hold.estimatedTotal.toLocaleString()}` : ""}
+                        </p>
+
+                        <div style={{ marginTop: "8px", padding: "8px 10px", background: "#080808", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.06)" }}>
+                          {(hold.items || []).map((it, idx) => (
+                            <div key={`${it.accessoryId}-${idx}`} style={{ fontSize: "0.8rem", color: "#ddd", padding: "2px 0" }}>
+                              • <strong style={{ color: "#c5a059" }}>{it.quantity}×</strong> {it.name}
+                            </div>
+                          ))}
+                          {hold.note && (
+                            <div style={{ marginTop: "6px", fontSize: "0.76rem", color: "#999", fontStyle: "italic" }}>
+                              Note: {hold.note}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "flex-start" }}>
+                        {isHeld && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updateDoc(doc(db, "accessory_holds", hold.id), {
+                                    status: "completed",
+                                    updatedAt: serverTimestamp(),
+                                  });
+                                  soundEffects.playSuccessChime();
+                                  toast.success(`Hold ${hold.holdCode} marked Paid & Picked Up!`);
+                                } catch (err) {
+                                  console.error(err);
+                                  toast.error("Failed to update hold status.");
+                                }
+                              }}
+                              style={{
+                                background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
+                                color: "#000",
+                                border: "none",
+                                padding: "7px 12px",
+                                borderRadius: "6px",
+                                fontSize: "0.7rem",
+                                fontWeight: 800,
+                                cursor: "pointer",
+                              }}
+                            >
+                              MARK PAID &amp; PICKED UP
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const confirmed = await modal.confirm({
+                                  title: "Release Hold?",
+                                  message: `Release reserved items for ${hold.customerName} (${hold.holdCode}) back to stock?`,
+                                  confirmText: "RELEASE",
+                                  isDestructive: true,
+                                });
+                                if (!confirmed) return;
+                                try {
+                                  await updateDoc(doc(db, "accessory_holds", hold.id), {
+                                    status: "released",
+                                    updatedAt: serverTimestamp(),
+                                  });
+                                  toast.info(`Hold ${hold.holdCode} released.`);
+                                } catch (err) {
+                                  console.error(err);
+                                  toast.error("Failed to release hold.");
+                                }
+                              }}
+                              style={{
+                                background: "transparent",
+                                border: "1px solid rgba(245, 158, 11, 0.45)",
+                                color: "#fbbf24",
+                                padding: "6px 12px",
+                                borderRadius: "6px",
+                                fontSize: "0.7rem",
+                                fontWeight: 800,
+                                cursor: "pointer",
+                              }}
+                            >
+                              RELEASE HOLD
+                            </button>
+                          </>
+                        )}
+
+                        {waDigits && (
+                          <a
+                            href={`https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "5px",
+                              background: "rgba(34, 197, 94, 0.14)",
+                              border: "1px solid rgba(34, 197, 94, 0.4)",
+                              color: "#22c55e",
+                              padding: "6px 12px",
+                              borderRadius: "6px",
+                              fontSize: "0.7rem",
+                              fontWeight: 800,
+                              textDecoration: "none",
+                            }}
+                          >
+                            <LuxuryIcon name="whatsapp" size={12} color="#22c55e" />
+                            WHATSAPP
+                          </a>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const confirmed = await modal.confirm({
+                              title: "Delete Hold Record?",
+                              message: `Permanently delete hold ${hold.holdCode} (${hold.customerName})?`,
+                              confirmText: "DELETE",
+                              isDestructive: true,
+                            });
+                            if (!confirmed) return;
+                            try {
+                              await deleteDoc(doc(db, "accessory_holds", hold.id));
+                              toast.info("Hold record deleted.");
+                            } catch (err) {
+                              console.error(err);
+                              toast.error("Failed to delete hold record.");
+                            }
+                          }}
+                          style={{
+                            background: "transparent",
+                            border: "1px solid rgba(239, 68, 68, 0.3)",
+                            color: "#ef4444",
+                            padding: "6px 10px",
+                            borderRadius: "6px",
+                            fontSize: "0.7rem",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          DELETE
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        );
+      })()}
 
       {/* --- QUICK WALK-IN MODAL --- */}
       {showWalkinModal && (
