@@ -822,6 +822,22 @@ const Accessories: React.FC = () => {
                       </button>
                     </div>
                   </div>
+                  <div
+                    style={{
+                      marginTop: "10px",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      background: "rgba(34, 197, 94, 0.1)",
+                      border: "1px solid rgba(34, 197, 94, 0.35)",
+                      color: "#ddd",
+                      fontSize: "0.78rem",
+                      lineHeight: 1.55,
+                    }}
+                  >
+                    <strong style={{ color: "#22c55e" }}>Already transferred?</strong> If you make payment by bank transfer, please send your transfer receipt with hold code{" "}
+                    <strong style={{ color: "#fff" }}>{confirmedHold.holdCode}</strong> to our official WhatsApp number{" "}
+                    <strong style={{ color: "#fff" }}>07047016150</strong> for confirmation.
+                  </div>
                   <p style={{ color: "#888", fontSize: "0.75rem", margin: "8px 0 0", lineHeight: 1.5 }}>
                     You can also pay by <strong style={{ color: "#ddd" }}>Card</strong> or{" "}
                     <strong style={{ color: "#ddd" }}>Bank Transfer</strong> in salon when picking up.
@@ -831,9 +847,9 @@ const Accessories: React.FC = () => {
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   <a
                     href={`https://wa.me/2347047016150?text=${encodeURIComponent(
-                      `Hello CAD CUTZ! I locked in items (${confirmedHold.holdCode}):\n` +
+                      `Hello CAD CUTZ! Hold Code: ${confirmedHold.holdCode}\n` +
                         confirmedHold.items.map((i) => `- ${i.quantity}x ${i.name}`).join("\n") +
-                        `\nName: ${confirmedHold.customerName}\nPhone: ${confirmedHold.phone}\nPickup: ${confirmedHold.pickupDate} @ ${confirmedHold.pickupTime}`
+                        `\nName: ${confirmedHold.customerName}\nPhone: ${confirmedHold.phone}\nPickup: ${confirmedHold.pickupDate} @ ${confirmedHold.pickupTime}\n(Attaching transfer receipt if paid via transfer)`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -852,7 +868,7 @@ const Accessories: React.FC = () => {
                     }}
                   >
                     <LuxuryIcon name="whatsapp" size={15} color="#000" />
-                    Send Lock-In to Salon WhatsApp
+                    Send Hold / Receipt on WhatsApp
                   </a>
                   <button
                     type="button"
