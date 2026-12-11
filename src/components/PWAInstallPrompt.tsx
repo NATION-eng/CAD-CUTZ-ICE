@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, startTransition } from "react";
 import { usePWAInstall } from "../hooks/usePWAInstall";
 import "./PWAInstallPrompt.css";
 
@@ -24,31 +24,39 @@ const PWAInstallPrompt: React.FC = () => {
     hasArmedRef.current = true;
 
     let interactionListenersAttached = false;
+    let showTimer: ReturnType<typeof setTimeout> | null = null;
 
     const show = () => {
-      // Final check before showing
-      if (sessionStorage.getItem(SESSION_KEY) === "1") return;
-      sessionStorage.setItem(SESSION_KEY, "1");
-      setVisible(true);
       cleanup();
+      if (sessionStorage.getItem(SESSION_KEY) === "1") return;
+      // Yield to browser paint first so touchstart/mousedown exits in <1ms (INP-safe)
+      showTimer = setTimeout(() => {
+        if (sessionStorage.getItem(SESSION_KEY) === "1") return;
+        sessionStorage.setItem(SESSION_KEY, "1");
+        startTransition(() => {
+          setVisible(true);
+        });
+      }, 0);
     };
 
     const cleanup = () => {
       if (interactionListenersAttached) {
         document.removeEventListener("touchstart", show);
         document.removeEventListener("mousedown", show);
+        interactionListenersAttached = false;
       }
     };
 
-    // Wait 2s after page load, then show on first interaction
+    // Wait 2s after page load, then show on first interaction without blocking INP
     const initTimer = setTimeout(() => {
       interactionListenersAttached = true;
       document.addEventListener("touchstart", show, { once: true, passive: true });
-      document.addEventListener("mousedown", show, { once: true });
+      document.addEventListener("mousedown", show, { once: true, passive: true });
     }, 2000);
 
     return () => {
       clearTimeout(initTimer);
+      if (showTimer) clearTimeout(showTimer);
       cleanup();
     };
   }, [isInstallable]);

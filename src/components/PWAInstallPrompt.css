@@ -4,11 +4,9 @@
 .pwa-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.72);
   z-index: 9998;
-  animation: pwaFadeIn 0.3s ease;
+  animation: pwaFadeIn 0.25s ease;
 }
 
 /* Bottom Sheet */
