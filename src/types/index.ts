@@ -39,6 +39,15 @@ export interface Booking {
   completedAt?: any;
   createdAt?: any;
   notes?: string;
+  isTeenAuth?: boolean;
+  authCode?: string;
+  authStatus?: "pending" | "verified" | "completed";
+  teenName?: string;
+  parentName?: string;
+  parentPhone?: string;
+  approvedStyle?: string;
+  paymentMethod?: "salon" | "transfer";
+  paymentVerified?: boolean;
 }
 
 export interface MessageItem {

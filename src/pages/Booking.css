@@ -497,6 +497,297 @@
 
 .bk-input:focus { border-color: #c5a059; box-shadow: 0 0 0 3px rgba(197,160,89,0.1); }
 .bk-textarea { resize: vertical; min-height: 80px; }
+.bk-select option { background: #141414; color: #fff; }
+
+/* Teen Parent Authorization Toggle & Panel */
+.bk-teen-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: rgba(197, 160, 89, 0.06);
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bk-teen-toggle.active {
+  background: linear-gradient(135deg, rgba(197, 160, 89, 0.92), rgba(244, 228, 188, 0.92));
+  border-color: #c5a059;
+  color: #000;
+}
+
+.bk-teen-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bk-teen-toggle-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.bk-teen-toggle.active .bk-teen-toggle-title {
+  color: #000;
+}
+
+.bk-teen-toggle-sub {
+  font-size: 0.74rem;
+  color: #999;
+  line-height: 1.4;
+}
+
+.bk-teen-toggle.active .bk-teen-toggle-sub {
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.bk-switch-pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #888;
+}
+
+.bk-teen-toggle.active .bk-switch-pill {
+  background: #000;
+  color: #c5a059;
+}
+
+.bk-teen-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(197, 160, 89, 0.05);
+  border: 1px solid rgba(197, 160, 89, 0.25);
+}
+
+.bk-payment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .bk-payment-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bk-pay-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ccc;
+  cursor: pointer;
+  min-height: 48px;
+  transition: all 0.2s ease;
+}
+
+.bk-pay-option strong {
+  font-size: 0.84rem;
+  color: #fff;
+}
+
+.bk-pay-option span {
+  font-size: 0.72rem;
+  color: #888;
+  line-height: 1.35;
+}
+
+.bk-pay-option.selected {
+  border-color: #c5a059;
+  background: rgba(197, 160, 89, 0.14);
+}
+
+.bk-pay-option.selected strong {
+  color: #f4e4bc;
+}
+
+.bk-pay-option.selected span {
+  color: #ddd;
+}
+
+/* Confirmed Teen Auth Card & Transfer Card */
+.bk-auth-card {
+  width: 100%;
+  background: radial-gradient(circle at top right, rgba(197, 160, 89, 0.16), #0d0d0d 72%);
+  border: 1.5px solid #c5a059;
+  border-radius: 18px;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bk-auth-card.verified {
+  border-color: #22c55e;
+  background: radial-gradient(circle at top right, rgba(34, 197, 94, 0.16), #0d0d0d 72%);
+}
+
+.bk-auth-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #c5a059;
+}
+
+.bk-auth-card.verified .bk-auth-badge {
+  color: #22c55e;
+}
+
+.bk-auth-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bk-auth-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px dashed rgba(197, 160, 89, 0.45);
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+
+.bk-auth-copy-btn {
+  background: #c5a059;
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.bk-auth-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #bbb;
+  line-height: 1.4;
+}
+
+.bk-transfer-card {
+  width: 100%;
+  background: #0d0d0d;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 16px;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.bk-transfer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #22c55e;
+}
+
+.bk-transfer-header strong {
+  font-size: 0.95rem;
+  color: #c5a059;
+}
+
+.bk-bank-box {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bk-bank-box > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+}
+
+.bk-bank-box span {
+  color: #777;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.bk-bank-box strong {
+  color: #fff;
+  text-align: right;
+  word-break: break-word;
+}
+
+.bk-bank-box strong.gold {
+  color: #c5a059;
+}
+
+.bk-transfer-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #bbb;
+  line-height: 1.5;
+}
+
+.bk-transfer-wa-btn {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #22c55e, #4ade80);
+  color: #000;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.76rem;
+  letter-spacing: 0.9px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  text-align: center;
+}
 
 .bk-field-hint {
   font-size: 0.72rem;

@@ -803,6 +803,175 @@
   text-align: center;
 }
 
+/* Queue Auth Lookup Bar & Teen Auth Badges */
+.queue-lookup-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.queue-lookup-input {
+  flex: 1;
+  min-width: 0;
+  background: #0c0c0c;
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 16px;
+  outline: none;
+  font-family: inherit;
+}
+
+.queue-lookup-input:focus {
+  border-color: #c5a059;
+  box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.14);
+}
+
+.queue-lookup-clear {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ddd;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 42px;
+}
+
+.booking-card.teen-auth-card {
+  border-color: rgba(197, 160, 89, 0.35);
+}
+
+.teen-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+.teen-auth-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #f4e4bc;
+  background: rgba(197, 160, 89, 0.18);
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+.teen-auth-pill.verified {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.teen-state-pill {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+.teen-state-pill.verified {
+  color: #22c55e;
+  background: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.teen-auth-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #080808;
+  border: 1px solid rgba(197, 160, 89, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.teen-info-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.74rem;
+}
+
+.teen-info-line span {
+  color: #777;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.teen-info-line strong {
+  color: #ddd;
+  overflow-wrap: anywhere;
+}
+
+.teen-info-line strong.gold {
+  color: #c5a059;
+}
+
+.teen-pay-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.teen-pay-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.teen-pay-badge.paid,
+.teen-pay-badge.salon {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.teen-pay-badge.pending {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.teen-mark-paid-btn {
+  background: #22c55e;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.teen-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
 .session-timer-box .timer-text {
   font-size: 1.15rem;
   font-weight: 800;
@@ -1221,15 +1390,17 @@
 
   .card-secondary-group {
     display: flex;
+    flex-wrap: wrap;
     width: 100%;
     gap: 8px;
   }
 
   .card-secondary-group button,
   .card-secondary-group a {
-    flex: 1;
+    flex: 1 1 70px;
     min-height: 40px;
     text-align: center;
     justify-content: center;
+    white-space: nowrap;
   }
 }

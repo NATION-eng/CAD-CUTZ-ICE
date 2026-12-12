@@ -40,6 +40,7 @@ import {
   isHoldPastPickup,
   type AccessoryHold,
 } from "../types/accessories";
+import { buildParentContactWhatsAppUrl } from "../data/teenAuth";
 
 // Helper to calculate exact date/time
 const parseTimeWithDate = (timeStr: string, dateStr: string) => {
@@ -128,6 +129,8 @@ const AdminDashboard: React.FC = () => {
   const [accessoryHolds, setAccessoryHolds] = useState<AccessoryHold[]>([]);
   const [holdsFilter, setHoldsFilter] = useState<"all" | "held" | "expired" | "completed" | "released">("all");
   const [holdsSearch, setHoldsSearch] = useState("");
+  const [queueSearch, setQueueSearch] = useState("");
+  const [teenOnlyFilter, setTeenOnlyFilter] = useState(false);
   const [commissionRate, setCommissionRate] = useState<number>(40); // 40% to barber, 60% to salon
   const [stats, setStats] = useState({
     revenue: 0,
@@ -626,6 +629,51 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
+  // Teen Auth & Queue Action Helpers
+  const handleAdvanceBookingStatus = (b: Booking) => {
+    const newStatus = b.status === "active" ? "in-chair" : "completed";
+    const updateData: Record<string, any> = { status: newStatus };
+
+    if (newStatus === "in-chair") {
+      updateData.sessionStartedAt = serverTimestamp();
+      if (b.isTeenAuth) {
+        updateData.authStatus = "verified";
+        updateData.authVerifiedAt = serverTimestamp();
+      }
+      soundEffects.playSuccessChime();
+      toast.success(
+        b.isTeenAuth && b.authCode
+          ? `Authenticated ${b.authCode} — ${b.teenName || b.customerName} is now in the chair!`
+          : `${b.customerName} is now in the chair!`
+      );
+    } else {
+      updateData.completedAt = serverTimestamp();
+      if (b.isTeenAuth) {
+        updateData.authStatus = "completed";
+      }
+      if (b.date && b.time) {
+        deleteDoc(doc(db, "slot_locks", `${b.date}_${b.time}`)).catch(() => {});
+      }
+      soundEffects.playSuccessChime();
+      toast.success(`Session completed & settled for ${b.customerName}!`);
+    }
+
+    updateDoc(doc(db, "queue", b.id), updateData).catch((err) => {
+      toast.error("Failed to update status: " + (err?.message || "Unknown error"));
+    });
+  };
+
+  const handleMarkTeenTransferPaid = (b: Booking) => {
+    updateDoc(doc(db, "queue", b.id), { paymentVerified: true })
+      .then(() => {
+        soundEffects.playSuccessChime();
+        toast.success(`Bank transfer marked PAID for ${b.teenName || b.customerName} (${b.authCode || ""}).`);
+      })
+      .catch((err) => {
+        toast.error("Could not update transfer status: " + (err?.message || "Unknown error"));
+      });
+  };
+
   // Derived KPI metrics
   const kpis = useMemo(() => {
     const inChairCount = bookings.filter((b) => b.status === "in-chair").length;
@@ -1055,141 +1103,276 @@ const AdminDashboard: React.FC = () => {
           <div className="admin-main-grid">
             {/* LEFT COLUMN: ACTIVE SESSIONS */}
             <div>
-              <div className="section-header-row">
-                <h3 className="section-headline">
-                  <LuxuryIcon name="chair" size={16} color="#c5a059" />
-                  Active Appointments ({bookings.length})
-                </h3>
-              </div>
+              {(() => {
+                const q = queueSearch.trim().toLowerCase();
+                const teenCount = bookings.filter((b) => b.isTeenAuth).length;
+                const visibleBookings = bookings.filter((b) => {
+                  if (teenOnlyFilter && !b.isTeenAuth) return false;
+                  if (!q) return true;
+                  return (
+                    (b.customerName || "").toLowerCase().includes(q) ||
+                    (b.teenName || "").toLowerCase().includes(q) ||
+                    (b.parentName || "").toLowerCase().includes(q) ||
+                    (b.parentPhone || "").toLowerCase().includes(q) ||
+                    (b.phone || "").toLowerCase().includes(q) ||
+                    (b.authCode || "").toLowerCase().includes(q) ||
+                    (b.approvedStyle || "").toLowerCase().includes(q) ||
+                    (b.service || "").toLowerCase().includes(q)
+                  );
+                });
 
-              <div className="bookings-grid">
-                {bookings.length === 0 ? (
-                  <div style={{ gridColumn: "1 / -1", padding: "50px 20px", textAlign: "center", border: "1px dashed #222", borderRadius: "12px", background: "#0c0c0c" }}>
-                    <div style={{ marginBottom: "12px" }}>
-                      <LuxuryIcon name="chair" size={32} color="#c5a059" />
-                    </div>
-                    <h4 className="serif" style={{ color: "#fff", fontSize: "1.2rem", margin: "0 0 6px" }}>All Chairs Available</h4>
-                    <p style={{ fontSize: "0.8rem", color: "#777", margin: "0 auto", maxWidth: "340px" }}>
-                      No active reservations queued for {selectedDate}. Use "+ QUICK WALK-IN" to seat an in-person guest.
-                    </p>
-                  </div>
-                ) : (
-                  bookings.map((b) => {
-                    const isInChair = b.status === "in-chair";
-
-                    return (
-                      <div
-                        key={b.id}
-                        className={`booking-card ${isInChair ? "in-chair" : ""}`}
-                      >
-                        <div>
-                          <div className="booking-card-top">
-                            <span className="time-slot-badge">
-                              <LuxuryIcon name="clock" size={12} color={isInChair ? "#22c55e" : "#c5a059"} />
-                              {b.time}
-                            </span>
-                            <span className="booking-price-tag">
-                              ₦{Number(b.price || 0).toLocaleString()}
-                            </span>
-                          </div>
-
-                          <h3 className="booking-client-name">{b.customerName}</h3>
-                          <p className="booking-service-title">{b.service}</p>
-
-                          <div className="booking-meta-row" style={{ marginTop: "8px" }}>
-                            {b.date && (
-                              <span>Date: <strong className="meta-artisan">{b.date}</strong></span>
-                            )}
-                            {b.artisan && (
-                              <span>Artisan: <strong className="meta-artisan">{b.artisan}</strong></span>
-                            )}
-                            {b.phone && b.phone !== "Walk-in Guest" && (
-                              <a href={`tel:${b.phone}`} className="meta-phone">
-                                <LuxuryIcon name="phone" size={11} color="#888" />
-                                {b.phone}
-                              </a>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* IN-CHAIR LIVE COUNTDOWN */}
-                        {isInChair && (
-                          <div className="session-timer-box">
-                            <span style={{ fontSize: "0.65rem", color: "#888", display: "block", letterSpacing: "1px", textTransform: "uppercase" }}>
-                              TIME REMAINING IN CHAIR
-                            </span>
-                            <SessionTimer
-                              startTime={b.sessionStartedAt}
-                              duration={b.duration}
-                              onTimeUp={() => {
-                                soundEffects.playSessionReadyAlert();
-                                toast.info(`Session for ${b.customerName} has reached allocated time.`);
-                              }}
-                            />
-                          </div>
-                        )}
-
-                        {/* CONTROLS */}
-                        <div className="card-actions-row">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const newStatus = b.status === "active" ? "in-chair" : "completed";
-                              const updateData: any = { status: newStatus };
-                              if (newStatus === "in-chair") {
-                                updateData.sessionStartedAt = serverTimestamp();
-                                soundEffects.playSuccessChime();
-                                toast.success(`${b.customerName} is now in the chair!`);
-                              } else {
-                                updateData.completedAt = serverTimestamp();
-                                if (b.date && b.time) {
-                                  deleteDoc(doc(db, "slot_locks", `${b.date}_${b.time}`)).catch(() => {});
-                                }
-                                soundEffects.playSuccessChime();
-                                toast.success(`Session completed & settled for ${b.customerName}!`);
-                              }
-                              updateDoc(doc(db, "queue", b.id), updateData);
-                            }}
-                            className="btn-primary-action"
-                          >
-                            <LuxuryIcon name={b.status === "active" ? "lightning" : "check"} size={13} color={isInChair ? "#fff" : "#000"} />
-                            {b.status === "active" ? "SEAT IN CHAIR" : "COMPLETE & SETTLE"}
-                          </button>
-
-                          <div className="card-secondary-group">
-                            <button
-                              type="button"
-                              onClick={() => handleDelaySession(b)}
-                              className="btn-secondary-action"
-                              title="Delay 15 Minutes"
-                            >
-                              +15m
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleMarkNoShow(b.id, b.customerName)}
-                              className="btn-secondary-action danger"
-                              title="Mark No-Show"
-                            >
-                              No-Show
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteBooking(b.id)}
-                              className="btn-secondary-action danger"
-                              title="Delete Record"
-                            >
-                              ✕
-                            </button>
-                          </div>
-                        </div>
+                return (
+                  <>
+                    <div className="section-header-row" style={{ flexWrap: "wrap", gap: "10px" }}>
+                      <h3 className="section-headline">
+                        <LuxuryIcon name="chair" size={16} color="#c5a059" />
+                        Active Appointments ({visibleBookings.length})
+                      </h3>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          onClick={() => setTeenOnlyFilter(false)}
+                          className={`date-preset-btn ${!teenOnlyFilter ? "active" : ""}`}
+                        >
+                          All ({bookings.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTeenOnlyFilter(true)}
+                          className={`date-preset-btn ${teenOnlyFilter ? "active" : ""}`}
+                        >
+                          🔐 Teen Auth ({teenCount})
+                        </button>
                       </div>
-                    );
-                  })
-                )}
-              </div>
+                    </div>
+
+                    {/* Quick Auth Code / Client Search Bar */}
+                    <div className="queue-lookup-bar">
+                      <input
+                        type="text"
+                        className="queue-lookup-input"
+                        placeholder="Lookup Auth Code (e.g. CAD-AUTH-...), teen or parent name..."
+                        value={queueSearch}
+                        onChange={(e) => setQueueSearch(e.target.value)}
+                      />
+                      {queueSearch.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => setQueueSearch("")}
+                          className="queue-lookup-clear"
+                          aria-label="Clear search"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="bookings-grid">
+                      {visibleBookings.length === 0 ? (
+                        <div style={{ gridColumn: "1 / -1", padding: "50px 20px", textAlign: "center", border: "1px dashed #222", borderRadius: "12px", background: "#0c0c0c" }}>
+                          <div style={{ marginBottom: "12px" }}>
+                            <LuxuryIcon name={q || teenOnlyFilter ? "search" : "chair"} size={32} color="#c5a059" />
+                          </div>
+                          <h4 className="serif" style={{ color: "#fff", fontSize: "1.2rem", margin: "0 0 6px" }}>
+                            {q || teenOnlyFilter ? "No Matching Appointments" : "All Chairs Available"}
+                          </h4>
+                          <p style={{ fontSize: "0.8rem", color: "#777", margin: "0 auto", maxWidth: "340px" }}>
+                            {q || teenOnlyFilter
+                              ? "No active booking matches that Teen Auth code or filter."
+                              : `No active reservations queued for ${selectedDate}. Use "+ QUICK WALK-IN" to seat an in-person guest.`}
+                          </p>
+                          {(q || teenOnlyFilter) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setQueueSearch("");
+                                setTeenOnlyFilter(false);
+                              }}
+                              className="date-preset-btn active"
+                              style={{ marginTop: "14px" }}
+                            >
+                              Show All Queue ({bookings.length})
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        visibleBookings.map((b) => {
+                          const isInChair = b.status === "in-chair";
+                          const isTeenVerified = Boolean(b.isTeenAuth && (b.authStatus === "verified" || isInChair));
+                          const parentContactUrl = b.isTeenAuth
+                            ? buildParentContactWhatsAppUrl(
+                                b.parentPhone || b.phone,
+                                isInChair
+                                  ? `Hello ${b.parentName || "Parent"}, ${b.teenName || b.customerName}'s haircut (${b.approvedStyle || b.service}) at CAD CUTZ is completed! Auth Code: ${b.authCode || ""}.`
+                                  : `Hello ${b.parentName || "Parent"}, quick check regarding ${b.teenName || b.customerName}'s Teen Auth appointment (${b.authCode || ""}) — Locked Style: ${b.approvedStyle || b.service}. Please confirm any change here.`
+                              )
+                            : null;
+
+                          return (
+                            <div
+                              key={b.id}
+                              className={`booking-card ${isInChair ? "in-chair" : ""} ${b.isTeenAuth ? "teen-auth-card" : ""}`}
+                            >
+                              <div>
+                                <div className="booking-card-top">
+                                  <span className="time-slot-badge">
+                                    <LuxuryIcon name="clock" size={12} color={isInChair ? "#22c55e" : "#c5a059"} />
+                                    {b.time}
+                                  </span>
+                                  <span className="booking-price-tag">
+                                    ₦{Number(b.price || 0).toLocaleString()}
+                                  </span>
+                                </div>
+
+                                {b.isTeenAuth && (
+                                  <div className="teen-badge-row">
+                                    <span className={`teen-auth-pill ${isTeenVerified ? "verified" : ""}`}>
+                                      🔐 {b.authCode || "TEEN AUTH"}
+                                    </span>
+                                    <span className={`teen-state-pill ${isTeenVerified ? "verified" : ""}`}>
+                                      {isTeenVerified ? "AUTHENTICATED ✓" : "PENDING CODE CHECK"}
+                                    </span>
+                                  </div>
+                                )}
+
+                                <h3 className="booking-client-name">
+                                  {b.isTeenAuth ? b.teenName || b.customerName : b.customerName}
+                                </h3>
+                                <p className="booking-service-title">{b.service}</p>
+
+                                {b.isTeenAuth && (
+                                  <div className="teen-auth-box">
+                                    {b.approvedStyle && (
+                                      <div className="teen-info-line">
+                                        <span>LOCKED STYLE:</span>
+                                        <strong className="gold">{b.approvedStyle}</strong>
+                                      </div>
+                                    )}
+                                    <div className="teen-info-line">
+                                      <span>PARENT:</span>
+                                      <strong>{b.parentName || "Parent"} ({b.parentPhone || b.phone})</strong>
+                                    </div>
+                                    <div className="teen-pay-row">
+                                      {b.paymentMethod === "transfer" ? (
+                                        b.paymentVerified ? (
+                                          <span className="teen-pay-badge paid">✅ BANK TRANSFER PAID</span>
+                                        ) : (
+                                          <>
+                                            <span className="teen-pay-badge pending">🏦 TRANSFER — CHECK WHATSAPP RECEIPT</span>
+                                            <button
+                                              type="button"
+                                              onClick={() => handleMarkTeenTransferPaid(b)}
+                                              className="teen-mark-paid-btn"
+                                            >
+                                              MARK PAID
+                                            </button>
+                                          </>
+                                        )
+                                      ) : (
+                                        <span className="teen-pay-badge salon">💵 PAY IN SALON (CASH / CARD / TRANSFER)</span>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div className="booking-meta-row" style={{ marginTop: "8px" }}>
+                                  {b.date && (
+                                    <span>Date: <strong className="meta-artisan">{b.date}</strong></span>
+                                  )}
+                                  {b.artisan && (
+                                    <span>Artisan: <strong className="meta-artisan">{b.artisan}</strong></span>
+                                  )}
+                                  {b.phone && b.phone !== "Walk-in Guest" && (
+                                    <a href={`tel:${b.phone}`} className="meta-phone">
+                                      <LuxuryIcon name="phone" size={11} color="#888" />
+                                      {b.phone}
+                                    </a>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* IN-CHAIR LIVE COUNTDOWN */}
+                              {isInChair && (
+                                <div className="session-timer-box">
+                                  <span style={{ fontSize: "0.65rem", color: "#888", display: "block", letterSpacing: "1px", textTransform: "uppercase" }}>
+                                    TIME REMAINING IN CHAIR
+                                  </span>
+                                  <SessionTimer
+                                    startTime={b.sessionStartedAt}
+                                    duration={b.duration}
+                                    onTimeUp={() => {
+                                      soundEffects.playSessionReadyAlert();
+                                      toast.info(`Session for ${b.customerName} has reached allocated time.`);
+                                    }}
+                                  />
+                                </div>
+                              )}
+
+                              {/* CONTROLS */}
+                              <div className="card-actions-row">
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdvanceBookingStatus(b)}
+                                  className="btn-primary-action"
+                                >
+                                  <LuxuryIcon name={b.status === "active" ? "lightning" : "check"} size={13} color={isInChair ? "#fff" : "#000"} />
+                                  {b.status === "active"
+                                    ? b.isTeenAuth && !isTeenVerified
+                                      ? "AUTHENTICATE & START CUT"
+                                      : "SEAT IN CHAIR"
+                                    : "COMPLETE & SETTLE"}
+                                </button>
+
+                                <div className="card-secondary-group">
+                                  {parentContactUrl && (
+                                    <a
+                                      href={parentContactUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="btn-secondary-action teen-wa-btn"
+                                      title={isInChair ? "Notify Parent Done" : "Message Parent on WhatsApp"}
+                                    >
+                                      <LuxuryIcon name="whatsapp" size={12} color="#22c55e" />
+                                      {isInChair ? "Notify Parent" : "Parent WA"}
+                                    </a>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDelaySession(b)}
+                                    className="btn-secondary-action"
+                                    title="Delay 15 Minutes"
+                                  >
+                                    +15m
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMarkNoShow(b.id, b.customerName)}
+                                    className="btn-secondary-action danger"
+                                    title="Mark No-Show"
+                                  >
+                                    No-Show
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteBooking(b.id)}
+                                    className="btn-secondary-action danger"
+                                    title="Delete Record"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
             </div>
 
             {/* RIGHT COLUMN: QUICK SETTLED OVERVIEW */}

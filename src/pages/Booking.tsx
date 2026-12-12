@@ -19,6 +19,16 @@ import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "../components/LuxuryIcon";
 import { AccessoriesSpotlight } from "../components/AccessoriesSpotlight";
 import { CORE_PACKAGES, EXTRA_SERVICES, type CorePackage } from "../data/packages";
+import { HOLD_BANK_DETAILS } from "../types/accessories";
+import { normalizePhone } from "../types/loyalty";
+import {
+  STANDARD_HAIRCUTS,
+  CUSTOM_STYLE_OPTION,
+  generateTeenAuthCode,
+  buildTeenReceiptWhatsAppUrl,
+  type TeenAuthStatus,
+  type TeenPaymentMethod,
+} from "../data/teenAuth";
 import "./Booking.css";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -98,6 +108,12 @@ const Booking: React.FC = () => {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  const [isTeenAuth, setIsTeenAuth] = useState(false);
+  const [teenName, setTeenName] = useState("");
+  const [selectedApprovedStyle, setSelectedApprovedStyle] = useState<string>(STANDARD_HAIRCUTS[0]);
+  const [customApprovedStyle, setCustomApprovedStyle] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<TeenPaymentMethod>("salon");
+  const [copiedAuthCode, setCopiedAuthCode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeBookingId, setActiveBookingId] = useState<string | null>(() =>
     localStorage.getItem("active_booking_id")
@@ -112,6 +128,15 @@ const Booking: React.FC = () => {
     time: string;
     date: string;
     status?: string;
+    isTeenAuth?: boolean;
+    authCode?: string;
+    authStatus?: TeenAuthStatus;
+    teenName?: string;
+    parentName?: string;
+    parentPhone?: string;
+    approvedStyle?: string;
+    paymentMethod?: TeenPaymentMethod;
+    paymentVerified?: boolean;
   } | null>(null);
 
   // Pre-select package or extra service if navigated from Services page
@@ -147,6 +172,15 @@ const Booking: React.FC = () => {
           time: d.time || "",
           date: d.date || "",
           status: d.status,
+          isTeenAuth: Boolean(d.isTeenAuth),
+          authCode: d.authCode || "",
+          authStatus: d.authStatus,
+          teenName: d.teenName || "",
+          parentName: d.parentName || "",
+          parentPhone: d.parentPhone || "",
+          approvedStyle: d.approvedStyle || "",
+          paymentMethod: d.paymentMethod,
+          paymentVerified: Boolean(d.paymentVerified),
         });
       } else {
         localStorage.removeItem("active_booking_id");
@@ -250,6 +284,11 @@ const Booking: React.FC = () => {
     );
   };
 
+  const resolvedApprovedStyle =
+    selectedApprovedStyle === CUSTOM_STYLE_OPTION
+      ? customApprovedStyle.trim()
+      : selectedApprovedStyle;
+
   const handleSubmit = useCallback(async () => {
     if (selectedDate < FIRST_BOOKING_DATE) {
       setSelectedTime("");
@@ -261,6 +300,10 @@ const Booking: React.FC = () => {
       return;
     }
     if (!selectedTime || !selectionSummary.hasSelection || !name.trim() || !phone.trim()) return;
+    if (isTeenAuth && (!teenName.trim() || !resolvedApprovedStyle)) {
+      toast.warning("Please enter your teen's name and select the approved hairstyle.");
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -296,6 +339,8 @@ const Booking: React.FC = () => {
 
       const lockDocRef = doc(db, "slot_locks", `${selectedDate}_${selectedTime}`);
       const newQueueRef = doc(collection(db, "queue"));
+      const generatedAuthCode = isTeenAuth ? generateTeenAuthCode() : "";
+      const bookingClientName = isTeenAuth ? teenName.trim() : name.trim();
 
       // Atomic transaction guarantees two clients cannot claim the same slot simultaneously
       await runTransaction(db, async (transaction) => {
@@ -312,7 +357,7 @@ const Booking: React.FC = () => {
         });
 
         transaction.set(newQueueRef, {
-          customerName: name.trim(),
+          customerName: bookingClientName,
           phone: phone.trim(),
           package: selectionSummary.serviceLabel,
           service: selectionSummary.serviceLabel,
@@ -326,6 +371,19 @@ const Booking: React.FC = () => {
           queuePosition,
           status: "active",
           createdAt: serverTimestamp(),
+          ...(isTeenAuth
+            ? {
+                isTeenAuth: true,
+                authCode: generatedAuthCode,
+                authStatus: "pending",
+                teenName: teenName.trim(),
+                parentName: name.trim(),
+                parentPhone: phone.trim(),
+                approvedStyle: resolvedApprovedStyle,
+                paymentMethod,
+                paymentVerified: false,
+              }
+            : {}),
         });
       });
 
@@ -336,47 +394,84 @@ const Booking: React.FC = () => {
       setConfirmedBooking({
         id: newQueueRef.id,
         queuePosition,
-        name: name.trim(),
+        name: bookingClientName,
         serviceLabel: selectionSummary.serviceLabel,
         price: selectionSummary.price,
         duration: selectionSummary.duration,
         time: selectedTime,
         date: selectedDate,
         status: "active",
+        ...(isTeenAuth
+          ? {
+              isTeenAuth: true,
+              authCode: generatedAuthCode,
+              authStatus: "pending",
+              teenName: teenName.trim(),
+              parentName: name.trim(),
+              parentPhone: phone.trim(),
+              approvedStyle: resolvedApprovedStyle,
+              paymentMethod,
+              paymentVerified: false,
+            }
+          : {}),
       });
 
       // ── Notify admin via WhatsApp ──
       const adminMsg = encodeURIComponent(
-        `🔔 *NEW QUEUE BOOKING*\n\n` +
-        `👤 *Client:* ${name.trim()}\n` +
-        `📱 *Phone:* ${phone.trim()}\n` +
-        `✂️ *Service:* ${selectionSummary.serviceLabel} (₦${selectionSummary.price.toLocaleString()})\n` +
-        `📅 *Date:* ${selectedDate} @ ${selectedTime}\n` +
-        `🔢 *Queue #:* ${queuePosition}\n` +
-        `📝 *Note:* ${note.trim() || "None"}\n\n` +
-        `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
+        isTeenAuth
+          ? `🔔 *NEW TEEN AUTH BOOKING*\n\n` +
+            `🔐 *Auth Code:* ${generatedAuthCode}\n` +
+            `👦 *Teen Client:* ${teenName.trim()}\n` +
+            `👤 *Parent:* ${name.trim()} (${phone.trim()})\n` +
+            `💈 *Locked Approved Style:* ${resolvedApprovedStyle}\n` +
+            `💳 *Payment:* ${paymentMethod === "transfer" ? "Parent Bank Transfer (Receipt via WhatsApp)" : "Pay in Salon (Cash / Card / Transfer)"}\n` +
+            `✂️ *Service:* ${selectionSummary.serviceLabel} (₦${selectionSummary.price.toLocaleString()})\n` +
+            `📅 *Date:* ${selectedDate} @ ${selectedTime}\n` +
+            `🔢 *Queue #:* ${queuePosition}\n` +
+            `📝 *Note:* ${note.trim() || "None"}\n\n` +
+            `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
+          : `🔔 *NEW QUEUE BOOKING*\n\n` +
+            `👤 *Client:* ${name.trim()}\n` +
+            `📱 *Phone:* ${phone.trim()}\n` +
+            `✂️ *Service:* ${selectionSummary.serviceLabel} (₦${selectionSummary.price.toLocaleString()})\n` +
+            `📅 *Date:* ${selectedDate} @ ${selectedTime}\n` +
+            `🔢 *Queue #:* ${queuePosition}\n` +
+            `📝 *Note:* ${note.trim() || "None"}\n\n` +
+            `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
       );
       window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${adminMsg}`, "_blank");
 
-      // ── WhatsApp confirmation to client ──
-      const cleanPhone = phone.trim().replace(/\D/g, "");
-      const intlPhone = cleanPhone.startsWith("0")
-        ? `234${cleanPhone.slice(1)}`
-        : cleanPhone;
-      const clientMsg = encodeURIComponent(
-        `✅ *CAD CUTZ — Queue Confirmed!*\n\n` +
-        `Hi ${name.trim()}! You've joined the queue.\n\n` +
-        `✂️ Service: *${selectionSummary.serviceLabel}*\n` +
-        `📅 Date: *${selectedDate}*\n` +
-        `⏰ Time: *${selectedTime}*\n` +
-        `🔢 Queue Position: *#${queuePosition}*\n` +
-        `💰 Price: *₦${selectionSummary.price.toLocaleString()}*\n\n` +
-        `📍 Cadcutz, Mgbaraja Junction, near Emmdav Frozen Food and Snooker hub and lounge, opposite Lifeway Christian Centre, RWXX+JP2 Rumu-Oparala, Port Harcourt, Rivers State, Nigeria\n` +
-        `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
-      );
-      setTimeout(() => {
-        window.open(`https://wa.me/${intlPhone}?text=${clientMsg}`, "_blank");
-      }, 1500);
+      // ── WhatsApp confirmation to client / parent ──
+      const intlPhone = normalizePhone(phone.trim());
+      if (intlPhone) {
+        const clientMsg = encodeURIComponent(
+          isTeenAuth
+            ? `✅ *CAD CUTZ — Teen Auth Booking Confirmed!*\n\n` +
+              `Hi ${name.trim()}, ${teenName.trim()}'s appointment is locked in.\n\n` +
+              `🔐 *Teen Auth Code (Single-Use):* *${generatedAuthCode}*\n` +
+              `_(Give this code to ${teenName.trim()} to present at the counter)_\n\n` +
+              `💈 *Locked Approved Style:* ${resolvedApprovedStyle}\n` +
+              `✂️ *Service:* ${selectionSummary.serviceLabel}\n` +
+              `📅 *Date & Time:* ${selectedDate} @ ${selectedTime}\n` +
+              `🔢 *Queue Position:* #${queuePosition}\n` +
+              `💰 *Price:* ₦${selectionSummary.price.toLocaleString()}\n` +
+              `💳 *Payment:* ${paymentMethod === "transfer" ? "Bank Transfer — Please send transfer receipt with code to WhatsApp 07047016150" : "Pay at Salon (Cash / Card / Transfer)"}\n\n` +
+              `📍 Cadcutz, Mgbaraja Junction, near Emmdav Frozen Food and Snooker hub and lounge, opposite Lifeway Christian Centre, RWXX+JP2 Rumu-Oparala, Port Harcourt, Rivers State, Nigeria\n` +
+              `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
+            : `✅ *CAD CUTZ — Queue Confirmed!*\n\n` +
+              `Hi ${name.trim()}! You've joined the queue.\n\n` +
+              `✂️ Service: *${selectionSummary.serviceLabel}*\n` +
+              `📅 Date: *${selectedDate}*\n` +
+              `⏰ Time: *${selectedTime}*\n` +
+              `🔢 Queue Position: *#${queuePosition}*\n` +
+              `💰 Price: *₦${selectionSummary.price.toLocaleString()}*\n\n` +
+              `📍 Cadcutz, Mgbaraja Junction, near Emmdav Frozen Food and Snooker hub and lounge, opposite Lifeway Christian Centre, RWXX+JP2 Rumu-Oparala, Port Harcourt, Rivers State, Nigeria\n` +
+              `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
+        );
+        setTimeout(() => {
+          window.open(`https://wa.me/${intlPhone}?text=${clientMsg}`, "_blank");
+        }, 1500);
+      }
     } catch (err: unknown) {
       if (err instanceof Error && err.message === "SLOT_TAKEN") {
         setSelectedTime("");
@@ -392,7 +487,21 @@ const Booking: React.FC = () => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [selectedDate, selectedTime, selectedPackage, chosenExtras, selectionSummary, name, phone, note, toast]);
+  }, [
+    selectedDate,
+    selectedTime,
+    selectedPackage,
+    chosenExtras,
+    selectionSummary,
+    name,
+    phone,
+    note,
+    isTeenAuth,
+    teenName,
+    resolvedApprovedStyle,
+    paymentMethod,
+    toast,
+  ]);
 
   const handleCancelBooking = useCallback(async () => {
     if (!activeBookingId || !confirmedBooking) return;
@@ -431,24 +540,151 @@ const Booking: React.FC = () => {
 
   // ── Confirmed Screen ────────────────────────────────────────────────────────
   if (confirmedBooking) {
-    const { queuePosition, name: cName, serviceLabel, price, duration, time: cTime, date: cDate, id, status } = confirmedBooking;
+    const {
+      queuePosition,
+      name: cName,
+      serviceLabel,
+      price,
+      duration,
+      time: cTime,
+      date: cDate,
+      id,
+      status,
+      isTeenAuth: cIsTeen,
+      authCode: cAuthCode,
+      authStatus: cAuthStatus,
+      teenName: cTeenName,
+      parentName: cParentName,
+      parentPhone: cParentPhone,
+      approvedStyle: cApprovedStyle,
+      paymentMethod: cPaymentMethod,
+      paymentVerified: cPaymentVerified,
+    } = confirmedBooking;
     const isInChair = status === "in-chair";
+    const isAuthVerified = cAuthStatus === "verified" || isInChair;
     const conciergeMsg = encodeURIComponent(
-      `Hello CAD CUTZ Concierge! I have a confirmed reservation for ${cName} on ${cDate} at ${cTime} (${serviceLabel}). Ref: #${id.substring(0, 6).toUpperCase()}`
+      cIsTeen && cAuthCode
+        ? `Hello CAD CUTZ Concierge! Parent inquiry for Teen Auth Booking ${cAuthCode} (${cTeenName || cName}) on ${cDate} at ${cTime} — Style: ${cApprovedStyle}. Ref: #${id.substring(0, 6).toUpperCase()}`
+        : `Hello CAD CUTZ Concierge! I have a confirmed reservation for ${cName} on ${cDate} at ${cTime} (${serviceLabel}). Ref: #${id.substring(0, 6).toUpperCase()}`
     );
+
+    const receiptUrl =
+      cIsTeen && cAuthCode
+        ? buildTeenReceiptWhatsAppUrl({
+            adminWhatsapp: ADMIN_WHATSAPP,
+            authCode: cAuthCode,
+            teenName: cTeenName || cName,
+            parentName: cParentName || "Parent",
+            parentPhone: cParentPhone || "",
+            approvedStyle: cApprovedStyle || serviceLabel,
+            serviceLabel,
+            price,
+            date: cDate,
+            time: cTime,
+          })
+        : "";
+
+    const handleCopyAuthCode = () => {
+      if (!cAuthCode) return;
+      navigator.clipboard
+        .writeText(cAuthCode)
+        .then(() => {
+          setCopiedAuthCode(true);
+          toast.success(`Copied ${cAuthCode}. Share this code with ${cTeenName || "your teen"}.`);
+          setTimeout(() => setCopiedAuthCode(false), 2500);
+        })
+        .catch(() => {
+          toast.info(`Auth Code: ${cAuthCode}`);
+        });
+    };
 
     return (
       <div className="bk-root">
         <div className="bk-confirmed">
-          <div className="bk-confirmed-icon">{isInChair ? "✂️" : "✅"}</div>
+          <div className="bk-confirmed-icon">{isInChair ? "✂️" : cIsTeen ? "🔐" : "✅"}</div>
           <h2 className="bk-confirmed-title">
-            {isInChair ? "You're In The Chair!" : "You're in the Queue!"}
+            {isInChair
+              ? cIsTeen
+                ? "Teen Authenticated & In Chair!"
+                : "You're In The Chair!"
+              : cIsTeen
+              ? "Teen Authorization Confirmed!"
+              : "You're in the Queue!"}
           </h2>
           <p className="bk-confirmed-sub">
             {isInChair
               ? "Your session is currently in progress."
+              : cIsTeen
+              ? "Give the single-use code below to your teen to present when they arrive at CAD CUTZ."
               : "Your booking pass is saved below. You can cancel anytime before you're seated."}
           </p>
+
+          {/* Teen Auth Code Spotlight */}
+          {cIsTeen && cAuthCode && (
+            <div className={`bk-auth-card ${isAuthVerified ? "verified" : ""}`}>
+              <div className="bk-auth-badge">
+                <LuxuryIcon name={isAuthVerified ? "check" : "shield"} size={13} color={isAuthVerified ? "#22c55e" : "#c5a059"} />
+                <span>
+                  {isAuthVerified ? "CODE AUTHENTICATED (SINGLE-USE USED)" : "TEEN AUTHENTICATION CODE (SINGLE-USE)"}
+                </span>
+              </div>
+
+              <div className="bk-auth-code-row">
+                <span className="bk-auth-code">{cAuthCode}</span>
+                <button
+                  type="button"
+                  onClick={handleCopyAuthCode}
+                  className="bk-auth-copy-btn"
+                >
+                  {copiedAuthCode ? "COPIED ✓" : "COPY CODE"}
+                </button>
+              </div>
+
+              <p className="bk-auth-note">
+                Locked Style for <strong>{cTeenName || cName}</strong>:{" "}
+                <strong style={{ color: "#c5a059" }}>{cApprovedStyle}</strong>
+              </p>
+            </div>
+          )}
+
+          {/* Transfer Instructions & Bank Account Card when Parent chooses Bank Transfer */}
+          {cIsTeen && cPaymentMethod === "transfer" && (
+            <div className={`bk-transfer-card ${cPaymentVerified ? "paid" : ""}`}>
+              <div className="bk-transfer-header">
+                <span>{cPaymentVerified ? "✅ BANK TRANSFER VERIFIED" : "🏦 PARENT BANK TRANSFER DETAILS"}</span>
+                <strong>₦{price.toLocaleString()}</strong>
+              </div>
+
+              {cPaymentVerified ? (
+                <p className="bk-transfer-desc">
+                  Payment has been verified by CAD CUTZ. {cTeenName || cName} does not need to bring cash.
+                </p>
+              ) : (
+                <>
+                  <div className="bk-bank-box">
+                    <div><span>BANK</span><strong>{HOLD_BANK_DETAILS.bankName}</strong></div>
+                    <div><span>ACCOUNT NAME</span><strong>{HOLD_BANK_DETAILS.accountName}</strong></div>
+                    <div><span>ACCOUNT NUMBER</span><strong className="gold">{HOLD_BANK_DETAILS.accountNumber}</strong></div>
+                  </div>
+                  <p className="bk-transfer-desc">
+                    After transferring <strong>₦{price.toLocaleString()}</strong>, send your payment receipt along with{" "}
+                    <strong>{cAuthCode}</strong> to our official WhatsApp (<strong>07047016150</strong>) so your teen can walk in cashless.
+                  </p>
+                  {receiptUrl && (
+                    <a
+                      href={receiptUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bk-transfer-wa-btn"
+                    >
+                      <LuxuryIcon name="whatsapp" size={16} color="#000" />
+                      SEND RECEIPT &amp; CODE ON WHATSAPP (07047016150)
+                    </a>
+                  )}
+                </>
+              )}
+            </div>
+          )}
 
           <div className="bk-ticket">
             <div className="bk-ticket-top">
@@ -459,8 +695,23 @@ const Booking: React.FC = () => {
             <div className="bk-ticket-queue-label">Your Queue Position</div>
 
             <div className="bk-ticket-grid">
-              <div><span className="bk-tl">CLIENT</span><span className="bk-tv">{cName}</span></div>
-              <div><span className="bk-tl">SERVICE</span><span className="bk-tv gold">{serviceLabel}</span></div>
+              <div><span className="bk-tl">{cIsTeen ? "TEEN CLIENT" : "CLIENT"}</span><span className="bk-tv">{cName}</span></div>
+              <div><span className="bk-tl">{cIsTeen ? "LOCKED STYLE" : "SERVICE"}</span><span className="bk-tv gold">{cIsTeen && cApprovedStyle ? `${cApprovedStyle} (${serviceLabel})` : serviceLabel}</span></div>
+              {cIsTeen && cParentName && (
+                <div><span className="bk-tl">PARENT GUARDIAN</span><span className="bk-tv">{cParentName}</span></div>
+              )}
+              {cIsTeen && (
+                <div>
+                  <span className="bk-tl">PAYMENT MODE</span>
+                  <span className={`bk-tv ${cPaymentVerified || cPaymentMethod === "salon" ? "green" : "gold"}`}>
+                    {cPaymentMethod === "transfer"
+                      ? cPaymentVerified
+                        ? "Transfer Verified"
+                        : "Transfer (Send Receipt)"
+                      : "Pay at Salon (Cash / Card / Transfer)"}
+                  </span>
+                </div>
+              )}
               <div><span className="bk-tl">DATE</span><span className="bk-tv">{cDate}</span></div>
               <div><span className="bk-tl">TIME</span><span className="bk-tv">{cTime}</span></div>
               <div><span className="bk-tl">PRICE</span><span className="bk-tv green">₦{price.toLocaleString()}</span></div>
@@ -732,12 +983,37 @@ const Booking: React.FC = () => {
             </p>
 
             <div className="bk-form">
+              {/* Parent Authorization Mode Toggle */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isTeenAuth}
+                onClick={() => {
+                  soundEffects.playSoftClick();
+                  setIsTeenAuth((prev) => !prev);
+                }}
+                className={`bk-teen-toggle ${isTeenAuth ? "active" : ""}`}
+              >
+                <div className="bk-teen-toggle-text">
+                  <div className="bk-teen-toggle-title">
+                    <LuxuryIcon name="shield" size={16} color={isTeenAuth ? "#000" : "#c5a059"} />
+                    <span>Booking for a Teen / Child (Send Alone with Auth Code)</span>
+                  </div>
+                  <span className="bk-teen-toggle-sub">
+                    Generate a single-use verification code, lock the approved hairstyle, and pay in salon or transfer ahead.
+                  </span>
+                </div>
+                <span className="bk-switch-pill">{isTeenAuth ? "ON" : "OFF"}</span>
+              </button>
+
               <div className="bk-field">
-                <label className="bk-label">Full Name *</label>
+                <label className="bk-label">
+                  {isTeenAuth ? "Parent / Guardian Full Name *" : "Full Name *"}
+                </label>
                 <input
                   className="bk-input"
                   type="text"
-                  placeholder="e.g. Emmanuel Okafor"
+                  placeholder={isTeenAuth ? "e.g. Mr. Chinedu Okafor" : "e.g. Emmanuel Okafor"}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
@@ -745,7 +1021,9 @@ const Booking: React.FC = () => {
               </div>
 
               <div className="bk-field">
-                <label className="bk-label">WhatsApp Phone Number *</label>
+                <label className="bk-label">
+                  {isTeenAuth ? "Parent WhatsApp Number *" : "WhatsApp Phone Number *"}
+                </label>
                 <input
                   className="bk-input"
                   type="tel"
@@ -754,7 +1032,92 @@ const Booking: React.FC = () => {
                   onChange={(e) => setPhone(e.target.value)}
                   autoComplete="tel"
                 />
+                {isTeenAuth && (
+                  <span className="bk-field-hint">
+                    <LuxuryIcon name="whatsapp" size={12} color="#22c55e" />
+                    Auth code &amp; any style-change approval checks are sent to this WhatsApp.
+                  </span>
+                )}
               </div>
+
+              {isTeenAuth && (
+                <div className="bk-teen-panel">
+                  <div className="bk-field">
+                    <label className="bk-label">Teen&apos;s Full Name *</label>
+                    <input
+                      className="bk-input"
+                      type="text"
+                      placeholder="e.g. David Okafor"
+                      value={teenName}
+                      onChange={(e) => setTeenName(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="bk-field">
+                    <label className="bk-label">Approved Haircut / Style *</label>
+                    <select
+                      className="bk-input bk-select"
+                      value={selectedApprovedStyle}
+                      onChange={(e) => setSelectedApprovedStyle(e.target.value)}
+                    >
+                      {STANDARD_HAIRCUTS.map((styleName) => (
+                        <option key={styleName} value={styleName}>
+                          {styleName}
+                        </option>
+                      ))}
+                      <option value={CUSTOM_STYLE_OPTION}>{CUSTOM_STYLE_OPTION}</option>
+                    </select>
+                    <span className="bk-field-hint">
+                      <LuxuryIcon name="shield" size={12} color="#c5a059" />
+                      <span style={{ color: "#c5a059" }}>
+                        Locked on your teen&apos;s ticket — barbers will only cut this style.
+                      </span>
+                    </span>
+                  </div>
+
+                  {selectedApprovedStyle === CUSTOM_STYLE_OPTION && (
+                    <div className="bk-field">
+                      <label className="bk-label">Specify Custom Approved Style *</label>
+                      <input
+                        className="bk-input"
+                        type="text"
+                        placeholder="e.g. Low fade with sponge curls, no dye"
+                        value={customApprovedStyle}
+                        onChange={(e) => setCustomApprovedStyle(e.target.value)}
+                      />
+                    </div>
+                  )}
+
+                  <div className="bk-field">
+                    <label className="bk-label">Payment Method (Cash or Bank Transfer) *</label>
+                    <div className="bk-payment-grid">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEffects.playSoftClick();
+                          setPaymentMethod("salon");
+                        }}
+                        className={`bk-pay-option ${paymentMethod === "salon" ? "selected" : ""}`}
+                      >
+                        <strong>Pay at Salon</strong>
+                        <span>Teen pays on arrival (Cash, Card, or Transfer accepted)</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEffects.playSoftClick();
+                          setPaymentMethod("transfer");
+                        }}
+                        className={`bk-pay-option ${paymentMethod === "transfer" ? "selected" : ""}`}
+                      >
+                        <strong>Parent Bank Transfer</strong>
+                        <span>Transfer now &amp; send receipt + code to WhatsApp (07047016150)</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="bk-field">
                 <label className="bk-label">Special Request <span style={{ color: "#666" }}>(optional)</span></label>
@@ -771,6 +1134,13 @@ const Booking: React.FC = () => {
             {/* Summary */}
             <div className="bk-summary">
               <div className="bk-summary-row"><span>Service</span><span>{selectionSummary.serviceLabel}</span></div>
+              {isTeenAuth && (
+                <>
+                  <div className="bk-summary-row"><span>Teen Client</span><span>{teenName.trim() || "—"}</span></div>
+                  <div className="bk-summary-row"><span>Locked Style</span><span style={{ color: "#c5a059" }}>{resolvedApprovedStyle || "—"}</span></div>
+                  <div className="bk-summary-row"><span>Payment Mode</span><span>{paymentMethod === "transfer" ? "Parent Bank Transfer" : "Pay at Salon (Cash / Card / Transfer)"}</span></div>
+                </>
+              )}
               <div className="bk-summary-row"><span>Date & Time</span><span>{selectedDate} @ {selectedTime}</span></div>
               <div className="bk-summary-row"><span>Duration</span><span>~{selectionSummary.duration} min</span></div>
               <div className="bk-summary-row bk-summary-total"><span>Total</span><span>₦{selectionSummary.price.toLocaleString()}</span></div>
@@ -780,13 +1150,18 @@ const Booking: React.FC = () => {
               <button className="bk-btn-outline" onClick={() => setStep(2)}>← BACK</button>
               <button
                 className="bk-btn-gold"
-                disabled={!name.trim() || !phone.trim() || isSubmitting}
+                disabled={
+                  !name.trim() ||
+                  !phone.trim() ||
+                  (isTeenAuth && (!teenName.trim() || !resolvedApprovedStyle)) ||
+                  isSubmitting
+                }
                 onClick={handleSubmit}
               >
                 {isSubmitting ? (
                   <><span className="bk-spinner" /> JOINING QUEUE...</>
                 ) : (
-                  <>✂️ JOIN THE QUEUE</>
+                  <>{isTeenAuth ? "🔐 GENERATE AUTH CODE & BOOK" : "✂️ JOIN THE QUEUE"}</>
                 )}
               </button>
             </div>
