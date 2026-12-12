@@ -183,34 +183,52 @@ const Contact: React.FC = () => {
                   </a>
                 </div>
                 <div>
-                  <div style={{ color: "#c5a059", fontSize: "0.72rem", letterSpacing: "1.5px", fontWeight: 700, marginBottom: "6px" }}>
+                  <div style={{ color: "#c5a059", fontSize: "0.72rem", letterSpacing: "1.5px", fontWeight: 700, marginBottom: "8px" }}>
                     OFFICIAL SOCIALS
                   </div>
-                  <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                    <a
-                      href="https://www.instagram.com/officialcadcutz?cnvx=Nm0zdmI0MjF4N3Z4&utm_source=qr"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: "#ddd", fontSize: "0.84rem", fontWeight: 700, textDecoration: "none" }}
-                    >
-                      Instagram
-                    </a>
-                    <a
-                      href="https://www.tiktok.com/@officialcadcutz?_r=1&_t=ZS-9C3PD1Ub0Ra"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: "#ddd", fontSize: "0.84rem", fontWeight: 700, textDecoration: "none" }}
-                    >
-                      TikTok
-                    </a>
-                    <a
-                      href="https://x.com/officialcadcutz?s=11"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: "#ddd", fontSize: "0.84rem", fontWeight: 700, textDecoration: "none" }}
-                    >
-                      X (Twitter)
-                    </a>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    {(
+                      [
+                        {
+                          label: "Instagram",
+                          icon: "instagram",
+                          href: "https://www.instagram.com/officialcadcutz?cnvx=Nm0zdmI0MjF4N3Z4&utm_source=qr",
+                        },
+                        {
+                          label: "TikTok",
+                          icon: "tiktok",
+                          href: "https://www.tiktok.com/@officialcadcutz?_r=1&_t=ZS-9C3PD1Ub0Ra",
+                        },
+                        {
+                          label: "X (Twitter)",
+                          icon: "x",
+                          href: "https://x.com/officialcadcutz?s=11",
+                        },
+                      ] as const
+                    ).map((social) => (
+                      <a
+                        key={social.label}
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "7px",
+                          padding: "7px 12px",
+                          borderRadius: "20px",
+                          border: "1px solid rgba(197, 160, 89, 0.32)",
+                          background: "rgba(197, 160, 89, 0.08)",
+                          color: "#eee",
+                          fontSize: "0.82rem",
+                          fontWeight: 700,
+                          textDecoration: "none",
+                        }}
+                      >
+                        <LuxuryIcon name={social.icon} size={15} color="#c5a059" />
+                        <span>{social.label}</span>
+                      </a>
+                    ))}
                   </div>
                 </div>
               </div>

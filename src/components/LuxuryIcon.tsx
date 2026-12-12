@@ -33,7 +33,10 @@ export type IconName =
   | "scalp-wash"
   | "hair-tinting"
   | "kids-cut"
-  | "dreadlock-care";
+  | "dreadlock-care"
+  | "instagram"
+  | "tiktok"
+  | "x";
 
 interface LuxuryIconProps {
   name: IconName;
@@ -385,6 +388,29 @@ export const LuxuryIcon: React.FC<LuxuryIconProps> = ({
           <rect x="15.5" y="7" width="3" height="13" rx="1.5" fill="rgba(197, 160, 89, 0.2)" />
           {/* Twist texture grooves */}
           <path d="M5.8 11l2.4 1.2M5.8 15l2.4 1.2M10.8 10.5l2.4 1.2M10.8 14.8l2.4 1.2M15.8 11l2.4 1.2M15.8 15l2.4 1.2" />
+        </svg>
+      );
+
+    case "instagram":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+      );
+
+    case "tiktok":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+        </svg>
+      );
+
+    case "x":
+      return (
+        <svg viewBox="0 0 24 24" style={{ ...iconStyle, fill: color, stroke: "none" }} className={className}>
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
         </svg>
       );
 
