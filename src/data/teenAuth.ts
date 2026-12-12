@@ -18,6 +18,20 @@ export const STANDARD_HAIRCUTS = [
 
 export const CUSTOM_STYLE_OPTION = "Custom Style (Specify Below)";
 
+const HAIRCUT_EXTRA_IDS = new Set(["barbing-texturising", "kids-cut"]);
+
+/**
+ * Returns true when the Step 2 selection includes a haircut package or barbing add-on,
+ * so Teen Auth asks for a specific haircut style only when a cut is actually booked.
+ */
+export function bookingIncludesHaircut(
+  selectedPackage: string,
+  selectedExtraIds: string[]
+): boolean {
+  if (Boolean(selectedPackage)) return true;
+  return selectedExtraIds.some((id) => HAIRCUT_EXTRA_IDS.has(id));
+}
+
 const AUTH_CHARSET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 /**
@@ -38,19 +52,22 @@ export function buildTeenReceiptWhatsAppUrl(params: {
   teenName: string;
   parentName: string;
   parentPhone: string;
-  approvedStyle: string;
+  approvedStyle?: string;
   serviceLabel: string;
   price: number;
   date: string;
   time: string;
 }): string {
+  const styleLine = params.approvedStyle
+    ? `💈 *Locked Haircut Style:* ${params.approvedStyle}\n`
+    : "";
   const text =
     `🔐 *CAD CUTZ — Teen Auth Transfer Evidence*\n\n` +
     `🎫 *Auth Code:* ${params.authCode}\n` +
     `👦 *Teen Client:* ${params.teenName}\n` +
     `👤 *Parent:* ${params.parentName} (${params.parentPhone})\n` +
-    `💈 *Locked Approved Style:* ${params.approvedStyle}\n` +
-    `✂️ *Service:* ${params.serviceLabel}\n` +
+    styleLine +
+    `✂️ *Authorized Service:* ${params.serviceLabel}\n` +
     `📅 *Slot:* ${params.date} @ ${params.time}\n` +
     `💰 *Amount Paid:* ₦${params.price.toLocaleString()}\n\n` +
     `_(Attaching bank transfer receipt screenshot below for verification)_`;

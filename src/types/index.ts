@@ -38,6 +38,7 @@ export interface Booking {
   sessionStartedAt?: any;
   completedAt?: any;
   createdAt?: any;
+  note?: string;
   notes?: string;
   isTeenAuth?: boolean;
   authCode?: string;

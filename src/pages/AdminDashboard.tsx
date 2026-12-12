@@ -1203,8 +1203,8 @@ const AdminDashboard: React.FC = () => {
                             ? buildParentContactWhatsAppUrl(
                                 b.parentPhone || b.phone,
                                 isInChair
-                                  ? `Hello ${b.parentName || "Parent"}, ${b.teenName || b.customerName}'s haircut (${b.approvedStyle || b.service}) at CAD CUTZ is completed! Auth Code: ${b.authCode || ""}.`
-                                  : `Hello ${b.parentName || "Parent"}, quick check regarding ${b.teenName || b.customerName}'s Teen Auth appointment (${b.authCode || ""}) — Locked Style: ${b.approvedStyle || b.service}. Please confirm any change here.`
+                                  ? `Hello ${b.parentName || "Parent"}, ${b.teenName || b.customerName}'s ${b.approvedStyle ? `haircut (${b.approvedStyle})` : b.service} at CAD CUTZ is completed! Auth Code: ${b.authCode || ""}.`
+                                  : `Hello ${b.parentName || "Parent"}, quick check regarding ${b.teenName || b.customerName}'s Teen Auth appointment (${b.authCode || ""}) — Authorized: ${b.approvedStyle ? `${b.approvedStyle} (${b.service})` : b.service}. Please confirm any change here.`
                               )
                             : null;
 
@@ -1242,16 +1242,20 @@ const AdminDashboard: React.FC = () => {
 
                                 {b.isTeenAuth && (
                                   <div className="teen-auth-box">
-                                    {b.approvedStyle && (
-                                      <div className="teen-info-line">
-                                        <span>LOCKED STYLE:</span>
-                                        <strong className="gold">{b.approvedStyle}</strong>
-                                      </div>
-                                    )}
+                                    <div className="teen-info-line">
+                                      <span>{b.approvedStyle ? "LOCKED HAIRCUT:" : "AUTHORIZED SERVICE:"}</span>
+                                      <strong className="gold">{b.approvedStyle || b.service}</strong>
+                                    </div>
                                     <div className="teen-info-line">
                                       <span>PARENT:</span>
                                       <strong>{b.parentName || "Parent"} ({b.parentPhone || b.phone})</strong>
                                     </div>
+                                    {(b.note || b.notes) && (
+                                      <div className="teen-info-line">
+                                        <span>INSTRUCTION:</span>
+                                        <strong>{b.note || b.notes}</strong>
+                                      </div>
+                                    )}
                                     <div className="teen-pay-row">
                                       {b.paymentMethod === "transfer" ? (
                                         b.paymentVerified ? (

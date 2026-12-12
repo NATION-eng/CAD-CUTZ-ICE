@@ -24,6 +24,7 @@ import { normalizePhone } from "../types/loyalty";
 import {
   STANDARD_HAIRCUTS,
   CUSTOM_STYLE_OPTION,
+  bookingIncludesHaircut,
   generateTeenAuthCode,
   buildTeenReceiptWhatsAppUrl,
   type TeenAuthStatus,
@@ -284,10 +285,16 @@ const Booking: React.FC = () => {
     );
   };
 
-  const resolvedApprovedStyle =
-    selectedApprovedStyle === CUSTOM_STYLE_OPTION
+  const includesHaircut = useMemo(
+    () => bookingIncludesHaircut(selectedPackage, selectedExtras),
+    [selectedPackage, selectedExtras]
+  );
+
+  const resolvedApprovedStyle = includesHaircut
+    ? selectedApprovedStyle === CUSTOM_STYLE_OPTION
       ? customApprovedStyle.trim()
-      : selectedApprovedStyle;
+      : selectedApprovedStyle
+    : "";
 
   const handleSubmit = useCallback(async () => {
     if (selectedDate < FIRST_BOOKING_DATE) {
@@ -300,8 +307,12 @@ const Booking: React.FC = () => {
       return;
     }
     if (!selectedTime || !selectionSummary.hasSelection || !name.trim() || !phone.trim()) return;
-    if (isTeenAuth && (!teenName.trim() || !resolvedApprovedStyle)) {
-      toast.warning("Please enter your teen's name and select the approved hairstyle.");
+    if (isTeenAuth && (!teenName.trim() || (includesHaircut && !resolvedApprovedStyle))) {
+      toast.warning(
+        includesHaircut
+          ? "Please enter your teen's name and select the approved hairstyle."
+          : "Please enter your teen's full name."
+      );
       return;
     }
     setIsSubmitting(true);
@@ -417,15 +428,18 @@ const Booking: React.FC = () => {
       });
 
       // ── Notify admin via WhatsApp ──
+      const styleWaLine = resolvedApprovedStyle
+        ? `💈 *Locked Haircut Style:* ${resolvedApprovedStyle}\n`
+        : "";
       const adminMsg = encodeURIComponent(
         isTeenAuth
           ? `🔔 *NEW TEEN AUTH BOOKING*\n\n` +
             `🔐 *Auth Code:* ${generatedAuthCode}\n` +
             `👦 *Teen Client:* ${teenName.trim()}\n` +
             `👤 *Parent:* ${name.trim()} (${phone.trim()})\n` +
-            `💈 *Locked Approved Style:* ${resolvedApprovedStyle}\n` +
+            styleWaLine +
             `💳 *Payment:* ${paymentMethod === "transfer" ? "Parent Bank Transfer (Receipt via WhatsApp)" : "Pay in Salon (Cash / Card / Transfer)"}\n` +
-            `✂️ *Service:* ${selectionSummary.serviceLabel} (₦${selectionSummary.price.toLocaleString()})\n` +
+            `✂️ *Authorized Service:* ${selectionSummary.serviceLabel} (₦${selectionSummary.price.toLocaleString()})\n` +
             `📅 *Date:* ${selectedDate} @ ${selectedTime}\n` +
             `🔢 *Queue #:* ${queuePosition}\n` +
             `📝 *Note:* ${note.trim() || "None"}\n\n` +
@@ -450,8 +464,8 @@ const Booking: React.FC = () => {
               `Hi ${name.trim()}, ${teenName.trim()}'s appointment is locked in.\n\n` +
               `🔐 *Teen Auth Code (Single-Use):* *${generatedAuthCode}*\n` +
               `_(Give this code to ${teenName.trim()} to present at the counter)_\n\n` +
-              `💈 *Locked Approved Style:* ${resolvedApprovedStyle}\n` +
-              `✂️ *Service:* ${selectionSummary.serviceLabel}\n` +
+              styleWaLine +
+              `✂️ *Authorized Service:* ${selectionSummary.serviceLabel}\n` +
               `📅 *Date & Time:* ${selectedDate} @ ${selectedTime}\n` +
               `🔢 *Queue Position:* #${queuePosition}\n` +
               `💰 *Price:* ₦${selectionSummary.price.toLocaleString()}\n` +
@@ -498,6 +512,7 @@ const Booking: React.FC = () => {
     note,
     isTeenAuth,
     teenName,
+    includesHaircut,
     resolvedApprovedStyle,
     paymentMethod,
     toast,
@@ -564,7 +579,7 @@ const Booking: React.FC = () => {
     const isAuthVerified = cAuthStatus === "verified" || isInChair;
     const conciergeMsg = encodeURIComponent(
       cIsTeen && cAuthCode
-        ? `Hello CAD CUTZ Concierge! Parent inquiry for Teen Auth Booking ${cAuthCode} (${cTeenName || cName}) on ${cDate} at ${cTime} — Style: ${cApprovedStyle}. Ref: #${id.substring(0, 6).toUpperCase()}`
+        ? `Hello CAD CUTZ Concierge! Parent inquiry for Teen Auth Booking ${cAuthCode} (${cTeenName || cName}) on ${cDate} at ${cTime} — Authorized: ${cApprovedStyle ? `${cApprovedStyle} (${serviceLabel})` : serviceLabel}. Ref: #${id.substring(0, 6).toUpperCase()}`
         : `Hello CAD CUTZ Concierge! I have a confirmed reservation for ${cName} on ${cDate} at ${cTime} (${serviceLabel}). Ref: #${id.substring(0, 6).toUpperCase()}`
     );
 
@@ -576,7 +591,7 @@ const Booking: React.FC = () => {
             teenName: cTeenName || cName,
             parentName: cParentName || "Parent",
             parentPhone: cParentPhone || "",
-            approvedStyle: cApprovedStyle || serviceLabel,
+            approvedStyle: cApprovedStyle,
             serviceLabel,
             price,
             date: cDate,
@@ -641,8 +656,17 @@ const Booking: React.FC = () => {
               </div>
 
               <p className="bk-auth-note">
-                Locked Style for <strong>{cTeenName || cName}</strong>:{" "}
-                <strong style={{ color: "#c5a059" }}>{cApprovedStyle}</strong>
+                {cApprovedStyle ? (
+                  <>
+                    Locked Haircut for <strong>{cTeenName || cName}</strong>:{" "}
+                    <strong style={{ color: "#c5a059" }}>{cApprovedStyle}</strong> ({serviceLabel})
+                  </>
+                ) : (
+                  <>
+                    Authorized Service for <strong>{cTeenName || cName}</strong>:{" "}
+                    <strong style={{ color: "#c5a059" }}>{serviceLabel}</strong>
+                  </>
+                )}
               </p>
             </div>
           )}
@@ -696,7 +720,12 @@ const Booking: React.FC = () => {
 
             <div className="bk-ticket-grid">
               <div><span className="bk-tl">{cIsTeen ? "TEEN CLIENT" : "CLIENT"}</span><span className="bk-tv">{cName}</span></div>
-              <div><span className="bk-tl">{cIsTeen ? "LOCKED STYLE" : "SERVICE"}</span><span className="bk-tv gold">{cIsTeen && cApprovedStyle ? `${cApprovedStyle} (${serviceLabel})` : serviceLabel}</span></div>
+              <div>
+                <span className="bk-tl">
+                  {cIsTeen ? (cApprovedStyle ? "LOCKED STYLE & SERVICE" : "AUTHORIZED SERVICE") : "SERVICE"}
+                </span>
+                <span className="bk-tv gold">{cIsTeen && cApprovedStyle ? `${cApprovedStyle} (${serviceLabel})` : serviceLabel}</span>
+              </div>
               {cIsTeen && cParentName && (
                 <div><span className="bk-tl">PARENT GUARDIAN</span><span className="bk-tv">{cParentName}</span></div>
               )}
@@ -1000,7 +1029,7 @@ const Booking: React.FC = () => {
                     <span>Booking for a Teen / Child (Send Alone with Auth Code)</span>
                   </div>
                   <span className="bk-teen-toggle-sub">
-                    Generate a single-use verification code, lock the approved hairstyle, and pay in salon or transfer ahead.
+                    Generate a single-use verification code, lock in the approved service/style, and pay in salon or transfer ahead.
                   </span>
                 </div>
                 <span className="bk-switch-pill">{isTeenAuth ? "ON" : "OFF"}</span>
@@ -1035,7 +1064,7 @@ const Booking: React.FC = () => {
                 {isTeenAuth && (
                   <span className="bk-field-hint">
                     <LuxuryIcon name="whatsapp" size={12} color="#22c55e" />
-                    Auth code &amp; any style-change approval checks are sent to this WhatsApp.
+                    Auth code &amp; any service or style approval checks are sent to this WhatsApp.
                   </span>
                 )}
               </div>
@@ -1053,38 +1082,53 @@ const Booking: React.FC = () => {
                     />
                   </div>
 
-                  <div className="bk-field">
-                    <label className="bk-label">Approved Haircut / Style *</label>
-                    <select
-                      className="bk-input bk-select"
-                      value={selectedApprovedStyle}
-                      onChange={(e) => setSelectedApprovedStyle(e.target.value)}
-                    >
-                      {STANDARD_HAIRCUTS.map((styleName) => (
-                        <option key={styleName} value={styleName}>
-                          {styleName}
-                        </option>
-                      ))}
-                      <option value={CUSTOM_STYLE_OPTION}>{CUSTOM_STYLE_OPTION}</option>
-                    </select>
-                    <span className="bk-field-hint">
-                      <LuxuryIcon name="shield" size={12} color="#c5a059" />
-                      <span style={{ color: "#c5a059" }}>
-                        Locked on your teen&apos;s ticket — barbers will only cut this style.
-                      </span>
-                    </span>
-                  </div>
+                  {includesHaircut ? (
+                    <>
+                      <div className="bk-field">
+                        <label className="bk-label">Approved Haircut / Style *</label>
+                        <select
+                          className="bk-input bk-select"
+                          value={selectedApprovedStyle}
+                          onChange={(e) => setSelectedApprovedStyle(e.target.value)}
+                        >
+                          {STANDARD_HAIRCUTS.map((styleName) => (
+                            <option key={styleName} value={styleName}>
+                              {styleName}
+                            </option>
+                          ))}
+                          <option value={CUSTOM_STYLE_OPTION}>{CUSTOM_STYLE_OPTION}</option>
+                        </select>
+                        <span className="bk-field-hint">
+                          <LuxuryIcon name="shield" size={12} color="#c5a059" />
+                          <span style={{ color: "#c5a059" }}>
+                            Locked on your teen&apos;s ticket — barbers will only cut this style.
+                          </span>
+                        </span>
+                      </div>
 
-                  {selectedApprovedStyle === CUSTOM_STYLE_OPTION && (
-                    <div className="bk-field">
-                      <label className="bk-label">Specify Custom Approved Style *</label>
-                      <input
-                        className="bk-input"
-                        type="text"
-                        placeholder="e.g. Low fade with sponge curls, no dye"
-                        value={customApprovedStyle}
-                        onChange={(e) => setCustomApprovedStyle(e.target.value)}
-                      />
+                      {selectedApprovedStyle === CUSTOM_STYLE_OPTION && (
+                        <div className="bk-field">
+                          <label className="bk-label">Specify Custom Approved Style *</label>
+                          <input
+                            className="bk-input"
+                            type="text"
+                            placeholder="e.g. Low fade with sponge curls, no dye"
+                            value={customApprovedStyle}
+                            onChange={(e) => setCustomApprovedStyle(e.target.value)}
+                          />
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="bk-locked-service-box">
+                      <div className="bk-locked-service-top">
+                        <LuxuryIcon name="shield" size={14} color="#c5a059" />
+                        <span>LOCKED AUTHORIZED SERVICE</span>
+                      </div>
+                      <strong>{selectionSummary.serviceLabel}</strong>
+                      <p>
+                        Automatically locked from your booking cart — staff will only perform this approved service unless confirmed with you.
+                      </p>
                     </div>
                   )}
 
@@ -1120,10 +1164,17 @@ const Booking: React.FC = () => {
               )}
 
               <div className="bk-field">
-                <label className="bk-label">Special Request <span style={{ color: "#666" }}>(optional)</span></label>
+                <label className="bk-label">
+                  {isTeenAuth ? "Parent Instructions / Special Request " : "Special Request "}
+                  <span style={{ color: "#666" }}>(optional)</span>
+                </label>
                 <textarea
                   className="bk-input bk-textarea"
-                  placeholder="Anything specific you'd like? (e.g. low fade, leave top long...)"
+                  placeholder={
+                    isTeenAuth && !includesHaircut
+                      ? "Any care instructions? (e.g. trim nails short, no polish, sensitive feet...)"
+                      : "Anything specific you'd like? (e.g. low fade, leave top long...)"
+                  }
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={3}
@@ -1137,7 +1188,9 @@ const Booking: React.FC = () => {
               {isTeenAuth && (
                 <>
                   <div className="bk-summary-row"><span>Teen Client</span><span>{teenName.trim() || "—"}</span></div>
-                  <div className="bk-summary-row"><span>Locked Style</span><span style={{ color: "#c5a059" }}>{resolvedApprovedStyle || "—"}</span></div>
+                  {includesHaircut && (
+                    <div className="bk-summary-row"><span>Locked Style</span><span style={{ color: "#c5a059" }}>{resolvedApprovedStyle || "—"}</span></div>
+                  )}
                   <div className="bk-summary-row"><span>Payment Mode</span><span>{paymentMethod === "transfer" ? "Parent Bank Transfer" : "Pay at Salon (Cash / Card / Transfer)"}</span></div>
                 </>
               )}
@@ -1153,7 +1206,7 @@ const Booking: React.FC = () => {
                 disabled={
                   !name.trim() ||
                   !phone.trim() ||
-                  (isTeenAuth && (!teenName.trim() || !resolvedApprovedStyle)) ||
+                  (isTeenAuth && (!teenName.trim() || (includesHaircut && !resolvedApprovedStyle))) ||
                   isSubmitting
                 }
                 onClick={handleSubmit}
