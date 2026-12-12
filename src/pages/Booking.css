@@ -433,6 +433,16 @@
 
 .bk-package-card.selected .bk-pkg-desc { color: rgba(0,0,0,0.65); }
 
+.bk-pkg-note {
+  font-size: 0.72rem;
+  color: #c5a059;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.bk-package-card.selected .bk-pkg-note { color: rgba(0,0,0,0.8); }
+
 .bk-pkg-footer {
   display: flex;
   justify-content: space-between;

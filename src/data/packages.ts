@@ -7,6 +7,7 @@ export interface CorePackage {
   duration: number;
   icon: IconName;
   description: string;
+  note?: string;
   includes: string[];
   popular: boolean;
 }
@@ -18,7 +19,7 @@ export interface ExtraService {
   priceLabel: string;
   duration: number;
   durationLabel: string;
-  desc: string;
+  desc?: string;
   icon: IconName;
 }
 
@@ -40,6 +41,7 @@ export const CORE_PACKAGES: CorePackage[] = [
     duration: 45,
     icon: "sparkle",
     description: "Styled haircut using dye to line and sharpen the edges of your hair.",
+    note: "Note: This does not include complete/full-head hair dye.",
     includes: ["Styled haircut", "Edge-lining dye", "Sharp razor lineup", "Scalp check"],
     popular: true,
   },
@@ -49,7 +51,8 @@ export const CORE_PACKAGES: CorePackage[] = [
     price: 7000,
     duration: 60,
     icon: "crown",
-    description: "Full haircut with complete hair dye, clean fade, hot towel, and full styling.",
+    description: "Haircut with complete hair dye, clean fade, hot towel, and full styling.",
+    note: "Note: Mask is not included.",
     includes: ["Full haircut & fade", "Full-head hair dye", "Hot towel", "Full styling finish"],
     popular: false,
   },
@@ -124,6 +127,15 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 25,
     durationLabel: "25 min",
     desc: "Deep hair wash, scalp massage, and anti-dandruff oil treatment.",
+    icon: "sparkle",
+  },
+  {
+    id: "tinting-of-hair",
+    name: "Tinting of Hair",
+    price: 12000,
+    priceLabel: "₦12,000",
+    duration: 45,
+    durationLabel: "45 min",
     icon: "sparkle",
   },
   {

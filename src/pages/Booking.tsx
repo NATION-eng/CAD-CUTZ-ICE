@@ -665,6 +665,7 @@ const Booking: React.FC = () => {
                     <div className="bk-pkg-info">
                       <span className="bk-pkg-name">{p.name}</span>
                       <span className="bk-pkg-desc">{p.description}</span>
+                      {p.note && <span className="bk-pkg-note">{p.note}</span>}
                     </div>
                   </div>
                   <div className="bk-pkg-footer">

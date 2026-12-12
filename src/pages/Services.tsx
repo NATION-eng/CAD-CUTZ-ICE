@@ -66,6 +66,11 @@ const Services: React.FC = () => {
 
             {/* Description */}
             <p style={{ fontSize: "0.82rem", color: "#888", lineHeight: 1.6, margin: 0 }}>{pkg.description}</p>
+            {pkg.note && (
+              <p style={{ fontSize: "0.75rem", color: "#c5a059", fontWeight: 600, lineHeight: 1.45, margin: "-6px 0 0", background: "rgba(197,160,89,0.08)", borderLeft: "2px solid #c5a059", padding: "6px 10px", borderRadius: "0 6px 6px 0" }}>
+                {pkg.note}
+              </p>
+            )}
 
             {/* Includes */}
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -149,7 +154,7 @@ const Services: React.FC = () => {
                 </span>
                 <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "#c5a059", whiteSpace: "nowrap" }}>{s.priceLabel}</span>
               </div>
-              <p style={{ fontSize: "0.78rem", color: "#888", margin: 0, lineHeight: 1.5 }}>{s.desc}</p>
+              {s.desc && <p style={{ fontSize: "0.78rem", color: "#888", margin: 0, lineHeight: 1.5 }}>{s.desc}</p>}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", paddingTop: "6px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                 <span style={{ fontSize: "0.68rem", color: "#666", display: "flex", alignItems: "center", gap: "4px" }}>
                   ⏱ {s.durationLabel}
