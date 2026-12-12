@@ -65,7 +65,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 75,
     durationLabel: "75 min",
     desc: "Full haircut plus hair texturising to soften your hair and bring out clean curls.",
-    icon: "diamond",
+    icon: "texturising",
   },
   {
     id: "pedicure-manicure",
@@ -75,7 +75,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 75,
     durationLabel: "75 min",
     desc: "Full hand and foot care package together.",
-    icon: "diamond",
+    icon: "pedicure-manicure",
   },
   {
     id: "pedicure",
@@ -85,7 +85,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 45,
     durationLabel: "45 min",
     desc: "Warm foot soak, dead skin removal, nail care, and relaxing foot massage.",
-    icon: "sparkle",
+    icon: "pedicure",
   },
   {
     id: "manicure",
@@ -95,7 +95,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 30,
     durationLabel: "30 min",
     desc: "Clean nail shaping, hand scrub, and moisturizing finish.",
-    icon: "star",
+    icon: "manicure",
   },
   {
     id: "nail-cut",
@@ -105,7 +105,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 15,
     durationLabel: "15 min",
     desc: "Quick, clean nail trimming and shaping.",
-    icon: "scissors",
+    icon: "nail-cut",
   },
   {
     id: "beard-grooming",
@@ -115,7 +115,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 30,
     durationLabel: "30 min",
     desc: "Full beard shaping, hot steam towel, beard butter & oil.",
-    icon: "scissors",
+    icon: "beard-grooming",
   },
   {
     id: "scalp-treatment",
@@ -125,16 +125,17 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 25,
     durationLabel: "25 min",
     desc: "Deep hair wash, scalp massage, and anti-dandruff oil treatment.",
-    icon: "sparkle",
+    icon: "scalp-wash",
   },
   {
-    id: "tinting-of-hair",
-    name: "Tinting of Hair",
+    id: "hair-tinting",
+    name: "Hair Tinting",
     price: 12000,
     priceLabel: "₦12,000",
     duration: 45,
     durationLabel: "45 min",
-    icon: "sparkle",
+    desc: "Rich, vibrant custom hair coloring applied evenly for a clean, standout finish.",
+    icon: "hair-tinting",
   },
   {
     id: "kids-cut",
@@ -144,7 +145,7 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 25,
     durationLabel: "25 min",
     desc: "Gentle, neat haircut for kids under 12.",
-    icon: "star",
+    icon: "kids-cut",
   },
   {
     id: "dreadlocks",
@@ -154,6 +155,6 @@ export const EXTRA_SERVICES: ExtraService[] = [
     duration: 60,
     durationLabel: "60+ min",
     desc: "Neat parting, gentle root retwist, palm roll, and clean styling for healthy locs.",
-    icon: "crown",
+    icon: "dreadlock-care",
   },
 ];

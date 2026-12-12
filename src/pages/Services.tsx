@@ -149,7 +149,7 @@ const Services: React.FC = () => {
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px" }}>
                 <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "#fff", display: "inline-flex", alignItems: "center", gap: "8px" }}>
-                  <LuxuryIcon name={s.icon} size={15} color="#c5a059" />
+                  <LuxuryIcon name={s.icon} size={18} color="#c5a059" style={{ flexShrink: 0 }} />
                   {s.name}
                 </span>
                 <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "#c5a059", whiteSpace: "nowrap" }}>{s.priceLabel}</span>
@@ -157,7 +157,8 @@ const Services: React.FC = () => {
               {s.desc && <p style={{ fontSize: "0.78rem", color: "#888", margin: 0, lineHeight: 1.5 }}>{s.desc}</p>}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", paddingTop: "6px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                 <span style={{ fontSize: "0.68rem", color: "#666", display: "flex", alignItems: "center", gap: "4px" }}>
-                  ⏱ {s.durationLabel}
+                  <LuxuryIcon name="clock" size={12} color="#666" />
+                  {s.durationLabel}
                 </span>
                 <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "#c5a059", letterSpacing: "1px" }}>
                   BOOK SERVICE →

@@ -23,7 +23,17 @@ export type IconName =
   | "send"
   | "nail-locs"
   | "dye-lining"
-  | "accessories";
+  | "accessories"
+  | "texturising"
+  | "pedicure-manicure"
+  | "pedicure"
+  | "manicure"
+  | "nail-cut"
+  | "beard-grooming"
+  | "scalp-wash"
+  | "hair-tinting"
+  | "kids-cut"
+  | "dreadlock-care";
 
 interface LuxuryIconProps {
   name: IconName;
@@ -243,6 +253,138 @@ export const LuxuryIcon: React.FC<LuxuryIconProps> = ({
           {/* Wireless earbud / audio wave */}
           <path d="M18 8.5a2.5 2.5 0 0 1 2.5 2.5v3a1.5 1.5 0 0 1-3 0v-3A2.5 2.5 0 0 1 18 8.5z" fill="rgba(197, 160, 89, 0.25)" />
           <line x1="19" y1="15.5" x2="19" y2="20" />
+        </svg>
+      );
+
+    case "texturising":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Hair clipper */}
+          <rect x="4" y="8" width="6" height="12" rx="1.8" fill="rgba(197, 160, 89, 0.2)" />
+          <path d="M4.5 8V4.5M7 8V4M9.5 8V4.5" />
+          {/* Defined textured curls/waves */}
+          <path d="M14.5 5c2.2 1.2 2.2 3.2 0 4.4s2.2 3.2 0 4.4 2.2 3.2 0 4.4" />
+          <path d="M18.5 7c2 1.1 2 2.9 0 4s2 2.9 0 4" />
+        </svg>
+      );
+
+    case "pedicure-manicure":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Manicured hand finger */}
+          <path d="M4 20v-7a3 3 0 0 1 6 0v7" />
+          <path d="M5.5 12v-1.8a1.5 1.5 0 0 1 3 0V12z" fill="rgba(197, 160, 89, 0.28)" />
+          {/* Foot silhouette & arch */}
+          <path d="M13.5 20c0-3 1.4-6.5 4-6.5 2.2 0 3.2 2 3.2 5 0 1-.8 1.5-1.8 1.5h-5.4z" fill="rgba(197, 160, 89, 0.18)" />
+          {/* Toe nails */}
+          <circle cx="15" cy="9.8" r="1.2" />
+          <circle cx="18.2" cy="8.8" r="1" />
+          <circle cx="20.7" cy="10.2" r="0.9" />
+        </svg>
+      );
+
+    case "pedicure":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Foot silhouette stepping into warm soak */}
+          <path d="M9 4v7a3.5 3.5 0 0 0 3.5 3.5h4.5c1.2 0 2 1 2 2" />
+          {/* Soak basin */}
+          <path d="M4 14.5h16l-1.8 5.5H5.8L4 14.5z" fill="rgba(197, 160, 89, 0.22)" />
+          {/* Water waves */}
+          <path d="M6.5 17.5c1.5-.8 2.5-.8 4 0s2.5.8 4 0 2-.6 3 0" />
+        </svg>
+      );
+
+    case "manicure":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Sculpted finger */}
+          <path d="M7.5 21V9.5a4.5 4.5 0 0 1 9 0V21" />
+          {/* Polished oval nail */}
+          <rect x="9.5" y="7" width="5" height="6.5" rx="2.5" fill="rgba(197, 160, 89, 0.28)" />
+          {/* Sheen sparkle */}
+          <path d="M19 4v3M17.5 5.5h3" />
+        </svg>
+      );
+
+    case "nail-cut":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Precision nail clipper body */}
+          <path d="M4.5 17.5L16.5 5.5l2.5 2.5-11 11a2.2 2.2 0 0 1-3.5-1.5z" fill="rgba(197, 160, 89, 0.2)" />
+          {/* Top lever arm */}
+          <path d="M8.5 13.5L20 9.5l-2.5-4" />
+          {/* Trimmed nail crescent */}
+          <path d="M16 17a3 3 0 0 0 4-3" />
+        </svg>
+      );
+
+    case "beard-grooming":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Sculpted full beard contour */}
+          <path
+            d="M4.5 9c0 6.5 3 12 7.5 12s7.5-5.5 7.5-12c-1.8 1.5-3.8 2-5.5 2h-4c-1.7 0-3.7-.5-5.5-2z"
+            fill="rgba(197, 160, 89, 0.22)"
+          />
+          {/* Crisp moustache */}
+          <path d="M7.5 11.5c1.5-1.5 3-1 4.5.2 1.5-1.2 3-1.7 4.5-.2" />
+          {/* Sharp cheek lineup accents */}
+          <path d="M4.5 5v4M19.5 5v4" />
+        </svg>
+      );
+
+    case "scalp-wash":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Shampoo rinse droplets */}
+          <path d="M7 4v2.5M12 3v3M17 4v2.5" />
+          {/* Bubbles */}
+          <circle cx="8" cy="11.5" r="2" fill="rgba(197, 160, 89, 0.25)" />
+          <circle cx="15.5" cy="10.5" r="1.5" fill="rgba(197, 160, 89, 0.25)" />
+          <circle cx="12" cy="9" r="1.3" />
+          {/* Scalp dome */}
+          <path d="M5 20a7 7 0 0 1 14 0" fill="rgba(197, 160, 89, 0.16)" />
+        </svg>
+      );
+
+    case "hair-tinting":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Sweeping hair lock */}
+          <path d="M3.5 15c1.5-5.5 6.5-8 11.5-5.5-2 2-3.5 4-4 6.5-2.8-1-5.2-1.2-7.5-1z" fill="rgba(197, 160, 89, 0.2)" />
+          {/* Color brush */}
+          <path d="M17.5 3.5l3 3-6.5 6.5-3-3 6.5-6.5z" fill="rgba(197, 160, 89, 0.25)" />
+          {/* Color tint droplet */}
+          <path d="M17.5 14.5s2.5 2.7 2.5 4.2a2.5 2.5 0 0 1-5 0c0-1.5 2.5-4.2 2.5-4.2z" fill="rgba(197, 160, 89, 0.3)" />
+        </svg>
+      );
+
+    case "kids-cut":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Crisp young haircut top fade silhouette */}
+          <path d="M7 10V7.5A4.5 4.5 0 0 1 11.5 3h2A3.5 3.5 0 0 1 17 6.5V10" fill="rgba(197, 160, 89, 0.24)" />
+          {/* Youthful rounded face */}
+          <path d="M7 10v3.5a5 5 0 0 0 10 0V10" />
+          {/* Friendly smile */}
+          <path d="M10 14.5a2.2 2.2 0 0 0 4 0" />
+          {/* Mini collar */}
+          <path d="M6.5 21a6 6 0 0 1 11 0" />
+        </svg>
+      );
+
+    case "dreadlock-care":
+      return (
+        <svg viewBox="0 0 24 24" style={iconStyle} className={className}>
+          {/* Top crown parting */}
+          <path d="M5 6c4.5-2.2 9.5-2.2 14 0" />
+          {/* Three braided / twisted locs */}
+          <rect x="5.5" y="7" width="3" height="13" rx="1.5" fill="rgba(197, 160, 89, 0.2)" />
+          <rect x="10.5" y="6.5" width="3" height="14" rx="1.5" fill="rgba(197, 160, 89, 0.25)" />
+          <rect x="15.5" y="7" width="3" height="13" rx="1.5" fill="rgba(197, 160, 89, 0.2)" />
+          {/* Twist texture grooves */}
+          <path d="M5.8 11l2.4 1.2M5.8 15l2.4 1.2M10.8 10.5l2.4 1.2M10.8 14.8l2.4 1.2M15.8 11l2.4 1.2M15.8 15l2.4 1.2" />
         </svg>
       );
 

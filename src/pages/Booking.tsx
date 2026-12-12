@@ -694,7 +694,10 @@ const Booking: React.FC = () => {
                       onClick={() => toggleExtraService(ex.id)}
                     >
                       <div className="bk-extra-top">
-                        <span className="bk-extra-name">{ex.name}</span>
+                        <span className="bk-extra-name" style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
+                          <LuxuryIcon name={ex.icon} size={15} color="#c5a059" style={{ flexShrink: 0 }} />
+                          {ex.name}
+                        </span>
                         <span className="bk-extra-check">{isSelected ? "✓" : "+"}</span>
                       </div>
                       <div className="bk-extra-meta">

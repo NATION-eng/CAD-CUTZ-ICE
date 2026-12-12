@@ -124,12 +124,12 @@ export const SERVICES_CATALOG: ServiceItem[] = [
 
   // ARTISANAL TINTING & CARE
   {
-    id: "tinting-of-hair",
-    name: "Tinting of Hair",
+    id: "hair-tinting",
+    name: "Hair Tinting",
     category: "Treatments & Color",
     price: 12000,
     duration: 45,
-    description: "Hair tinting service.",
+    description: "Rich, vibrant custom hair coloring applied evenly for a clean, standout finish.",
   },
   {
     id: "white-tinting",
