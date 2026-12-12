@@ -371,7 +371,7 @@ const Booking: React.FC = () => {
         `⏰ Time: *${selectedTime}*\n` +
         `🔢 Queue Position: *#${queuePosition}*\n` +
         `💰 Price: *₦${selectionSummary.price.toLocaleString()}*\n\n` +
-        `📍 CAD CUTZ, Egbelu-Ogbogoro Rd, Port Harcourt\n` +
+        `📍 Cadcutz, Mgbaraja Junction, near Emmdav Frozen Food and Snooker hub and lounge, opposite Lifeway Christian Centre, RWXX+JP2 Rumu-Oparala, Port Harcourt, Rivers State, Nigeria\n` +
         `Ref: #${newQueueRef.id.substring(0, 6).toUpperCase()}`
       );
       setTimeout(() => {

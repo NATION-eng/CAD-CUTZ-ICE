@@ -89,7 +89,7 @@ const Footer: React.FC = () => {
               Location
             </h4>
             <p style={{ fontSize: "0.8rem", lineHeight: 1.5, color: "#888" }}>
-              Egbelu-ogbogoro road Opp. SDA Church Egbelu-Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port Harcourt.
+              Cadcutz, Mgbaraja Junction, near Emmdav Frozen Food and Snooker hub and lounge, opposite Lifeway Christian Centre, RWXX+JP2 Rumu-Oparala, Port Harcourt, Rivers State, Nigeria
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "10px", fontSize: "0.84rem" }}>
               <a

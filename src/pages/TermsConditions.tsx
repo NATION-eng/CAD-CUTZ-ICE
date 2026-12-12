@@ -147,8 +147,8 @@ const TermsConditions: React.FC = () => {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>6. Contact Us</h2>
           <p style={bodyStyle}>
-            Visit us at Egbelu Ogbogoro road Opp. SDA Church Egbelu Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port
-            Harcourt, email{" "}
+            Visit us at Cadcutz, Mgbaraja Junction, near Emmdav Frozen Food and Snooker hub and lounge, opposite Lifeway
+            Christian Centre, RWXX+JP2 Rumu Oparala, Port Harcourt, Rivers State, Nigeria, email{" "}
             <a href="mailto:cadcutz.info@gmail.com" style={{ color: "#c5a059", textDecoration: "none" }}>
               cadcutz.info@gmail.com
             </a>

@@ -111,10 +111,10 @@ const Contact: React.FC = () => {
                   </span>
                 </div>
                 <p style={{ color: "#ddd", fontSize: "0.88rem", lineHeight: 1.5, margin: "0 0 14px" }}>
-                  CAD CUTZ Egbelu-ogbogoro road Opp. SDA Church Egbelu-Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port Harcourt, Rivers State.
+                  Cadcutz, Mgbaraja Junction, near Emmdav Frozen Food and Snooker hub and lounge, opposite Lifeway Christian Centre, RWXX+JP2 Rumu-Oparala, Port Harcourt, Rivers State, Nigeria
                 </p>
                 <a
-                  href="https://maps.google.com/?q=CAD+CUTZ+Ogbogoro+Port+Harcourt"
+                  href="https://maps.google.com/?q=RWXX%2BJP2+Rumu-Oparala,+Port+Harcourt,+Rivers+State,+Nigeria"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-outline"

@@ -144,8 +144,9 @@ const PrivacyPolicy: React.FC = () => {
           <h2 style={headingStyle}>5. Contact Us</h2>
           <ul style={listStyle}>
             <li>
-              <strong style={{ color: "#fff" }}>Salon Address:</strong> Egbelu Ogbogoro road Opp. SDA Church Egbelu
-              Mgbaraja, Ogbogoro Town, Obio/Akpor LGA, Port Harcourt
+              <strong style={{ color: "#fff" }}>Salon Address:</strong> Cadcutz, Mgbaraja Junction, near Emmdav Frozen Food
+              and Snooker hub and lounge, opposite Lifeway Christian Centre, RWXX+JP2 Rumu Oparala, Port Harcourt, Rivers
+              State, Nigeria
             </li>
             <li>
               <strong style={{ color: "#fff" }}>Email:</strong>{" "}
