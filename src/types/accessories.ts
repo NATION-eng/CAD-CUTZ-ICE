@@ -1,9 +1,9 @@
 import type { FirestoreTimestampLike } from "./loyalty";
 
 export const HOLD_BANK_DETAILS = {
-  bankName: "[Bank Name Placeholder]",
-  accountName: "[Account Name Placeholder]",
-  accountNumber: "[0000000000]",
+  bankName: "Sterling Bank",
+  accountName: "Cad-cut & Ice Enterprise",
+  accountNumber: "0151148009",
 };
 
 export type HoldStatus = "held" | "completed" | "released";

@@ -688,7 +688,33 @@ const Booking: React.FC = () => {
                   <div className="bk-bank-box">
                     <div><span>BANK</span><strong>{HOLD_BANK_DETAILS.bankName}</strong></div>
                     <div><span>ACCOUNT NAME</span><strong>{HOLD_BANK_DETAILS.accountName}</strong></div>
-                    <div><span>ACCOUNT NUMBER</span><strong className="gold">{HOLD_BANK_DETAILS.accountNumber}</strong></div>
+                    <div>
+                      <span>ACCOUNT NUMBER</span>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                        <strong className="gold">{HOLD_BANK_DETAILS.accountNumber}</strong>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard
+                              .writeText(HOLD_BANK_DETAILS.accountNumber)
+                              .then(() => toast.success("Account number copied!"))
+                              .catch(() => toast.info(`Account: ${HOLD_BANK_DETAILS.accountNumber}`));
+                          }}
+                          style={{
+                            background: "rgba(197, 160, 89, 0.16)",
+                            border: "1px solid rgba(197, 160, 89, 0.45)",
+                            color: "#c5a059",
+                            padding: "4px 9px",
+                            borderRadius: "6px",
+                            fontSize: "0.68rem",
+                            fontWeight: 800,
+                            cursor: "pointer",
+                          }}
+                        >
+                          COPY
+                        </button>
+                      </span>
+                    </div>
                   </div>
                   <p className="bk-transfer-desc">
                     After transferring <strong>₦{price.toLocaleString()}</strong>, send your payment receipt along with{" "}
