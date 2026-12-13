@@ -62,26 +62,27 @@ const PrivacyPolicy: React.FC = () => {
             </span>
           </h1>
           <p style={{ color: "#888", fontSize: "0.88rem", margin: 0 }}>
-            Effective Date: December 1, 2026 &nbsp;•&nbsp; CAD CUTZ Luxury Barber Salon
+            Effective Date: December 13, 2026 &nbsp;•&nbsp; CAD CUTZ Luxury Barber Salon
           </p>
         </div>
 
         {/* 1. Information We Collect */}
         <section style={sectionStyle}>
           <h2 style={headingStyle}>1. Information We Collect</h2>
-          <p style={bodyStyle}>We only collect information needed to manage your appointments, inquiries, and purchases:</p>
+          <p style={bodyStyle}>We only collect information needed to manage your appointments, accessory holds, inquiries, and purchases:</p>
           <ul style={listStyle}>
             <li>
               <strong style={{ color: "#fff" }}>Bookings &amp; Live Queue:</strong> Your name, phone or WhatsApp number,
               selected grooming package, extra services, preferred date and time slot, and optional style notes.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Phone Accessories Sales &amp; Lock In Reservations (Now Live):</strong> CAD
-              CUTZ now sells physical phone accessories, audio gear, power banks, chargers, and smart tech exclusively
-              in salon (not paid online on this website). When you lock in items on the website to hold until pickup, we
-              collect your name, phone number, selected items, quantities, and chosen pickup date and time. Cash is not
-              accepted. Only card or bank transfer payments are accepted, and any payment reference or contact details
-              shared for receipts or support are kept confidential.
+              <strong style={{ color: "#fff" }}>Phone Accessories &amp; Lock In Reservations:</strong> CAD CUTZ sells
+              physical phone accessories, audio gear, power banks, chargers, watches, tablets, and lifestyle tech
+              exclusively in salon (not paid directly online). When you lock in items until pickup, we collect your full
+              name, WhatsApp or phone number, selected items and quantities, chosen pickup date and time, optional
+              pickup notes, and your generated Hold Code. Cash is not accepted. Only card payments or bank transfers to
+              our official Sterling Bank account are accepted, and any transfer receipt or payment reference shared on
+              WhatsApp (07047016150) is kept confidential.
             </li>
             <li>
               <strong style={{ color: "#fff" }}>Contact Inquiries:</strong> Your name, email address, phone number,
@@ -99,8 +100,9 @@ const PrivacyPolicy: React.FC = () => {
           <h2 style={headingStyle}>2. How We Use Your Information</h2>
           <ul style={listStyle}>
             <li>Schedule and manage your bookings and live queue position.</li>
-            <li>Send booking confirmations and updates via WhatsApp, phone, or email.</li>
-            <li>Verify bank transfer or card payments and provide support for in salon phone accessory purchases.</li>
+            <li>Reserve locked accessory items until pickup, track stock, and release uncollected holds after pickup time.</li>
+            <li>Send booking confirmations, accessory hold details, and pickup reminders via WhatsApp, phone, or email.</li>
+            <li>Verify bank transfer receipts or card payments and support physical accessory pickups.</li>
             <li>Respond to your inquiries and improve service quality.</li>
           </ul>
         </section>
@@ -115,12 +117,12 @@ const PrivacyPolicy: React.FC = () => {
           </p>
           <ul style={listStyle}>
             <li>
-              <strong style={{ color: "#fff" }}>Google Firebase:</strong> To store and sync bookings, queue status, and
-              contact messages securely.
+              <strong style={{ color: "#fff" }}>Google Firebase:</strong> To store and sync bookings, queue status,
+              accessory hold reservations, and contact messages securely.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>WhatsApp:</strong> When you choose to confirm a booking or message us
-              through WhatsApp.
+              <strong style={{ color: "#fff" }}>WhatsApp:</strong> When you send a booking inquiry, pickup message, hold
+              code, or transfer receipt through WhatsApp (07047016150), or receive pickup reminders from us.
             </li>
             <li>
               <strong style={{ color: "#fff" }}>Legal Authorities:</strong> Only when required by applicable Nigerian
@@ -133,9 +135,9 @@ const PrivacyPolicy: React.FC = () => {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>4. Retention &amp; Your Rights</h2>
           <p style={bodyStyle}>
-            We keep your records only as long as needed to deliver our services and meet legal obligations. Under the
-            Nigeria Data Protection Act (NDPA), you may request access to, correction of, or deletion of your personal
-            data at any time.
+            We keep your appointment, accessory hold, and payment verification records only as long as needed to deliver
+            our services and meet legal obligations. Under the Nigeria Data Protection Act (NDPA), you may request
+            access to, correction of, or deletion of your personal data at any time.
           </p>
         </section>
 

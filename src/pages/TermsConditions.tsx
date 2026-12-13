@@ -62,7 +62,7 @@ const TermsConditions: React.FC = () => {
             </span>
           </h1>
           <p style={{ color: "#888", fontSize: "0.88rem", margin: 0 }}>
-            Effective Date: December 1, 2026 &nbsp;•&nbsp; CAD CUTZ Luxury Barber Salon
+            Effective Date: December 13, 2026 &nbsp;•&nbsp; CAD CUTZ Luxury Barber Salon
           </p>
         </div>
 
@@ -70,8 +70,8 @@ const TermsConditions: React.FC = () => {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>1. Acceptance of Terms</h2>
           <p style={bodyStyle}>
-            By using this website, booking an appointment, joining the live queue, receiving grooming services, or
-            purchasing phone accessories at CAD CUTZ, you agree to these Terms &amp; Conditions and our{" "}
+            By using this website, booking an appointment, joining the live queue, receiving grooming services, locking in
+            or purchasing phone accessories at CAD CUTZ, you agree to these Terms &amp; Conditions and our{" "}
             <Link to="/privacy" style={{ color: "#c5a059", textDecoration: "underline" }}>
               Privacy Policy
             </Link>
@@ -100,20 +100,35 @@ const TermsConditions: React.FC = () => {
 
         {/* 3. Pricing & Payments */}
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>3. Pricing &amp; Payment Terms</h2>
+          <h2 style={headingStyle}>3. Pricing, Accessory Holds &amp; Payment Terms</h2>
           <ul style={listStyle}>
-            <li>All service prices on this site are stated in Nigerian Naira (₦).</li>
+            <li>
+              All listed service and accessory prices on this site are stated in Nigerian Naira (₦), while accessories
+              marked Price in salon are confirmed directly in person or via WhatsApp before payment.
+            </li>
             <li>
               Final grooming charges reflect your selected package and any extra services requested during your visit,
               payable upon service completion.
             </li>
             <li>
-              <strong style={{ color: "#fff" }}>Phone Accessories (Now Live, Strictly Physical, Card or Transfer Only):</strong>{" "}
-              CAD CUTZ now sells physical phone accessories, audio gear, power banks, chargers, and smart tech
-              exclusively in salon. Visitors may lock in selected items on the website so we hold them until their
-              chosen pickup time, or inquire directly, while all purchases remain strictly physical.{" "}
-              <strong style={{ color: "#fff" }}>Cash is not accepted</strong>. Only{" "}
-              <strong style={{ color: "#fff" }}>card or bank transfer payments</strong> are accepted.
+              <strong style={{ color: "#fff" }}>Phone Accessories (Physical Purchase &amp; Website Lock In):</strong>{" "}
+              CAD CUTZ sells physical phone accessories, audio gear, power banks, chargers, watches, tablets, and
+              lifestyle tech exclusively in salon. Visitors may lock in available items on the{" "}
+              <Link to="/accessories" style={{ color: "#c5a059", textDecoration: "underline" }}>
+                Accessories page
+              </Link>{" "}
+              with a Hold Code until their selected pickup date and time, subject to live stock checks.
+            </li>
+            <li>
+              <strong style={{ color: "#fff" }}>Hold Expiration &amp; Unclaimed Items:</strong> Locking in an item does
+              not process online payment and holds inventory only until your chosen pickup date and time. If payment and
+              pickup are not completed by that time, CAD CUTZ may release the reserved items back to general salon stock.
+            </li>
+            <li>
+              <strong style={{ color: "#fff" }}>Strict Accessory Payment Policy (No Cash Accepted):</strong> Cash is
+              never accepted for accessory purchases. Only card payment in salon or bank transfer to our official Sterling
+              Bank account (0151148009) is accepted. When paying by bank transfer, please send your transfer receipt and
+              Hold Code to WhatsApp (07047016150) for verification before pickup.
             </li>
           </ul>
         </section>
