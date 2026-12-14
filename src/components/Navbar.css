@@ -9,7 +9,7 @@
   align-items: center;
   padding: 1.5rem 6%;
   z-index: 1000;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.3s ease, border-color 0.3s ease, padding 0.3s ease;
   background: transparent;
   border-bottom: 1px solid transparent;
 }
@@ -186,16 +186,17 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
   background: rgba(5, 5, 5, 0.98);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  overscroll-behavior: contain;
+  overflow-y: auto;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 1.8rem;
   transform: translateY(-100%);
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
   z-index: 9999;
   padding: 2rem;
 }
@@ -243,10 +244,8 @@
 @media (max-width: 992px) {
   .navbar {
     padding: 0.8rem 5%;
-    background: rgba(5, 5, 5, 0.78);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(197, 160, 89, 0.12);
+    background: rgba(5, 5, 5, 0.94);
+    border-bottom: 1px solid rgba(197, 160, 89, 0.14);
   }
 
   .navbar.scrolled {

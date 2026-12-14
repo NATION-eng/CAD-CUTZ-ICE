@@ -3,49 +3,39 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 
 const Navbar: React.FC = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openMenuPath, setOpenMenuPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const isMenuOpen = openMenuPath === location.pathname;
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      const next = window.scrollY > 40;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Lock scroll only when mobile drawer is open
-  useEffect(() => {
-    if (!isMenuOpen) return;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isMenuOpen]);
-
-  // Close menu on route change
-  useEffect(() => {
-    setIsMenuOpen(false);
-  }, [location.pathname]);
-
   const toggleMenu = () => {
-    setIsMenuOpen((prev) => !prev);
+    setOpenMenuPath((prev) => (prev === location.pathname ? null : location.pathname));
   };
 
-  // Non-blocking route navigation so a.nav-link event handler exits in <1ms (INP-safe)
+  // Let the tap paint immediately (close state / button feedback) before loading next lazy route
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     if (location.pathname === path && !isMenuOpen) return;
-    setTimeout(() => {
-      if (isMenuOpen) setIsMenuOpen(false);
-      startTransition(() => {
-        navigate(path);
-      });
-    }, 0);
+    if (isMenuOpen) setOpenMenuPath(null);
+    window.requestAnimationFrame(() => {
+      setTimeout(() => {
+        startTransition(() => {
+          navigate(path);
+        });
+      }, 0);
+    });
   };
 
   const navLinks = [

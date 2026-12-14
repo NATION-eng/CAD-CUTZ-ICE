@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 import "./Stats.css";
 
@@ -12,31 +12,30 @@ const CountUp: React.FC<{ end: number; duration: number; suffix?: string; isVisi
   suffix = "",
   isVisible,
 }) => {
-  const [count, setCount] = useState(0);
+  const spanRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!isVisible) return;
 
+    let rafId = 0;
     let startTimestamp: number | null = null;
     const step = (timestamp: number) => {
       if (!startTimestamp) startTimestamp = timestamp;
       const elapsed = timestamp - startTimestamp;
       const progress = Math.min(elapsed / duration, 1);
       const easedProgress = easeOutExpo(progress);
-      setCount(Math.floor(easedProgress * end));
+      if (spanRef.current) {
+        spanRef.current.textContent = `${Math.floor(easedProgress * end).toLocaleString()}${suffix}`;
+      }
       if (progress < 1) {
-        window.requestAnimationFrame(step);
+        rafId = window.requestAnimationFrame(step);
       }
     };
-    window.requestAnimationFrame(step);
-  }, [end, duration, isVisible]);
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [end, duration, suffix, isVisible]);
 
-  return (
-    <span>
-      {count.toLocaleString()}
-      {suffix}
-    </span>
-  );
+  return <span ref={spanRef}>0{suffix}</span>;
 };
 
 const Stats: React.FC = () => {

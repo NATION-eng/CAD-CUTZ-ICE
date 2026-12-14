@@ -36,13 +36,14 @@ class SoundEngine {
   }
 
   /**
-   * Schedules sound execution asynchronously so the calling event handler
-   * returns in 0ms, preventing INP (Interaction to Next Paint) latency penalties.
+   * Schedules sound execution after the current interaction's paint frame commits,
+   * preventing AudioContext setup/resumption from adding INP latency.
    */
   private defer(fn: () => void) {
     if (typeof window === "undefined") return;
-    // Use setTimeout 0 to allow the browser to paint the UI update immediately
-    setTimeout(fn, 0);
+    window.requestAnimationFrame(() => {
+      setTimeout(fn, 0);
+    });
   }
 
   /**
@@ -113,7 +114,9 @@ class SoundEngine {
         if ("vibrate" in navigator) {
           try {
             navigator.vibrate([100, 50, 150]);
-          } catch {}
+          } catch {
+            // Vibration unavailable
+          }
         }
       } catch {
         // Ignore

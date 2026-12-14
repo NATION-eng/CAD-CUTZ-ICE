@@ -23,7 +23,7 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: "auto" });
     });
     return () => cancelAnimationFrame(id);
   }, [pathname]);

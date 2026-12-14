@@ -1,14 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, startTransition } from "react";
 import { Link } from "react-router-dom";
-import { db } from "../firebase";
-import {
-  collection,
-  addDoc,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
-} from "firebase/firestore";
 import { useToast } from "../context/ToastContext";
 import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "./LuxuryIcon";
@@ -76,17 +67,57 @@ export const LuxuryHighlights: React.FC = () => {
   const quoteRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
-    const unsub = onSnapshot(q, (snap) => {
-      const docs = snap.docs
-        .map((d) => ({
-          id: d.id,
-          ...d.data(),
-          isLive: true,
-        })) as LiveReview[];
-      setLiveReviews(docs.filter((r) => r.status !== "hidden"));
-    });
-    return () => unsub();
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    let idleId: number | null = null;
+
+    const attachReviewsListener = async () => {
+      try {
+        const [{ db }, firestore] = await Promise.all([
+          import("../firebase"),
+          import("firebase/firestore"),
+        ]);
+        if (!active) return;
+        const q = firestore.query(
+          firestore.collection(db, "reviews"),
+          firestore.orderBy("createdAt", "desc")
+        );
+        unsubscribe = firestore.onSnapshot(q, (snap) => {
+          const docs = snap.docs.map((d) => ({
+            id: d.id,
+            ...d.data(),
+            isLive: true,
+          })) as LiveReview[];
+          startTransition(() => {
+            setLiveReviews(docs.filter((r) => r.status !== "hidden"));
+          });
+        });
+      } catch {
+        // Seeded reviews remain displayed when offline
+      }
+    };
+
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const timerId = setTimeout(() => {
+      if (typeof w.requestIdleCallback === "function") {
+        idleId = w.requestIdleCallback(() => {
+          void attachReviewsListener();
+        }, { timeout: 1500 });
+      } else {
+        void attachReviewsListener();
+      }
+    }, 600);
+
+    return () => {
+      active = false;
+      clearTimeout(timerId);
+      if (idleId !== null) w.cancelIdleCallback?.(idleId);
+      unsubscribe?.();
+    };
   }, []);
 
   const displayedReviews = liveReviews.length > 0 ? liveReviews : DEFAULT_REVIEWS;
@@ -104,6 +135,10 @@ export const LuxuryHighlights: React.FC = () => {
 
     setSubmitting(true);
     try {
+      const [{ db }, { addDoc, collection, serverTimestamp }] = await Promise.all([
+        import("../firebase"),
+        import("firebase/firestore"),
+      ]);
       await addDoc(collection(db, "reviews"), {
         name: clientName,
         title: serviceOrRole,

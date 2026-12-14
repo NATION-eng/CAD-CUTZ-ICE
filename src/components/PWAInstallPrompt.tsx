@@ -23,41 +23,37 @@ const PWAInstallPrompt: React.FC = () => {
     if (hasArmedRef.current) return;
     hasArmedRef.current = true;
 
-    let interactionListenersAttached = false;
+    // Wait until initial interactions/paints settle cleanly via idle callback before showing banner
     let showTimer: ReturnType<typeof setTimeout> | null = null;
+    let idleId: number | null = null;
 
-    const show = () => {
-      cleanup();
+    const triggerBanner = () => {
       if (sessionStorage.getItem(SESSION_KEY) === "1") return;
-      // Yield to browser paint first so touchstart/mousedown exits in <1ms (INP-safe)
-      showTimer = setTimeout(() => {
-        if (sessionStorage.getItem(SESSION_KEY) === "1") return;
-        sessionStorage.setItem(SESSION_KEY, "1");
-        startTransition(() => {
-          setVisible(true);
-        });
-      }, 0);
+      sessionStorage.setItem(SESSION_KEY, "1");
+      startTransition(() => {
+        setVisible(true);
+      });
     };
 
-    const cleanup = () => {
-      if (interactionListenersAttached) {
-        document.removeEventListener("touchstart", show);
-        document.removeEventListener("mousedown", show);
-        interactionListenersAttached = false;
-      }
-    };
-
-    // Wait 2s after page load, then show on first interaction without blocking INP
     const initTimer = setTimeout(() => {
-      interactionListenersAttached = true;
-      document.addEventListener("touchstart", show, { once: true, passive: true });
-      document.addEventListener("mousedown", show, { once: true, passive: true });
-    }, 2000);
+      const w = window as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof w.requestIdleCallback === "function") {
+        idleId = w.requestIdleCallback(triggerBanner, { timeout: 2000 });
+      } else {
+        showTimer = setTimeout(triggerBanner, 300);
+      }
+    }, 3500);
 
     return () => {
       clearTimeout(initTimer);
       if (showTimer) clearTimeout(showTimer);
-      cleanup();
+      if (idleId !== null) {
+        const w = window as unknown as { cancelIdleCallback?: (id: number) => void };
+        w.cancelIdleCallback?.(idleId);
+      }
     };
   }, [isInstallable]);
 
