@@ -19,7 +19,7 @@ import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "../components/LuxuryIcon";
 import { AccessoriesSpotlight } from "../components/AccessoriesSpotlight";
 import { CORE_PACKAGES, EXTRA_SERVICES, type CorePackage } from "../data/packages";
-import { HOLD_BANK_DETAILS } from "../types/accessories";
+import { HOLD_BANK_DETAILS, getLocalDateString } from "../types/accessories";
 import { normalizePhone } from "../types/loyalty";
 import {
   STANDARD_HAIRCUTS,
@@ -63,22 +63,59 @@ function normalizeSlotTime(raw: unknown): string {
   return trimmed;
 }
 
-// ─── Time-slot generator ──────────────────────────────────────────────────────
-function generateSlots(dateStr: string): { label: string; value: string; isPast: boolean }[] {
-  const dateObj = new Date(`${dateStr}T12:00:00`);
-  const day = dateObj.getDay(); // 0=Sun … 6=Sat
+// ─── Day Schedule & Time-slot generator ───────────────────────────────────────
+interface DaySchedule {
+  day: number; // 0=Sun … 6=Sat
+  startHour: number;
+  lastSlotHour: number;
+  closingHour: number;
+}
 
+function getDaySchedule(dateStr: string): DaySchedule | null {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+  const dateObj = new Date(`${dateStr}T12:00:00`);
+  if (Number.isNaN(dateObj.getTime())) return null;
+
+  const day = dateObj.getDay(); // 0=Sun … 6=Sat
   // Sun–Thu: 9am–10pm (slots 09:00–21:00)
-  // Fri (5): 9am–5pm  (slots 09:00–16:00)
-  // Sat (6): 5pm–10pm (slots 17:00–21:00)
+  // Fri (5): 9am–5pm  (slots 09:00–16:00 — no bookings after 5pm closing)
+  // Sat (6): 5pm–10pm (slots 17:00–21:00 — starts 5pm till 10pm closing)
   const startHour = day === 6 ? 17 : 9;
   const lastSlotHour = day === 5 ? 16 : 21;
+  const closingHour = day === 5 ? 17 : 22;
+
+  return { day, startHour, lastSlotHour, closingHour };
+}
+
+function isTimeAllowedForDate(dateStr: string, timeStr: string): boolean {
+  const schedule = getDaySchedule(dateStr);
+  if (!schedule) return false;
+
+  const normalized = normalizeSlotTime(timeStr);
+  const match = normalized.match(/^(\d{2}):(\d{2})$/);
+  if (!match) return false;
+
+  const hour = parseInt(match[1], 10);
+  const minute = parseInt(match[2], 10);
+  if (minute !== 0) return false;
+  if (hour < schedule.startHour || hour > schedule.lastSlotHour) return false;
 
   const now = new Date();
-  const isToday = dateStr === now.toISOString().split("T")[0];
+  if (dateStr === getLocalDateString(now) && hour <= now.getHours()) {
+    return false;
+  }
+  return true;
+}
+
+function generateSlots(dateStr: string): { label: string; value: string; isPast: boolean }[] {
+  const schedule = getDaySchedule(dateStr);
+  if (!schedule) return [];
+
+  const now = new Date();
+  const isToday = dateStr === getLocalDateString(now);
   const slots: { label: string; value: string; isPast: boolean }[] = [];
 
-  for (let h = startHour; h <= lastSlotHour; h++) {
+  for (let h = schedule.startHour; h <= schedule.lastSlotHour; h++) {
     const hStr = h.toString().padStart(2, "0");
     const value = `${hStr}:00`;
     const period = h >= 12 ? "PM" : "AM";
@@ -97,7 +134,7 @@ const Booking: React.FC = () => {
   const toast = useToast();
   const modal = useModal();
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = getLocalDateString();
   const minBookingDate = today >= FIRST_BOOKING_DATE ? today : FIRST_BOOKING_DATE;
 
   // Step: 1=Time, 2=Package/Services, 3=Details
@@ -245,8 +282,17 @@ const Booking: React.FC = () => {
     }
   }, [bookedSlots, selectedTime, step, confirmedBooking, toast]);
 
+  const daySchedule = useMemo(() => getDaySchedule(selectedDate), [selectedDate]);
   const slots = useMemo(() => generateSlots(selectedDate), [selectedDate]);
   const isBeforeLaunch = selectedDate < FIRST_BOOKING_DATE;
+
+  // Ensure selectedTime always obeys the chosen day's booking hours (Fri <= 5pm close, Sat >= 5pm)
+  useEffect(() => {
+    if (selectedTime && !confirmedBooking && !isTimeAllowedForDate(selectedDate, selectedTime)) {
+      setSelectedTime("");
+      if (step > 1) setStep(1);
+    }
+  }, [selectedDate, selectedTime, step, confirmedBooking]);
 
   const pkg = CORE_PACKAGES.find((p) => p.id === selectedPackage);
   const chosenExtras = useMemo(
@@ -303,6 +349,20 @@ const Booking: React.FC = () => {
       toast.warning(
         "We officially launch on December 13, 2026. Please book a session from December 14, 2026 onwards.",
         "Pre-Launch Date"
+      );
+      return;
+    }
+    if (!isTimeAllowedForDate(selectedDate, selectedTime)) {
+      const sched = getDaySchedule(selectedDate);
+      setSelectedTime("");
+      setStep(1);
+      toast.warning(
+        sched?.day === 5
+          ? "On Fridays, no bookings are accepted after 5:00 PM. Please choose a slot from 9:00 AM to 4:00 PM."
+          : sched?.day === 6
+          ? "On Saturdays, all bookings start from 5:00 PM until 10:00 PM closing."
+          : "Selected time slot is unavailable or outside operating hours. Please pick another slot.",
+        "Outside Booking Hours"
       );
       return;
     }
@@ -856,7 +916,7 @@ const Booking: React.FC = () => {
           <div className="bk-step">
             <h2 className="bk-step-title">Pick a Date & Time</h2>
             <p className="bk-step-sub">
-              Grand opening: Dec 13, 2026 · Bookings start Dec 14 · Sun–Thu 9am–10pm · Fri 9am–5pm · Sat 5pm–10pm
+              Sun–Thu 9:00 AM – 10:00 PM · Fri 9:00 AM – 5:00 PM (No bookings after 5pm) · Sat 5:00 PM – 10:00 PM
             </p>
 
             <input
@@ -876,6 +936,30 @@ const Booking: React.FC = () => {
                 }
               }}
             />
+
+            {!isBeforeLaunch && daySchedule && (daySchedule.day === 5 || daySchedule.day === 6) && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "rgba(197, 160, 89, 0.1)",
+                  border: "1px solid rgba(197, 160, 89, 0.3)",
+                  color: "#f4e4bc",
+                  fontSize: "0.78rem",
+                  lineHeight: 1.45,
+                }}
+              >
+                <LuxuryIcon name="clock" size={14} color="#c5a059" style={{ flexShrink: 0 }} />
+                <span>
+                  {daySchedule.day === 5
+                    ? "Friday Hours: 9:00 AM – 5:00 PM · Last booking starts at 4:00 PM (no bookings after 5:00 PM)."
+                    : "Saturday Hours: 5:00 PM – 10:00 PM · All bookings start from 5:00 PM till 10:00 PM closing."}
+                </span>
+              </div>
+            )}
 
             {isBeforeLaunch ? (
               <div
@@ -916,26 +1000,33 @@ const Booking: React.FC = () => {
             ) : slots.length === 0 ? (
               <div className="bk-closed-notice">No slots available for this date.</div>
             ) : (
-              <div className="bk-slots-grid">
-                {slots.map((slot) => {
-                  const isBooked = bookedSlots.includes(slot.value);
-                  const disabled = slot.isPast || isBooked;
-                  return (
-                    <button
-                      key={slot.value}
-                      type="button"
-                      disabled={disabled}
-                      title={isBooked ? "Already booked by another client" : slot.isPast ? "Time has passed" : `Select ${slot.label}`}
-                      className={`bk-slot ${selectedTime === slot.value ? "selected" : ""} ${disabled ? "disabled" : ""} ${isBooked ? "booked" : ""}`}
-                      onClick={() => { if (!disabled) { setSelectedTime(slot.value); soundEffects.playSoftClick(); } }}
-                    >
-                      {slot.label}
-                      {isBooked && <span className="bk-slot-tag bk-slot-tag--booked">Booked</span>}
-                      {slot.isPast && !isBooked && <span className="bk-slot-tag">Past</span>}
-                    </button>
-                  );
-                })}
-              </div>
+              <>
+                <div className="bk-slots-grid">
+                  {slots.map((slot) => {
+                    const isBooked = bookedSlots.includes(slot.value);
+                    const disabled = slot.isPast || isBooked;
+                    return (
+                      <button
+                        key={slot.value}
+                        type="button"
+                        disabled={disabled}
+                        title={isBooked ? "Already booked by another client" : slot.isPast ? "Time has passed" : `Select ${slot.label}`}
+                        className={`bk-slot ${selectedTime === slot.value ? "selected" : ""} ${disabled ? "disabled" : ""} ${isBooked ? "booked" : ""}`}
+                        onClick={() => { if (!disabled) { setSelectedTime(slot.value); soundEffects.playSoftClick(); } }}
+                      >
+                        {slot.label}
+                        {isBooked && <span className="bk-slot-tag bk-slot-tag--booked">Booked</span>}
+                        {slot.isPast && !isBooked && <span className="bk-slot-tag">Past</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+                {slots.every((slot) => slot.isPast || bookedSlots.includes(slot.value)) && (
+                  <div className="bk-closed-notice">
+                    All booking slots for this date have passed or are booked. Please select another date above.
+                  </div>
+                )}
+              </>
             )}
 
             <button

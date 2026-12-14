@@ -275,7 +275,7 @@
   .hero {
     min-height: auto;
     background-position: 75% center;
-    padding: 54px 0 44px;
+    padding: calc(96px + env(safe-area-inset-top, 0px)) 0 48px;
   }
 
   .hero-badge {

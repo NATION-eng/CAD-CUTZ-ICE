@@ -38,8 +38,15 @@ export function generateHoldCode(): string {
   return `CAD-HOLD-${rand}`;
 }
 
+export function getLocalDateString(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export function getPickupSlotsForDate(dateStr: string): string[] {
-  if (!dateStr) return [];
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return [];
   const d = new Date(`${dateStr}T12:00:00`);
   if (Number.isNaN(d.getTime())) return [];
   const day = d.getDay(); // 0=Sun .. 6=Sat
@@ -47,7 +54,7 @@ export function getPickupSlotsForDate(dateStr: string): string[] {
   const endHour = day === 5 ? 17 : 22;
 
   const now = new Date();
-  const isToday = dateStr === now.toISOString().split("T")[0];
+  const isToday = dateStr === getLocalDateString(now);
   const slots: string[] = [];
 
   for (let h = startHour; h <= endHour; h++) {

@@ -18,6 +18,7 @@ import {
 } from "../data/accessories";
 import {
   generateHoldCode,
+  getLocalDateString,
   getPickupSlotsForDate,
   HOLD_BANK_DETAILS,
   type AccessoryHold,
@@ -55,13 +56,20 @@ const Accessories: React.FC = () => {
   const [showHoldModal, setShowHoldModal] = useState(false);
 
   // Reservation form state
-  const todayStr = useMemo(() => new Date().toISOString().split("T")[0], []);
+  const todayStr = useMemo(() => getLocalDateString(), []);
+  const initialPickupDate = useMemo(() => {
+    const todaySlots = getPickupSlotsForDate(todayStr);
+    if (todaySlots.length > 0) return todayStr;
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return getLocalDateString(tomorrow);
+  }, [todayStr]);
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
-  const [pickupDate, setPickupDate] = useState(todayStr);
+  const [pickupDate, setPickupDate] = useState(initialPickupDate);
   const [pickupTime, setPickupTime] = useState(() => {
-    const slots = getPickupSlotsForDate(new Date().toISOString().split("T")[0]);
-    return slots[0] || "12:00 PM";
+    const slots = getPickupSlotsForDate(initialPickupDate);
+    return slots[0] || "";
   });
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -105,12 +113,13 @@ const Accessories: React.FC = () => {
   }, []);
 
   const availableSlots = useMemo(() => {
-    const slots = getPickupSlotsForDate(pickupDate);
-    return slots.length > 0 ? slots : ["5:00 PM", "6:00 PM", "7:00 PM", "8:00 PM"];
+    return getPickupSlotsForDate(pickupDate);
   }, [pickupDate]);
 
   useEffect(() => {
-    if (!availableSlots.includes(pickupTime)) {
+    if (availableSlots.length === 0) {
+      if (pickupTime) setPickupTime("");
+    } else if (!availableSlots.includes(pickupTime)) {
       setPickupTime(availableSlots[0]);
     }
   }, [availableSlots, pickupTime]);
@@ -863,13 +872,18 @@ const Accessories: React.FC = () => {
                         value={pickupTime}
                         onChange={(e) => setPickupTime(e.target.value)}
                         style={inputStyle}
+                        disabled={availableSlots.length === 0}
                         required
                       >
-                        {availableSlots.map((slot) => (
-                          <option key={slot} value={slot}>
-                            {slot}
-                          </option>
-                        ))}
+                        {availableSlots.length === 0 ? (
+                          <option value="">Closed / no pickup slots left</option>
+                        ) : (
+                          availableSlots.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))
+                        )}
                       </select>
                     </div>
                   </div>
