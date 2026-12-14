@@ -19,7 +19,14 @@ import { soundEffects } from "../utils/soundEffects";
 import { LuxuryIcon } from "../components/LuxuryIcon";
 import { AccessoriesSpotlight } from "../components/AccessoriesSpotlight";
 import { CORE_PACKAGES, EXTRA_SERVICES, type CorePackage } from "../data/packages";
-import { HOLD_BANK_DETAILS, getLocalDateString } from "../types/accessories";
+import { HOLD_BANK_DETAILS } from "../types/accessories";
+import {
+  generateHourlySlots,
+  getDaySchedule,
+  getLocalDateString,
+  isTimeAllowedForDate,
+  normalizeSlotTime,
+} from "../utils/schedule";
 import { normalizePhone } from "../types/loyalty";
 import {
   STANDARD_HAIRCUTS,
@@ -38,95 +45,6 @@ const ADMIN_WHATSAPP = "2347047016150";
 const FIRST_BOOKING_DATE = "2026-12-14";
 
 type PackageId = CorePackage["id"];
-
-// Normalize time values (e.g. "9:00 AM" / "09:00" / "14:00") to "HH:00"
-function normalizeSlotTime(raw: unknown): string {
-  if (typeof raw !== "string") return "";
-  const trimmed = raw.trim().toUpperCase();
-  if (!trimmed) return "";
-
-  const amPmMatch = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
-  if (amPmMatch) {
-    let h = parseInt(amPmMatch[1], 10);
-    const m = amPmMatch[2];
-    const period = amPmMatch[3];
-    if (period === "PM" && h < 12) h += 12;
-    if (period === "AM" && h === 12) h = 0;
-    return `${h.toString().padStart(2, "0")}:${m}`;
-  }
-
-  const hhmmMatch = trimmed.match(/^(\d{1,2}):(\d{2})/);
-  if (hhmmMatch) {
-    return `${hhmmMatch[1].padStart(2, "0")}:${hhmmMatch[2]}`;
-  }
-
-  return trimmed;
-}
-
-// ─── Day Schedule & Time-slot generator ───────────────────────────────────────
-interface DaySchedule {
-  day: number; // 0=Sun … 6=Sat
-  startHour: number;
-  lastSlotHour: number;
-  closingHour: number;
-}
-
-function getDaySchedule(dateStr: string): DaySchedule | null {
-  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
-  const dateObj = new Date(`${dateStr}T12:00:00`);
-  if (Number.isNaN(dateObj.getTime())) return null;
-
-  const day = dateObj.getDay(); // 0=Sun … 6=Sat
-  // Sun–Thu: 9am–10pm (slots 09:00–21:00)
-  // Fri (5): 9am–5pm  (slots 09:00–16:00 — no bookings after 5pm closing)
-  // Sat (6): 5pm–10pm (slots 17:00–21:00 — starts 5pm till 10pm closing)
-  const startHour = day === 6 ? 17 : 9;
-  const lastSlotHour = day === 5 ? 16 : 21;
-  const closingHour = day === 5 ? 17 : 22;
-
-  return { day, startHour, lastSlotHour, closingHour };
-}
-
-function isTimeAllowedForDate(dateStr: string, timeStr: string): boolean {
-  const schedule = getDaySchedule(dateStr);
-  if (!schedule) return false;
-
-  const normalized = normalizeSlotTime(timeStr);
-  const match = normalized.match(/^(\d{2}):(\d{2})$/);
-  if (!match) return false;
-
-  const hour = parseInt(match[1], 10);
-  const minute = parseInt(match[2], 10);
-  if (minute !== 0) return false;
-  if (hour < schedule.startHour || hour > schedule.lastSlotHour) return false;
-
-  const now = new Date();
-  if (dateStr === getLocalDateString(now) && hour <= now.getHours()) {
-    return false;
-  }
-  return true;
-}
-
-function generateSlots(dateStr: string): { label: string; value: string; isPast: boolean }[] {
-  const schedule = getDaySchedule(dateStr);
-  if (!schedule) return [];
-
-  const now = new Date();
-  const isToday = dateStr === getLocalDateString(now);
-  const slots: { label: string; value: string; isPast: boolean }[] = [];
-
-  for (let h = schedule.startHour; h <= schedule.lastSlotHour; h++) {
-    const hStr = h.toString().padStart(2, "0");
-    const value = `${hStr}:00`;
-    const period = h >= 12 ? "PM" : "AM";
-    const displayH = h % 12 === 0 ? 12 : h % 12;
-    const label = `${displayH}:00 ${period}`;
-    const isPast = isToday && h <= now.getHours();
-    slots.push({ label, value, isPast });
-  }
-
-  return slots;
-}
 
 // ─── Component ───────────────────────────────────────────────────────────────
 const Booking: React.FC = () => {
@@ -283,7 +201,7 @@ const Booking: React.FC = () => {
   }, [bookedSlots, selectedTime, step, confirmedBooking, toast]);
 
   const daySchedule = useMemo(() => getDaySchedule(selectedDate), [selectedDate]);
-  const slots = useMemo(() => generateSlots(selectedDate), [selectedDate]);
+  const slots = useMemo(() => generateHourlySlots(selectedDate), [selectedDate]);
   const isBeforeLaunch = selectedDate < FIRST_BOOKING_DATE;
 
   // Ensure selectedTime always obeys the chosen day's booking hours (Fri <= 5pm close, Sat >= 5pm)

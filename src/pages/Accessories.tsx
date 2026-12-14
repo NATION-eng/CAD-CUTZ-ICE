@@ -18,12 +18,16 @@ import {
 } from "../data/accessories";
 import {
   generateHoldCode,
-  getLocalDateString,
   getPickupSlotsForDate,
   HOLD_BANK_DETAILS,
   type AccessoryHold,
   type HoldCartItem,
 } from "../types/accessories";
+import {
+  getDaySchedule,
+  getLocalDateString,
+  isTimeAllowedForDate,
+} from "../utils/schedule";
 import { normalizePhone } from "../types/loyalty";
 import { useToast } from "../context/ToastContext";
 import { soundEffects } from "../utils/soundEffects";
@@ -111,6 +115,8 @@ const Accessories: React.FC = () => {
     );
     return () => unsub();
   }, []);
+
+  const pickupSchedule = useMemo(() => getDaySchedule(pickupDate), [pickupDate]);
 
   const availableSlots = useMemo(() => {
     return getPickupSlotsForDate(pickupDate);
@@ -210,6 +216,17 @@ const Accessories: React.FC = () => {
     }
     if (!pickupDate || !pickupTime) {
       toast.error("Please select your expected pickup date and time.");
+      return;
+    }
+    if (!isTimeAllowedForDate(pickupDate, pickupTime)) {
+      toast.warning(
+        pickupSchedule?.day === 5
+          ? "On Fridays, pickup reservations end by 5:00 PM. Please select a slot from 9:00 AM to 4:00 PM."
+          : pickupSchedule?.day === 6
+          ? "On Saturdays, all pickup slots start from 5:00 PM until 10:00 PM closing."
+          : "Selected pickup time is unavailable or outside operating hours. Please pick another slot.",
+        "Outside Pickup Hours"
+      );
       return;
     }
 
@@ -888,6 +905,45 @@ const Accessories: React.FC = () => {
                     </div>
                   </div>
 
+                  {pickupSchedule && (pickupSchedule.day === 5 || pickupSchedule.day === 6) && (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        padding: "9px 12px",
+                        borderRadius: "8px",
+                        background: "rgba(197, 160, 89, 0.1)",
+                        border: "1px solid rgba(197, 160, 89, 0.3)",
+                        color: "#f4e4bc",
+                        fontSize: "0.74rem",
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      <LuxuryIcon name="clock" size={14} color="#c5a059" style={{ flexShrink: 0 }} />
+                      <span>
+                        {pickupSchedule.day === 5
+                          ? "Friday Hours: 9:00 AM – 5:00 PM · Last pickup slot starts at 4:00 PM (no pickups after 5:00 PM)."
+                          : "Saturday Hours: 5:00 PM – 10:00 PM · All pickups start from 5:00 PM till 10:00 PM closing."}
+                      </span>
+                    </div>
+                  )}
+
+                  {availableSlots.length === 0 && (
+                    <div
+                      style={{
+                        padding: "9px 12px",
+                        borderRadius: "8px",
+                        background: "rgba(239, 68, 68, 0.1)",
+                        border: "1px solid rgba(239, 68, 68, 0.3)",
+                        color: "#fca5a5",
+                        fontSize: "0.75rem",
+                      }}
+                    >
+                      All pickup slots for this date have passed. Please choose another pickup date.
+                    </div>
+                  )}
+
                   <div>
                     <label style={{ display: "block", fontSize: "0.76rem", color: "#888", fontWeight: 700, marginBottom: "5px" }}>
                       Note (Optional)
@@ -904,7 +960,7 @@ const Accessories: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={submitting || cartItems.length === 0}
+                  disabled={submitting || cartItems.length === 0 || availableSlots.length === 0 || !pickupTime}
                   style={{
                     width: "100%",
                     background: "linear-gradient(135deg,#c5a059,#f4e4bc,#9e7938)",
