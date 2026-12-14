@@ -1017,16 +1017,6 @@ const AdminDashboard: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setShowAllUpcoming(false);
-                  setSelectedDate("2026-12-14");
-                }}
-                className={`date-preset-btn ${!showAllUpcoming && selectedDate === "2026-12-14" ? "active" : ""}`}
-              >
-                Dec 14
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAllUpcoming(false);
                   setSelectedDate(new Date().toISOString().split("T")[0]);
                 }}
                 className={`date-preset-btn ${!showAllUpcoming && selectedDate === new Date().toISOString().split("T")[0] ? "active" : ""}`}
